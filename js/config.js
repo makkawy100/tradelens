@@ -27,12 +27,12 @@ export const CURRENCIES = ['EGP', 'USD', 'EUR', 'SAR', 'AED'];
 export const DEFAULT_CURRENCY = 'EGP';
 
 export const FREE_MODELS = [
-  { id: 'openrouter/free', label: 'Auto Free Router' },
-  { id: 'nvidia/nemotron-3-super-120b-a12b:free', label: 'Nemotron 3 Super 120B' },
+  { id: 'openrouter/free', label: 'Auto Free Router (Recommended)' },
+  { id: 'google/gemma-4-26b-a4b-it:free', label: 'Gemma 4 26B' },
   { id: 'google/gemma-4-31b-it:free', label: 'Gemma 4 31B' },
-  { id: 'openai/gpt-oss-120b:free', label: 'GPT-OSS 120B' },
-  { id: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Llama 3.3 70B' },
-  { id: 'qwen/qwen3-next-80b-a3b-instruct:free', label: 'Qwen3 Next 80B' },
+  { id: 'nvidia/nemotron-3.5-lightning:free', label: 'Nemotron 3.5 Lightning' },
+  { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nemotron 3 Ultra 550B' },
+  { id: 'nvidia/nemotron-3.5-super-vl:free', label: 'Nemotron 3.5 Super VL' },
 ];
 
 export const SAVINGS_CACHE_MS = 15 * 60 * 1000;
