@@ -54,6 +54,8 @@ tradelens/
 
 ---
 
+- **Changelog & Living Log:** See [PROJECT_LOG.md](PROJECT_LOG.md) for deployment IDs, test results, integrations, open items, and the change history.
+
 ## Live Deployment (Free Tier)
 
 - **Production App (Cloudflare Pages — zero personal name in URL):** https://tradelens-app.pages.dev
