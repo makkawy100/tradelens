@@ -1,7 +1,0 @@
-name = "tradelens"
-compatibility_date = "2026-01-01"
-pages_build_output_dir = "."
-
-# Secrets are NEVER placed here. Set OPENROUTER_API_KEY in:
-# Cloudflare Dashboard -> Workers & Pages -> tradelens -> Settings -> Variables and Secrets
-# (or locally via `.dev.vars` which is gitignored).

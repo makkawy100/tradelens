@@ -1,11 +1,11 @@
 /**
- * Freeform Notes page with create, inline edit, search filter, and delete.
+ * Freeform Notes page with create, inline edit, search filter, delete, and collision-free UUIDs.
  */
 
 import { STORAGE_KEYS } from '../config.js';
 import { t } from '../i18n.js';
 import { showToast } from '../ui/toast.js';
-import { escapeHtml, formatDisplayDate, storage } from '../utils.js';
+import { escapeHtml, formatDisplayDate, safeRandomId, storage } from '../utils.js';
 
 let editingId = null;
 
@@ -27,7 +27,7 @@ export function renderNotesList() {
   const query = (searchEl?.value || '').trim().toLowerCase();
   const notes = getNotes()
     .filter((n) => !query || `${n.title || ''} ${n.body || ''}`.toLowerCase().includes(query))
-    .sort((a, b) => b.createdAt - a.createdAt);
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
   if (!notes.length) {
     listEl.innerHTML = '';
@@ -113,7 +113,7 @@ export function initNotesPage() {
     }
     const notes = getNotes();
     if (editingId !== null) {
-      const idx = notes.findIndex((n) => n.id === editingId);
+      const idx = notes.findIndex((n) => String(n.id) === String(editingId));
       if (idx !== -1) {
         notes[idx] = { ...notes[idx], title: titleInput.value.trim(), body, updatedAt: Date.now() };
         saveNotes(notes);
@@ -121,7 +121,7 @@ export function initNotesPage() {
       }
       exitEditMode();
     } else {
-      notes.push({ id: Date.now(), title: titleInput.value.trim(), body, createdAt: Date.now() });
+      notes.push({ id: safeRandomId(), title: titleInput.value.trim(), body, createdAt: Date.now() });
       saveNotes(notes);
       titleInput.value = '';
       bodyInput.value = '';

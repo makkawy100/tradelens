@@ -1,15 +1,18 @@
 /**
  * Portfolio calculation engine:
- * - Strict FIFO lot matching (matches UI claim precisely)
+ * - Strict FIFO lot matching with Bonus Share / Stock Split cost-basis adjustment
  * - Ambiguity-free fee normalization (never double-counts fees)
+ * - Dividend tracking (both standalone and in total return)
+ * - Unmatched sell / short-position warnings
  * - Synthetic cash tracking when CSV omits a balance column
- * - Exact TWR (sub-period geometric linking) & MWR/XIRR (Newton-Raphson + bisection fallback)
+ * - Exact TWR, warm-started MWR/XIRR, drawdown, expectancy, monthly PNL, and cashFlows for DCA benchmarks
  */
 
 import { EPS } from './config.js';
 
-function classifyAction(rawAction) {
-  const a = rawAction.toLowerCase().trim();
+export function classifyAction(rawAction) {
+  const a = String(rawAction || '').toLowerCase().trim();
+  if (/(stock\s*split|bonus\s*share|bonus|stock\s*dividend|scrip|free\s*share|تقسيم|أسهم\s*مجانية|اسهم\s*مجانية|توزيع\s*أسهم)/.test(a)) return 'split';
   if (/(deposit|top\s*up|cash\s*in|ach|wire|moneylink|transfer\s*in|credit\s*interest|إيداع|ايداع|تمويل)/.test(a)) return 'deposit';
   if (/(withdraw|cash\s*out|transfer\s*out|سحب)/.test(a)) return 'withdrawal';
   if (/(dividend|cdiv|coupon|distribution|كوبون|توزيع|أرباح موزعة|ارباح موزعة)/.test(a)) return 'dividend';
@@ -24,7 +27,6 @@ function resolveBuyAmounts(tx) {
   if (tx.total > 0 && notional > 0 && tx.fees > 0) {
     const distIncl = Math.abs(tx.total - (notional + tx.fees));
     const distExcl = Math.abs(tx.total - notional);
-    // Pick the closer convention so small fees (e.g. $1.50 on $800) are never mistakenly dropped!
     if (distExcl < distIncl) {
       return { netCost: tx.total + tx.fees, grossCost: tx.total };
     }
@@ -56,8 +58,31 @@ function resolveSellAmounts(tx) {
 function holdingDaysBetween(startIso, endIso) {
   const d1 = Date.parse(`${startIso}T00:00:00Z`);
   const d2 = Date.parse(`${endIso}T00:00:00Z`);
-  if (!Number.isFinite(d1) || !Number.isFinite(d2)) return 1;
-  return Math.max(1, Math.round((d2 - d1) / 86400000));
+  if (!Number.isFinite(d1) || !Number.isFinite(d2)) return 0;
+  return Math.max(0, Math.round((d2 - d1) / 86400000));
+}
+
+function ensureStat(stats, sym) {
+  if (!stats[sym]) {
+    stats[sym] = {
+      sym,
+      boughtQty: 0,
+      soldQty: 0,
+      bonusQty: 0,
+      unmatchedSellQty: 0,
+      totalBuyCost: 0,
+      totalSellValue: 0,
+      fees: 0,
+      pnl: 0,
+      grossPnl: 0,
+      dividends: 0,
+      openQty: 0,
+      openCost: 0,
+      totalCostOfSold: 0,
+      roi: 0,
+    };
+  }
+  return stats[sym];
 }
 
 export function analyzePortfolio(transactions, { hasBalanceColumn = true, filterMode = 'ALL', selectedAssets = [] } = {}) {
@@ -71,8 +96,10 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
 
   let totalDeposits = 0;
   let totalWithdrawals = 0;
+  let totalDividends = 0;
   let cumDep = 0;
   let cumWith = 0;
+  let cumDiv = 0;
   let cumFilteredPnl = 0;
   let syntheticCash = 0;
 
@@ -81,11 +108,15 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
   const cycleTracker = Object.create(null);
   const tradeCount = Object.create(null);
   const completedCycles = [];
+  const warnings = [];
+  const cashFlows = [];
 
   const dailyWealth = {};
   const dailyDeposits = {};
   const dailyWithdrawals = {};
+  const dailyDividends = {};
   const dailyFilteredPnl = {};
+  const monthlyPnl = {};
 
   transactions.forEach((tx) => {
     const kind = classifyAction(tx.action);
@@ -95,38 +126,53 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
       totalDeposits += tx.total;
       cumDep += tx.total;
       syntheticCash += tx.total;
+      if (tx.total > 0) cashFlows.push({ date: dateKey, amount: tx.total, type: 'deposit' });
     } else if (kind === 'withdrawal') {
       totalWithdrawals += tx.total;
       cumWith += tx.total;
       syntheticCash -= tx.total;
+      if (tx.total > 0) cashFlows.push({ date: dateKey, amount: -tx.total, type: 'withdrawal' });
     } else if (kind === 'dividend') {
+      const sym = (tx.symbol || '').toUpperCase();
+      if (!sym || isIncluded(sym)) {
+        totalDividends += tx.total;
+        cumDiv += tx.total;
+      }
+      if (sym) {
+        ensureStat(stats, sym).dividends += tx.total;
+      }
       syntheticCash += tx.total;
     }
 
-    if (tx.symbol && (kind === 'buy' || kind === 'sell') && tx.quantity > 0) {
+    if (tx.symbol && kind === 'split' && tx.quantity > 0) {
       const sym = tx.symbol.toUpperCase();
-      if (!stats[sym]) {
-        stats[sym] = {
-          sym,
-          boughtQty: 0,
-          soldQty: 0,
-          totalBuyCost: 0,
-          totalSellValue: 0,
-          fees: 0,
-          pnl: 0,
-          grossPnl: 0,
-          openQty: 0,
-          openCost: 0,
-          totalCostOfSold: 0,
-          roi: 0,
-        };
+      const s = ensureStat(stats, sym);
+      if (!lots[sym]) lots[sym] = [];
+
+      const existingQty = lots[sym].reduce((sum, l) => sum + l.qty, 0);
+      if (existingQty > EPS) {
+        // Treat quantity as additional bonus/split shares added at zero cost (redistributes cost basis proportionally)
+        const scale = (existingQty + tx.quantity) / existingQty;
+        lots[sym].forEach((l) => {
+          l.qty *= scale;
+          l.unitNetCost /= scale;
+          l.unitFee /= scale;
+        });
+        s.openQty = lots[sym].reduce((sum, l) => sum + l.qty, 0);
+        s.openCost = lots[sym].reduce((sum, l) => sum + l.qty * l.unitNetCost, 0);
+      } else {
+        lots[sym].push({ qty: tx.quantity, unitNetCost: 0, unitFee: 0, date: dateKey });
+        s.openQty += tx.quantity;
       }
+      s.bonusQty += tx.quantity;
+    } else if (tx.symbol && (kind === 'buy' || kind === 'sell') && tx.quantity > 0) {
+      const sym = tx.symbol.toUpperCase();
+      const s = ensureStat(stats, sym);
       if (!lots[sym]) lots[sym] = [];
       if (!cycleTracker[sym]) {
         cycleTracker[sym] = { startDate: '', lastSell: '', qty: 0, cost: 0, rev: 0, fees: 0 };
       }
 
-      const s = stats[sym];
       const ct = cycleTracker[sym];
 
       if (kind === 'buy') {
@@ -180,6 +226,16 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
           if (lot.qty <= EPS) lots[sym].shift();
         }
 
+        if (remainingToSell > EPS) {
+          s.unmatchedSellQty += remainingToSell;
+          warnings.push({
+            code: 'unmatched_sell',
+            symbol: sym,
+            qty: Number(remainingToSell.toFixed(4)),
+            date: dateKey,
+          });
+        }
+
         const matchedNetRev = matchedQty * unitNetProceeds;
         const matchedGrossRev = matchedQty * unitGrossProceeds;
         const matchedSellFees = matchedQty * unitSellFee;
@@ -199,6 +255,8 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
         if (isIncluded(sym)) {
           cumFilteredPnl += tradePnl;
           tradeCount[sym] = (tradeCount[sym] || 0) + 1;
+          const monthKey = dateKey.slice(0, 7);
+          monthlyPnl[monthKey] = (monthlyPnl[monthKey] || 0) + tradePnl;
         }
 
         if (matchedQty > EPS) {
@@ -240,11 +298,12 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
     const cashAtPoint = hasBalanceColumn && Number.isFinite(tx.balance) ? tx.balance : syntheticCash;
     dailyDeposits[dateKey] = cumDep;
     dailyWithdrawals[dateKey] = cumWith;
+    dailyDividends[dateKey] = cumDiv;
     dailyWealth[dateKey] = cashAtPoint + totalOpenCost;
     dailyFilteredPnl[dateKey] = cumFilteredPnl;
   });
 
-  // Flush open partial cycles (positions where part was sold and part remains open)
+  // Flush open partial cycles
   Object.keys(cycleTracker).forEach((sym) => {
     const ct = cycleTracker[sym];
     if (ct.qty > EPS && ct.rev > 0) {
@@ -284,6 +343,7 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
   let displayOpen = 0;
   let displayCostOfSold = 0;
   let displayCapitalDeployed = 0;
+  let displayDividends = filterMode === 'ALL' ? totalDividends : 0;
 
   Object.keys(stats).forEach((sym) => {
     if (isIncluded(sym)) {
@@ -294,6 +354,7 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
       displayOpen += s.openCost;
       displayCostOfSold += s.totalCostOfSold;
       displayCapitalDeployed += s.totalBuyCost;
+      if (filterMode !== 'ALL') displayDividends += s.dividends;
     }
   });
 
@@ -301,30 +362,69 @@ export function analyzePortfolio(transactions, { hasBalanceColumn = true, filter
   const displayNetWorth = filterMode === 'ALL' ? netWorth : displayOpen;
   const displayCash = filterMode === 'ALL' ? finalBalance : 0;
 
-  const grossWins = displayCycles.filter((c) => c.pnl > 0).reduce((a, c) => a + c.pnl, 0);
-  const grossLosses = Math.abs(displayCycles.filter((c) => c.pnl < 0).reduce((a, c) => a + c.pnl, 0));
+  const winCycles = displayCycles.filter((c) => c.pnl > EPS);
+  const lossCycles = displayCycles.filter((c) => c.pnl < -EPS);
+  const grossWins = winCycles.reduce((a, c) => a + c.pnl, 0);
+  const grossLosses = Math.abs(lossCycles.reduce((a, c) => a + c.pnl, 0));
   const profitFactor = grossLosses > EPS ? grossWins / grossLosses : (grossWins > EPS ? Infinity : 0);
-  const winCount = displayCycles.filter((c) => c.pnl > EPS).length;
-  const winRate = displayCycles.length > 0 ? (winCount / displayCycles.length) * 100 : 0;
+  const winRate = displayCycles.length > 0 ? (winCycles.length / displayCycles.length) * 100 : 0;
+  const avgWin = winCycles.length ? grossWins / winCycles.length : 0;
+  const avgLoss = lossCycles.length ? grossLosses / lossCycles.length : 0;
+  const expectancy = displayCycles.length
+    ? ((winCycles.length / displayCycles.length) * avgWin) - ((lossCycles.length / displayCycles.length) * avgLoss)
+    : 0;
+  const avgHoldingDays = displayCycles.length
+    ? displayCycles.reduce((sum, c) => sum + c.holdingDays, 0) / displayCycles.length
+    : 0;
+
+  // Drawdown curve computed on cumulative realized equity (realized PNL + dividends vs peak)
+  const ddLabels = Object.keys(dailyFilteredPnl).sort();
+  let peakEquity = -Infinity;
+  let maxDrawdown = 0;
+  const dailyDrawdown = {};
+  ddLabels.forEach((d) => {
+    const eq = (dailyFilteredPnl[d] || 0) + (dailyDividends[d] || 0);
+    if (eq > peakEquity) peakEquity = eq;
+    const dd = Math.min(0, eq - peakEquity);
+    dailyDrawdown[d] = dd;
+    if (dd < maxDrawdown) maxDrawdown = dd;
+  });
+
+  // Max drawdown as % of netDeposits (or capital deployed)
+  const ddBase = netDeposits > 0 ? netDeposits : displayCapitalDeployed;
+  const maxDrawdownPct = ddBase > 0 ? (maxDrawdown / ddBase) * 100 : 0;
 
   return {
     netWorth: displayNetWorth,
     cash: displayCash,
     openCost: displayOpen,
     totalRealizedPnl: displayPnl,
+    totalDividends: displayDividends,
+    totalReturn: displayPnl + displayDividends,
     totalFees: displayFees,
     netDeposits,
     totalCapitalDeployed: displayCapitalDeployed,
     costOfSold: displayCostOfSold,
     profitFactor,
     winRate,
+    avgWin,
+    avgLoss,
+    expectancy,
+    avgHoldingDays,
+    maxDrawdown,
+    maxDrawdownPct,
     assets: displayStats,
     cycles: displayCycles,
     tradeCount,
     dailyWealth,
     dailyDeposits,
     dailyWithdrawals,
+    dailyDividends,
     dailyFilteredPnl,
+    dailyDrawdown,
+    monthlyPnl,
+    cashFlows,
+    warnings,
     earliestDate: transactions[0]?.date || null,
     usingSyntheticCash: !hasBalanceColumn,
     filterMode,
@@ -359,15 +459,14 @@ function npvForRate(flows, rate) {
   return sum;
 }
 
-export function xirr(flows) {
+export function xirr(flows, initialGuess = 0.1) {
   if (!flows.length || flows.every((f) => f.days === 0)) return 0;
   const hasPos = flows.some((f) => f.amount > 0);
   const hasNeg = flows.some((f) => f.amount < 0);
   if (!hasPos || !hasNeg) return 0;
 
-  // Attempt Newton-Raphson first
-  let rate = 0.1;
-  for (let iter = 0; iter < 60; iter++) {
+  let rate = Number.isFinite(initialGuess) && initialGuess > -0.95 && initialGuess < 15 ? initialGuess : 0.1;
+  for (let iter = 0; iter < 50; iter++) {
     let npv = 0;
     let dNpv = 0;
     for (const f of flows) {
@@ -416,8 +515,15 @@ export function computeMWRSeries(labels, wealthData, depData, withData) {
   if (!labels.length) return [];
   const t0 = Date.parse(`${labels[0]}T00:00:00Z`);
   const result = [];
+  let prevRate = 0.1;
 
-  for (let i = 0; i < labels.length; i++) {
+  // Downsample computation for huge series (>150 points) and linearly interpolate gaps
+  const step = labels.length > 150 ? Math.ceil(labels.length / 150) : 1;
+  const computedIndices = new Set([0, labels.length - 1]);
+  for (let i = 0; i < labels.length; i += step) computedIndices.add(i);
+
+  const sparse = new Map();
+  for (const i of [...computedIndices].sort((a, b) => a - b)) {
     const flows = [];
     if (wealthData[0] > 0.01) flows.push({ days: 0, amount: -wealthData[0] });
 
@@ -436,14 +542,31 @@ export function computeMWRSeries(labels, wealthData, depData, withData) {
     const elapsedDays = (Date.parse(`${labels[i]}T00:00:00Z`) - t0) / 86400000;
     flows.push({ days: elapsedDays, amount: wealthData[i] });
 
+    let val = 0;
     if (flows.length <= 1) {
-      result.push(0);
+      val = 0;
     } else if (elapsedDays < 30) {
       const totalIn = flows.filter((f) => f.amount < 0).reduce((s, f) => s - f.amount, 0);
       const totalOut = flows.filter((f) => f.amount > 0).reduce((s, f) => s + f.amount, 0);
-      result.push(totalIn > 0.01 ? ((totalOut - totalIn) / totalIn) * 100 : 0);
+      val = totalIn > 0.01 ? ((totalOut - totalIn) / totalIn) * 100 : 0;
     } else {
-      result.push(xirr(flows) * 100);
+      prevRate = xirr(flows, prevRate);
+      val = prevRate * 100;
+    }
+    sparse.set(i, val);
+  }
+
+  const keys = [...sparse.keys()].sort((a, b) => a - b);
+  for (let i = 0; i < labels.length; i++) {
+    if (sparse.has(i)) {
+      result.push(sparse.get(i));
+    } else {
+      const leftIdx = keys.filter((k) => k < i).pop();
+      const rightIdx = keys.find((k) => k > i);
+      const lVal = sparse.get(leftIdx);
+      const rVal = sparse.get(rightIdx);
+      const frac = (i - leftIdx) / (rightIdx - leftIdx);
+      result.push(lVal + (rVal - lVal) * frac);
     }
   }
   return result;

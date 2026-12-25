@@ -1,12 +1,18 @@
 /**
- * Chart.js renderers & HiDPI sparklines with empty-state and CDN-failure guards.
+ * Chart.js renderers & HiDPI sparklines with FX conversion, PNG export,
+ * allocation donut, drawdown curve, monthly PNL heatmap bar, and discipline vs PNL chart.
  */
 
+import { EPS, STORAGE_KEYS } from './config.js';
 import { computeMWRSeries, computeTWRSeries } from './engine.js';
 import { getLang, t } from './i18n.js';
-import { fmt, getCssVar, slugId } from './utils.js';
+import { fmt, getBaseCurrency, getCssVar, getCurrency, getFxRate, slugId, storage } from './utils.js';
 
 const instances = new Map();
+
+function fxFactor() {
+  return getFxRate(getBaseCurrency(), getCurrency()) || 1;
+}
 
 function ensureChartLib(canvasId) {
   const canvas = document.getElementById(canvasId);
@@ -42,6 +48,10 @@ function showChartEmpty(container, message) {
   el.textContent = message;
 }
 
+function cloneMap(obj) {
+  return Object.fromEntries(Object.entries(obj).map(([k, arr]) => [k, [...arr]]));
+}
+
 function filterSeriesByRange(labels, seriesMap, range) {
   if (range === 'all' || !labels.length) return { labels: [...labels], seriesMap: cloneMap(seriesMap) };
   const last = new Date(`${labels[labels.length - 1]}T00:00:00Z`);
@@ -72,10 +82,6 @@ function filterSeriesByRange(labels, seriesMap, range) {
   };
 }
 
-function cloneMap(obj) {
-  return Object.fromEntries(Object.entries(obj).map(([k, arr]) => [k, [...arr]]));
-}
-
 function tooltipStyle() {
   return {
     backgroundColor: getCssVar('--card-bg'),
@@ -91,6 +97,19 @@ function setFontDefaults() {
   if (typeof window.Chart === 'undefined') return;
   window.Chart.defaults.font.family = getLang() === 'ar' ? "'Cairo', 'Inter', sans-serif" : "'Inter', sans-serif";
   window.Chart.defaults.color = getCssVar('--text-sub') || '#858b98';
+}
+
+export function exportChartPng(chartKey) {
+  const chart = instances.get(chartKey);
+  if (!chart) return false;
+  const url = chart.toBase64Image('image/png', 1);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `tradelens-${chartKey}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  return true;
 }
 
 export function renderProfitChart(stats, range) {
@@ -118,6 +137,8 @@ export function renderProfitChart(stats, range) {
   const baseProfit = seriesMap.pnl[0] || 0;
   const periodProfit = seriesMap.pnl.map((p) => p - baseProfit);
   const endProfit = periodProfit[periodProfit.length - 1] || 0;
+  const scale = fxFactor();
+  const displayProfit = periodProfit.map((v) => v * scale);
 
   const startWealth = seriesMap.wealth[0] || 0;
   const startDep = seriesMap.dep[0] || 0;
@@ -134,8 +155,8 @@ export function renderProfitChart(stats, range) {
     badge.textContent = `${sign}${fmt(endProfit)}${pctStr}`;
   }
 
-  const minVal = Math.min(...periodProfit);
-  const maxVal = Math.max(...periodProfit);
+  const minVal = Math.min(...displayProfit);
+  const maxVal = Math.max(...displayProfit);
   const pad = Math.abs(maxVal - minVal) * 0.08 || 10;
 
   const ctx = canvas.getContext('2d');
@@ -150,7 +171,7 @@ export function renderProfitChart(stats, range) {
       labels,
       datasets: [{
         label: t('chartLPeriodProf'),
-        data: periodProfit,
+        data: displayProfit,
         borderColor: lineColor,
         backgroundColor: grad,
         borderWidth: 2.5,
@@ -169,7 +190,7 @@ export function renderProfitChart(stats, range) {
         tooltip: {
           ...tooltipStyle(),
           callbacks: {
-            label: (c) => `${c.dataset.label}: ${c.raw > 0 ? '+' : ''}${fmt(c.raw)}`,
+            label: (c) => `${c.dataset.label}: ${c.raw > 0 ? '+' : ''}${fmt(periodProfit[c.dataIndex])}`,
           },
         },
       },
@@ -204,6 +225,7 @@ export function renderWealthChart(stats, range, mode = 'deposits') {
     wd: rawLabels.map((d) => stats.dailyWithdrawals[d] || 0),
   }, range);
 
+  const scale = fxFactor();
   const approxNote = document.getElementById('wealthModeApproxNote');
   const ctx = canvas.getContext('2d');
   const gridColor = getCssVar('--chart-grid');
@@ -212,8 +234,9 @@ export function renderWealthChart(stats, range, mode = 'deposits') {
 
   if (mode === 'value') {
     approxNote?.classList.remove('hidden');
-    const minVal = Math.min(...seriesMap.wealth);
-    const maxVal = Math.max(...seriesMap.wealth);
+    const disp = seriesMap.wealth.map((v) => v * scale);
+    const minVal = Math.min(...disp);
+    const maxVal = Math.max(...disp);
     const pad = Math.abs(maxVal - minVal) * 0.08 || 10;
     const grad = ctx.createLinearGradient(0, 0, 0, 280);
     grad.addColorStop(0, 'rgba(0, 217, 126, 0.22)');
@@ -225,7 +248,7 @@ export function renderWealthChart(stats, range, mode = 'deposits') {
         labels,
         datasets: [{
           label: t('chartLPortfolioValue'),
-          data: seriesMap.wealth,
+          data: disp,
           borderColor: upColor,
           backgroundColor: grad,
           borderWidth: 2.5,
@@ -241,7 +264,7 @@ export function renderWealthChart(stats, range, mode = 'deposits') {
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
-          tooltip: { ...tooltipStyle(), callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.raw)}` } },
+          tooltip: { ...tooltipStyle(), callbacks: { label: (c) => `${c.dataset.label}: ${fmt(seriesMap.wealth[c.dataIndex])}` } },
         },
         scales: {
           x: { grid: { color: gridColor }, ticks: { maxTicksLimit: 8 } },
@@ -305,7 +328,9 @@ export function renderWealthChart(stats, range, mode = 'deposits') {
   } else {
     approxNote?.classList.add('hidden');
     const netDep = seriesMap.dep.map((d, i) => d - seriesMap.wd[i]);
-    const allVals = [...seriesMap.wealth, ...netDep];
+    const dispW = seriesMap.wealth.map((v) => v * scale);
+    const dispD = netDep.map((v) => v * scale);
+    const allVals = [...dispW, ...dispD];
     const minVal = Math.min(...allVals);
     const maxVal = Math.max(...allVals);
     const pad = Math.abs(maxVal - minVal) * 0.08 || 10;
@@ -322,7 +347,7 @@ export function renderWealthChart(stats, range, mode = 'deposits') {
         datasets: [
           {
             label: t('chartLWealth'),
-            data: seriesMap.wealth,
+            data: dispW,
             borderColor: lineColor,
             backgroundColor: grad,
             borderWidth: 2.5,
@@ -333,7 +358,7 @@ export function renderWealthChart(stats, range, mode = 'deposits') {
           },
           {
             label: t('chartLNetDeposits'),
-            data: netDep,
+            data: dispD,
             borderColor: '#3b82f6',
             borderWidth: 2,
             borderDash: [5, 5],
@@ -349,7 +374,15 @@ export function renderWealthChart(stats, range, mode = 'deposits') {
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { labels: { boxWidth: 12, padding: 14 } },
-          tooltip: { ...tooltipStyle(), callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.raw)}` } },
+          tooltip: {
+            ...tooltipStyle(),
+            callbacks: {
+              label: (c) => {
+                const rawBase = c.datasetIndex === 0 ? seriesMap.wealth[c.dataIndex] : netDep[c.dataIndex];
+                return `${c.dataset.label}: ${fmt(rawBase)}`;
+              },
+            },
+          },
         },
         scales: {
           x: { grid: { color: gridColor }, ticks: { maxTicksLimit: 8 } },
@@ -450,9 +483,11 @@ export function renderOtherCharts(stats) {
   const cardBg = getCssVar('--card-bg');
   const upColor = getCssVar('--up-color');
   const downColor = getCssVar('--down-color');
+  const scale = fxFactor();
   const assets = Object.values(stats.assets || {});
   const cycles = stats.cycles || [];
   const legendPos = getLang() === 'ar' ? 'left' : 'right';
+  const palette = ['#00d97e', '#3b82f6', '#ffb800', '#a855f7', '#ff5457', '#06b6d4', '#f97316', '#8b5cf6'];
 
   // Profit Bar
   const cBar = ensureChartLib('profitBar');
@@ -468,7 +503,7 @@ export function renderOtherCharts(stats) {
           labels: sorted.map((s) => s.sym),
           datasets: [{
             label: t('chartLPnl'),
-            data: sorted.map((s) => s.pnl),
+            data: sorted.map((s) => s.pnl * scale),
             backgroundColor: sorted.map((s) => (s.pnl >= 0 ? upColor : downColor)),
             borderRadius: 6,
           }],
@@ -489,16 +524,13 @@ export function renderOtherCharts(stats) {
               },
             },
           },
-          scales: {
-            x: { grid: { display: false } },
-            y: { grid: { color: gridColor } },
-          },
+          scales: { x: { grid: { display: false } }, y: { grid: { color: gridColor } } },
         },
       }));
     }
   }
 
-  // Fees vs Gross Profit (uses explicit grossPnl tracked in FIFO engine — zero double counting!)
+  // Fees vs Gross Profit
   const cFees = ensureChartLib('feesChart');
   if (cFees) {
     destroyChart('fees');
@@ -511,14 +543,25 @@ export function renderOtherCharts(stats) {
         data: {
           labels: withActivity.map((s) => s.sym),
           datasets: [
-            { label: t('chartLGross'), data: withActivity.map((s) => Math.max(0, s.grossPnl)), backgroundColor: '#3b82f6', borderRadius: 6 },
-            { label: t('chartLFees'), data: withActivity.map((s) => s.fees), backgroundColor: '#ffb800', borderRadius: 6 },
+            { label: t('chartLGross'), data: withActivity.map((s) => Math.max(0, s.grossPnl) * scale), backgroundColor: '#3b82f6', borderRadius: 6 },
+            { label: t('chartLFees'), data: withActivity.map((s) => s.fees * scale), backgroundColor: '#ffb800', borderRadius: 6 },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { tooltip: { ...tooltipStyle(), callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.raw)}` } } },
+          plugins: {
+            tooltip: {
+              ...tooltipStyle(),
+              callbacks: {
+                label: (c) => {
+                  const s = withActivity[c.dataIndex];
+                  const raw = c.datasetIndex === 0 ? Math.max(0, s.grossPnl) : s.fees;
+                  return `${c.dataset.label}: ${fmt(raw)}`;
+                },
+              },
+            },
+          },
           scales: { x: { grid: { display: false } }, y: { grid: { color: gridColor } } },
         },
       }));
@@ -539,7 +582,7 @@ export function renderOtherCharts(stats) {
           labels: keys,
           datasets: [{
             data: keys.map((k) => stats.tradeCount[k]),
-            backgroundColor: ['#00d97e', '#3b82f6', '#ffb800', '#a855f7', '#ff5457', '#06b6d4', '#f97316', '#8b5cf6'],
+            backgroundColor: palette,
             borderWidth: 3,
             borderColor: cardBg,
           }],
@@ -549,6 +592,172 @@ export function renderOtherCharts(stats) {
           maintainAspectRatio: false,
           cutout: '72%',
           plugins: { legend: { position: legendPos }, tooltip: tooltipStyle() },
+        },
+      }));
+    }
+  }
+
+  // NEW: Portfolio Allocation Donut (Open Positions + Cash)
+  const cAlloc = ensureChartLib('allocChart');
+  if (cAlloc) {
+    destroyChart('alloc');
+    const openItems = assets.filter((s) => s.openCost > EPS).map((s) => ({ label: s.sym, value: s.openCost }));
+    if (stats.filterMode === 'ALL' && stats.cash > EPS) {
+      openItems.push({ label: t('cashLabel'), value: stats.cash });
+    }
+    openItems.sort((a, b) => b.value - a.value);
+    if (!openItems.length) showChartEmpty(cAlloc.parentElement, t('chartEmpty'));
+    else {
+      clearChartEmpty(cAlloc.parentElement);
+      const totalAlloc = openItems.reduce((sum, x) => sum + x.value, 0) || 1;
+      instances.set('alloc', new window.Chart(cAlloc.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: openItems.map((x) => x.label),
+          datasets: [{
+            data: openItems.map((x) => x.value * scale),
+            backgroundColor: openItems.map((x, i) => (x.label === t('cashLabel') ? '#64748b' : palette[i % palette.length])),
+            borderWidth: 3,
+            borderColor: cardBg,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { position: legendPos },
+            tooltip: {
+              ...tooltipStyle(),
+              callbacks: {
+                label: (c) => {
+                  const item = openItems[c.dataIndex];
+                  return `${item.label}: ${fmt(item.value)} (${((item.value / totalAlloc) * 100).toFixed(1)}%)`;
+                },
+              },
+            },
+          },
+        },
+      }));
+    }
+  }
+
+  // NEW: Drawdown Curve
+  const cDd = ensureChartLib('drawdownChart');
+  if (cDd) {
+    destroyChart('drawdown');
+    const ddLabels = Object.keys(stats.dailyDrawdown || {}).sort();
+    if (!ddLabels.length) showChartEmpty(cDd.parentElement, t('chartEmpty'));
+    else {
+      clearChartEmpty(cDd.parentElement);
+      const ddBase = ddLabels.map((d) => stats.dailyDrawdown[d] || 0);
+      instances.set('drawdown', new window.Chart(cDd.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: ddLabels,
+          datasets: [{
+            label: t('statMaxDd'),
+            data: ddBase.map((v) => v * scale),
+            borderColor: downColor,
+            backgroundColor: 'rgba(255, 84, 87, 0.16)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.25,
+            pointRadius: 0,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { ...tooltipStyle(), callbacks: { label: (c) => `${fmt(ddBase[c.dataIndex])}` } },
+          },
+          scales: {
+            x: { grid: { color: gridColor }, ticks: { maxTicksLimit: 8 } },
+            y: { grid: { color: gridColor }, max: 0 },
+          },
+        },
+      }));
+    }
+  }
+
+  // NEW: Monthly Realized PNL Bar
+  const cMon = ensureChartLib('monthlyPnlChart');
+  if (cMon) {
+    destroyChart('monthly');
+    const mLabels = Object.keys(stats.monthlyPnl || {}).sort();
+    if (!mLabels.length) showChartEmpty(cMon.parentElement, t('chartEmpty'));
+    else {
+      clearChartEmpty(cMon.parentElement);
+      const mVals = mLabels.map((m) => stats.monthlyPnl[m]);
+      instances.set('monthly', new window.Chart(cMon.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: mLabels,
+          datasets: [{
+            label: t('chartLPnl'),
+            data: mVals.map((v) => v * scale),
+            backgroundColor: mVals.map((v) => (v >= 0 ? upColor : downColor)),
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { ...tooltipStyle(), callbacks: { label: (c) => `${fmt(mVals[c.dataIndex])}` } },
+          },
+          scales: { x: { grid: { display: false } }, y: { grid: { color: gridColor } } },
+        },
+      }));
+    }
+  }
+
+  // NEW: Discipline vs Trading PNL (joins Habits journal with round-trip close dates)
+  const cDisc = ensureChartLib('disciplineChart');
+  if (cDisc) {
+    destroyChart('discipline');
+    const entries = storage.getJson(STORAGE_KEYS.journal, []);
+    const byDate = new Map(Array.isArray(entries) ? entries.map((e) => [e.date, e.status]) : []);
+    const groups = { yes: [], no: [], none: [] };
+    cycles.forEach((c) => {
+      const st = byDate.get(c.endDate);
+      if (st === 'yes') groups.yes.push(c.pnl);
+      else if (st === 'no') groups.no.push(c.pnl);
+      else groups.none.push(c.pnl);
+    });
+    const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+    if (!cycles.length || (!groups.yes.length && !groups.no.length)) {
+      showChartEmpty(cDisc.parentElement, t('chartEmpty'));
+    } else {
+      clearChartEmpty(cDisc.parentElement);
+      const rawAvgs = [avg(groups.yes), avg(groups.no), avg(groups.none)];
+      instances.set('discipline', new window.Chart(cDisc.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: [
+            `${t('disciplineFollowed')} (${groups.yes.length})`,
+            `${t('disciplineBroke')} (${groups.no.length})`,
+            `${t('disciplineUnlogged')} (${groups.none.length})`,
+          ],
+          datasets: [{
+            label: t('chartLPnl'),
+            data: rawAvgs.map((v) => v * scale),
+            backgroundColor: [upColor, downColor, '#64748b'],
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { ...tooltipStyle(), callbacks: { label: (c) => `${fmt(rawAvgs[c.dataIndex])}` } },
+          },
+          scales: { x: { grid: { display: false } }, y: { grid: { color: gridColor } } },
         },
       }));
     }
@@ -585,7 +794,7 @@ export function renderOtherCharts(stats) {
             },
           },
           scales: {
-            x: { title: { display: true, text: t('holdingDaysAxis') }, grid: { color: gridColor } },
+            x: { title: { display: true, text: t('holdingDaysAxis') }, grid: { color: gridColor }, min: 0 },
             y: { title: { display: true, text: 'ROI (%)' }, grid: { color: gridColor } },
           },
         },
@@ -627,11 +836,7 @@ export function renderOtherCharts(stats) {
 
 export function resizeAllCharts() {
   instances.forEach((chart) => {
-    try {
-      chart.resize();
-    } catch {
-      // ignore if hidden
-    }
+    try { chart.resize(); } catch { /* ignore hidden */ }
   });
 }
 

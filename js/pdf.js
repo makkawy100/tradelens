@@ -1,11 +1,12 @@
 /**
  * Professional branded PDF report exporter (jsPDF + AutoTable).
- * Uses ASCII-safe Helvetica labels so exported PDFs render cleanly across all viewers.
+ * Supports FX-converted live quotes, dividends, expectancy, max drawdown, and local ISO date.
+ * Note: For full Arabic RTL PDF output, users can use the Print / Arabic PDF button (`window.print()`).
  */
 
 import { t } from './i18n.js';
 import { showToast } from './ui/toast.js';
-import { fmt, getCurrency } from './utils.js';
+import { convertAmount, fmt, getBaseCurrency, getCurrency, getLocalIsoDate } from './utils.js';
 
 const PDF_GAIN = [5, 150, 105];
 const PDF_LOSS = [220, 38, 38];
@@ -51,7 +52,7 @@ function drawWordmark(doc, x, y, size) {
   doc.text('LENS', x + w + 2.2, y, { charSpace: 0.6 });
 }
 
-export async function exportPortfolioPdf(stats, livePrices = {}) {
+export async function exportPortfolioPdf(stats, liveQuotes = {}) {
   if (!stats?.assets || !Object.keys(stats.assets).length) {
     showToast(t('exportNoData'), 'error');
     return;
@@ -67,6 +68,8 @@ export async function exportPortfolioPdf(stats, livePrices = {}) {
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
     const currency = getCurrency();
+    const baseCurrency = getBaseCurrency();
+    const today = getLocalIsoDate();
 
     let logoPng = null;
     try {
@@ -81,17 +84,21 @@ export async function exportPortfolioPdf(stats, livePrices = {}) {
     doc.setFontSize(9);
     doc.setTextColor(120, 130, 145);
     doc.text(`Portfolio Report (FIFO · ${currency})`, 14, 24);
-    doc.text(new Date().toISOString().slice(0, 10), pageW - 14, 24, { align: 'right' });
+    doc.text(today, pageW - 14, 24, { align: 'right' });
 
     const pfText = Number.isFinite(stats.profitFactor) ? stats.profitFactor.toFixed(2) : 'Inf';
     const kpiRows = [
       ['Portfolio Value (Cost Basis)', fmt(stats.netWorth)],
       ['Realized PNL (Net)', fmt(stats.totalRealizedPnl)],
+      ['Dividends', fmt(stats.totalDividends || 0)],
+      ['Total Return (PNL + Div)', fmt(stats.totalReturn ?? stats.totalRealizedPnl)],
       ['Total Fees', fmt(stats.totalFees)],
       ['Net Deposits', fmt(stats.netDeposits)],
       ['Completed Cycles', String(stats.cycles.length)],
       ['Win Rate', `${stats.winRate.toFixed(1)}%`],
       ['Profit Factor', pfText],
+      ['Expectancy / Cycle', fmt(stats.expectancy || 0)],
+      ['Max Drawdown', `${fmt(stats.maxDrawdown || 0)} (${(stats.maxDrawdownPct || 0).toFixed(1)}%)`],
     ];
 
     doc.autoTable({
@@ -101,8 +108,9 @@ export async function exportPortfolioPdf(stats, livePrices = {}) {
       theme: 'striped',
       headStyles: { fillColor: PDF_HEADER, textColor: 255 },
       didParseCell: (data) => {
-        if (data.section === 'body' && data.column.index === 1 && data.row.index === 1) {
-          data.cell.styles.textColor = stats.totalRealizedPnl > 0 ? PDF_GAIN : (stats.totalRealizedPnl < 0 ? PDF_LOSS : PDF_NEUTRAL);
+        if (data.section === 'body' && data.column.index === 1 && (data.row.index === 1 || data.row.index === 3)) {
+          const val = data.row.index === 1 ? stats.totalRealizedPnl : (stats.totalReturn ?? stats.totalRealizedPnl);
+          data.cell.styles.textColor = val > 0 ? PDF_GAIN : (val < 0 ? PDF_LOSS : PDF_NEUTRAL);
           data.cell.styles.fontStyle = 'bold';
         }
       },
@@ -116,17 +124,19 @@ export async function exportPortfolioPdf(stats, livePrices = {}) {
 
     doc.autoTable({
       startY: doc.lastAutoTable.finalY + 14,
-      head: [['Asset', 'Buy Cost', 'Sell Value', 'Fees', 'Realized PNL', 'ROI %', 'Open Cost', 'Unrealized']],
+      head: [['Asset', 'Buy Cost', 'Sell Value', 'Fees', 'Realized PNL', 'Div', 'ROI %', 'Open Cost', 'Unrealized']],
       body: sortedAssets.map((s) => {
         const roi = s.totalCostOfSold > 0 ? `${s.roi.toFixed(2)}%` : '-';
-        const lp = livePrices[s.sym];
-        const upnl = s.openQty > 0 && Number.isFinite(lp) ? fmt(lp * s.openQty - s.openCost) : '-';
+        const q = liveQuotes[s.sym];
+        const pxBase = q?.price > 0 ? convertAmount(q.price, q.currency, baseCurrency) : null;
+        const upnl = s.openQty > 0 && pxBase !== null ? fmt(pxBase * s.openQty - s.openCost) : '-';
         return [
           s.sym,
           fmt(s.totalBuyCost),
           fmt(s.totalSellValue),
           fmt(s.fees),
           fmt(s.pnl),
+          fmt(s.dividends || 0),
           roi,
           s.openQty > 0 ? fmt(s.openCost) : 'Closed',
           upnl,
@@ -134,9 +144,9 @@ export async function exportPortfolioPdf(stats, livePrices = {}) {
       }),
       theme: 'striped',
       headStyles: { fillColor: PDF_HEADER, textColor: 255 },
-      styles: { fontSize: 7.5 },
+      styles: { fontSize: 7 },
       didParseCell: (data) => {
-        if (data.section === 'body' && (data.column.index === 4 || data.column.index === 5)) {
+        if (data.section === 'body' && (data.column.index === 4 || data.column.index === 6)) {
           const asset = sortedAssets[data.row.index];
           if (asset) {
             data.cell.styles.textColor = asset.pnl > 0 ? PDF_GAIN : (asset.pnl < 0 ? PDF_LOSS : PDF_NEUTRAL);
@@ -190,7 +200,7 @@ export async function exportPortfolioPdf(stats, livePrices = {}) {
       doc.text(`Page ${p} / ${totalPages}`, pageW - 14, pageH - 10, { align: 'right' });
     }
 
-    doc.save(`tradelens-report-${new Date().toISOString().slice(0, 10)}.pdf`);
+    doc.save(`tradelens-report-${today}.pdf`);
     showToast(t('exportSuccessPdf'), 'success');
   } catch (err) {
     showToast(err?.message || 'PDF export failed', 'error');

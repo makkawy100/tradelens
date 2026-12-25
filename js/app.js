@@ -1,23 +1,40 @@
 /**
- * TradeLens main entry point: state coordination, routing, file handling, AI wiring, and hydration.
+ * TradeLens main entry point: state coordination, routing, file handling, manual ledger,
+ * FX-aware batched quotes, multi-turn AI chat, backup restore, and PWA registration.
  */
 
-import { renderFeeRatioChart, renderOtherCharts, renderProfitChart, renderWealthChart, resizeAllCharts } from './charts.js';
-import { EPS, FREE_MODELS, INITIAL_TRADES_VISIBLE, PAGE_TITLES, STORAGE_KEYS } from './config.js';
-import { autoMapHeaders, buildTransactions, hasRequiredMapping, parseCSV } from './csv.js';
+import {
+  exportChartPng,
+  renderFeeRatioChart,
+  renderOtherCharts,
+  renderProfitChart,
+  renderWealthChart,
+  resizeAllCharts,
+} from './charts.js';
+import { EPS, FREE_MODELS, INITIAL_TRADES_VISIBLE, MAX_CHAT_TURNS, MAX_CSV_BYTES, PAGE_TITLES, STORAGE_KEYS } from './config.js';
+import { autoMapHeaders, buildTransactions, decodeCsvBuffer, hasRequiredMapping, parseCSV } from './csv.js';
 import { analyzePortfolio } from './engine.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { initHabitsPage, renderJournalHistory } from './pages/habits.js';
+import { initLedgerPage, renderLedgerPage } from './pages/ledger.js';
 import { initNotesPage, renderNotesList } from './pages/notes.js';
 import { initProfilePage, syncProfileButtons } from './pages/profile.js';
 import { initSavingsPage, renderSavingsPage } from './pages/savings.js';
 import { exportPortfolioPdf } from './pdf.js';
-import { AiNotConfiguredError, buildDeepAnalysisPrompt, requestAiCompletion } from './services/ai.js';
-import { fetchLivePrice } from './services/marketData.js';
+import {
+  AiNotConfiguredError,
+  buildChatMessages,
+  buildDeepAnalysisPrompt,
+  extractJsonObject,
+  requestAiCompletion,
+} from './services/ai.js';
+import { ensureFxRates, fetchLiveQuotesBatch } from './services/marketData.js';
 import { enhanceAllSelects } from './ui/dropdown.js';
 import { openColumnMappingModal, showConfirm } from './ui/modal.js';
 import {
   applyLivePriceToUI,
+  computeLiveUpnlTotal,
+  exportCyclesCsv,
   renderAggregated,
   renderCompletedCycles,
   renderGreetingHero,
@@ -27,16 +44,18 @@ import {
   renderProfileSummary,
 } from './ui/render.js';
 import { showToast } from './ui/toast.js';
-import { fmt, storage } from './utils.js';
+import { getBaseCurrency, isFxFallbackActive, storage } from './utils.js';
 
 const ICON_SUN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
 const ICON_MOON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
 
 const state = {
+  csvTransactions: [],
+  manualTransactions: [],
   transactions: [],
   hasBalanceColumn: true,
   stats: null,
-  livePrices: {},
+  liveQuotes: {},
   priceFetchRunId: 0,
   lastRiskSignature: '',
   filterMode: 'ALL',
@@ -53,7 +72,14 @@ const state = {
   activePage: 'dashboard',
   aiBusy: false,
   chatBusy: false,
+  chatHistory: [],
 };
+
+function mergeTransactions() {
+  const merged = [...state.csvTransactions, ...state.manualTransactions];
+  merged.sort((a, b) => a.timestamp - b.timestamp || a.originalIndex - b.originalIndex);
+  state.transactions = merged;
+}
 
 // ── Theme & Language ──
 function applyTheme(next) {
@@ -85,9 +111,15 @@ function refreshAllLabels() {
   const badge = document.getElementById('txCountBadge');
   if (badge && state.transactions.length) badge.textContent = t('txCount', state.transactions.length);
 
+  const aiBtn = document.getElementById('askAiBtn');
+  if (aiBtn && !state.aiBusy) {
+    const hasAiResult = !document.getElementById('aiResponseContainer')?.classList.contains('hidden');
+    aiBtn.textContent = t(hasAiResult ? 'aiReanalyze' : 'aiBtnText');
+  }
+
   renderJournalHistory();
   renderNotesList();
-  resetChatWelcomeIfEmpty();
+  renderChatLog();
   syncSortHeaders();
 
   if (state.transactions.length) {
@@ -134,13 +166,15 @@ function renderEmptyDataViews() {
   document.getElementById('analyticsEmpty')?.classList.remove('hidden');
   document.getElementById('analyticsContent')?.classList.add('hidden');
 
+  renderLedgerPage([], { onDeleteManual: handleDeleteManualTx });
   renderOpenPositions({ assets: {} }, {}, false);
-  renderSavingsPage({ netDeposits: 0, totalCapitalDeployed: 0, netWorth: 0, earliestDate: null });
+  renderSavingsPage({ netDeposits: 0, totalCapitalDeployed: 0, netWorth: 0, earliestDate: null, cashFlows: [] });
   renderProfileSummary(null);
 }
 
 // ── Asset Filter Chips ──
 function populateAssetChips() {
+  mergeTransactions();
   const container = document.getElementById('assetCheckboxes');
   if (!container) return;
 
@@ -168,8 +202,33 @@ function populateAssetChips() {
   });
 }
 
+function updateWarningBanners(stats) {
+  document.getElementById('syntheticCashNotice')?.classList.toggle('hidden', !stats.usingSyntheticCash);
+
+  const fxBanner = document.getElementById('fxFallbackNotice');
+  if (fxBanner) {
+    const fallback = isFxFallbackActive();
+    fxBanner.classList.toggle('hidden', !fallback);
+    if (fallback) {
+      const textEl = fxBanner.querySelector('span');
+      if (textEl) textEl.textContent = t('fxFallbackNotice', getBaseCurrency());
+    }
+  }
+
+  const warnBanner = document.getElementById('engineWarningNotice');
+  if (warnBanner) {
+    const unmatched = (stats.warnings || []).filter((w) => w.code === 'unmatched_sell');
+    warnBanner.classList.toggle('hidden', !unmatched.length);
+    if (unmatched.length) {
+      const textEl = warnBanner.querySelector('span');
+      if (textEl) textEl.textContent = t('unmatchedSellWarning', unmatched.length);
+    }
+  }
+}
+
 // ── Recompute & Render All Views ──
 function recomputeAndRender({ fetchPrices = true } = {}) {
+  mergeTransactions();
   if (!state.transactions.length) {
     renderEmptyDataViews();
     return;
@@ -199,15 +258,12 @@ function recomputeAndRender({ fetchPrices = true } = {}) {
   });
   state.stats = stats;
 
-  document.getElementById('syntheticCashNotice')?.classList.toggle('hidden', !stats.usingSyntheticCash);
+  updateWarningBanners(stats);
 
   const openAssets = Object.values(stats.assets).filter((s) => s.openQty > EPS);
-  const currentLiveUpnl = openAssets.reduce((sum, s) => {
-    const lp = state.livePrices[s.sym];
-    return Number.isFinite(lp) && lp > 0 ? sum + (lp * s.openQty - s.openCost) : sum;
-  }, 0);
+  const currentLiveUpnl = fetchPrices ? 0 : computeLiveUpnlTotal(stats, state.liveQuotes);
 
-  renderGreetingHero(stats, fetchPrices ? 0 : currentLiveUpnl);
+  renderGreetingHero(stats, currentLiveUpnl);
   renderKPIs(stats, openAssets.length > 0);
   renderInsights(stats);
   renderCompletedCycles(stats.cycles, {
@@ -217,11 +273,12 @@ function recomputeAndRender({ fetchPrices = true } = {}) {
     sortDir: state.cyclesSort.dir,
     showAll: state.tradesShowAll,
   });
-  renderAggregated(stats, state.livePrices, {
+  renderAggregated(stats, state.liveQuotes, {
     sortKey: state.aggSort.key,
     sortDir: state.aggSort.dir,
   });
-  renderOpenPositions(stats, state.livePrices, true);
+  renderOpenPositions(stats, state.liveQuotes, true);
+  renderLedgerPage(state.transactions, { onDeleteManual: handleDeleteManualTx });
   renderProfileSummary(stats);
   renderSavingsPage(stats);
 
@@ -235,28 +292,28 @@ function recomputeAndRender({ fetchPrices = true } = {}) {
   if (fetchPrices) {
     loadLivePricesForOpenPositions(openAssets);
   } else if (openAssets.length) {
-    const pendingCount = openAssets.filter((s) => state.livePrices[s.sym] === undefined).length;
-    applyLivePriceToUI(stats, state.livePrices, { pendingCount, totalOpen: openAssets.length });
+    const pendingCount = openAssets.filter((s) => state.liveQuotes[s.sym] === undefined).length;
+    applyLivePriceToUI(stats, state.liveQuotes, { pendingCount, totalOpen: openAssets.length });
   }
 }
 
 async function loadLivePricesForOpenPositions(openAssets, { force = false } = {}) {
   if (!openAssets.length) return;
   const runId = ++state.priceFetchRunId;
-  let pending = openAssets.length;
 
   if (force) {
-    openAssets.forEach((s) => { delete state.livePrices[s.sym]; });
-    applyLivePriceToUI(state.stats, state.livePrices, { pendingCount: pending, totalOpen: openAssets.length });
+    openAssets.forEach((s) => { delete state.liveQuotes[s.sym]; });
   }
+  applyLivePriceToUI(state.stats, state.liveQuotes, { pendingCount: openAssets.length, totalOpen: openAssets.length });
 
-  await Promise.all(openAssets.map(async (s) => {
-    const price = await fetchLivePrice(s.sym, { force });
-    if (runId !== state.priceFetchRunId) return; // superseded by newer filter/import
-    state.livePrices[s.sym] = price;
-    pending -= 1;
-    applyLivePriceToUI(state.stats, state.livePrices, { pendingCount: pending, totalOpen: openAssets.length });
-  }));
+  const symbols = openAssets.map((s) => s.sym);
+  const batch = await fetchLiveQuotesBatch(symbols, { force });
+  if (runId !== state.priceFetchRunId) return;
+
+  for (const sym of symbols) {
+    state.liveQuotes[sym] = batch[sym] ?? null;
+  }
+  applyLivePriceToUI(state.stats, state.liveQuotes, { pendingCount: 0, totalOpen: openAssets.length });
 }
 
 function checkRiskAlerts(stats) {
@@ -281,6 +338,22 @@ function checkRiskAlerts(stats) {
   alerts.forEach((a) => showToast(a.msg, 'warn', 4200));
 }
 
+// ── Manual Ledger Handlers ──
+function handleAddManualTx(tx) {
+  state.manualTransactions.push(tx);
+  storage.setJson(STORAGE_KEYS.manualTx, state.manualTransactions);
+  populateAssetChips();
+  recomputeAndRender({ fetchPrices: true });
+}
+
+function handleDeleteManualTx(id) {
+  state.manualTransactions = state.manualTransactions.filter((tx) => String(tx.id) !== String(id));
+  storage.setJson(STORAGE_KEYS.manualTx, state.manualTransactions);
+  showToast(t('ledgerDeleted'), 'success');
+  populateAssetChips();
+  recomputeAndRender({ fetchPrices: false });
+}
+
 // ── Sort Headers Sync ──
 function syncSortHeaders() {
   document.querySelectorAll('th.sortable').forEach((th) => {
@@ -303,63 +376,89 @@ async function ingestCsvText(csvText, { persist = true, silentToast = false, suc
     storage.setJson(STORAGE_KEYS.mapping, mapping);
   }
 
-  const { transactions, hasBalanceColumn } = buildTransactions(rows, mapping, headers);
-  if (!transactions.length) {
+  const parsed = buildTransactions(rows, mapping, headers, rawHeaderLabels);
+  if (!parsed.transactions.length) {
     throw new Error(t('importNoValidTx'));
   }
 
-  state.transactions = transactions;
-  state.hasBalanceColumn = hasBalanceColumn;
-  state.livePrices = {};
+  state.csvTransactions = parsed.transactions;
+  state.hasBalanceColumn = parsed.hasBalanceColumn || state.manualTransactions.some((tx) => Number.isFinite(tx.balance));
+  state.liveQuotes = {};
   state.lastRiskSignature = '';
   state.selectedAssets = [];
   state.filterMode = 'ALL';
+
+  // Sync select UI without triggering a redundant double recomputeAndRender()
   const filterSelect = document.getElementById('filterMode');
   if (filterSelect) {
     filterSelect.value = 'ALL';
-    filterSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    filterSelect._cdController?.sync?.();
   }
+  document.getElementById('assetCheckboxes')?.classList.add('hidden');
+  document.getElementById('clearAssetsFilterBtn')?.classList.add('hidden');
 
   if (persist) {
-    storage.set(STORAGE_KEYS.data, csvText);
+    const savedOk = storage.set(STORAGE_KEYS.data, csvText);
+    if (!savedOk) showToast(t('storageQuotaWarning'), 'warn', 5000);
   }
 
   populateAssetChips();
   recomputeAndRender({ fetchPrices: true });
-  if (!silentToast) showToast(t(successKey), 'success');
+  if (!silentToast) {
+    const skipped = parsed.skippedRows + parsed.skippedCancelled;
+    showToast(`${t(successKey)} ${t('importPreviewInfo', parsed.transactions.length, parsed.dateOrder.toUpperCase(), skipped)}`, 'success', 4200);
+  }
   return true;
 }
 
-function handleFile(file) {
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    try {
-      await ingestCsvText(String(e.target.result || ''), { persist: true });
-    } catch (err) {
-      showToast(err?.message || t('importErrorRead'), 'error');
-    }
-  };
-  reader.onerror = () => showToast(t('importErrorRead'), 'error');
-  reader.readAsText(file);
+async function handleFile(file) {
+  if (!file) return;
+  const name = String(file.name || '').toLowerCase();
+  if (name && !name.endsWith('.csv') && file.type !== 'text/csv') {
+    showToast(t('invalidFileType'), 'error', 4500);
+    return;
+  }
+  if (file.size > MAX_CSV_BYTES) {
+    showToast(t('fileTooLarge'), 'error', 4500);
+    return;
+  }
+  try {
+    const buffer = await file.arrayBuffer();
+    const { text } = decodeCsvBuffer(buffer);
+    await ingestCsvText(text, { persist: true });
+  } catch (err) {
+    showToast(err?.message || t('importErrorRead'), 'error');
+  }
 }
 
-// ── AI Analysis & Chat (Safe DOM rendering, in-flight guards) ──
-function resetChatWelcomeIfEmpty() {
+// ── AI Analysis & Multi-Turn Persisted Chat ──
+function renderChatLog() {
   const container = document.getElementById('chatMessages');
   if (!container) return;
-  if (!container.children.length || (container.children.length === 1 && container.firstElementChild?.dataset.welcome === '1')) {
-    container.textContent = '';
+  container.textContent = '';
+
+  if (!state.chatHistory.length) {
     const msg = document.createElement('div');
     msg.className = 'chat-msg ai';
     msg.dataset.welcome = '1';
     msg.textContent = t('aiWelcome');
     container.appendChild(msg);
+    return;
   }
+
+  state.chatHistory.forEach((m) => {
+    const div = document.createElement('div');
+    div.className = `chat-msg ${m.role === 'user' ? 'user' : 'ai'}`;
+    div.textContent = m.content;
+    container.appendChild(div);
+  });
+  container.scrollTop = container.scrollHeight;
 }
 
 function appendChatMessage(role, text) {
   const container = document.getElementById('chatMessages');
   if (!container) return null;
+  container.querySelector('[data-welcome="1"]')?.remove();
   const div = document.createElement('div');
   div.className = `chat-msg ${role}`;
   div.textContent = text;
@@ -401,11 +500,9 @@ async function handleDeepAnalysis() {
 
   try {
     const model = document.getElementById('modelSelect')?.value;
-    const { score, messages } = buildDeepAnalysisPrompt(state.stats, getLang(), state.filterMode, state.selectedAssets);
-    let raw = await requestAiCompletion(model, messages);
-    const jsonMatch = raw.match(/\{[\s\S]*\}/);
-    if (jsonMatch) raw = jsonMatch[0];
-    const parsed = JSON.parse(raw);
+    const { score, messages } = buildDeepAnalysisPrompt(state.stats, getLang(), state.filterMode, state.selectedAssets, state.liveQuotes);
+    const raw = await requestAiCompletion(model, messages, { jsonMode: true });
+    const parsed = extractJsonObject(raw);
 
     container.textContent = '';
     const grid = document.createElement('div');
@@ -470,20 +567,19 @@ async function handleChatSubmit(e) {
   state.chatBusy = true;
   if (sendBtn) sendBtn.disabled = true;
 
-  const assetsSummary = Object.values(state.stats.assets || {})
-    .map((a) => `[${a.sym}: PNL=${a.pnl.toFixed(2)}, OpenQty=${a.openQty.toFixed(2)}, Fees=${a.fees.toFixed(2)}]`)
-    .join(', ');
-
-  const focus = state.filterMode === 'ALL'
-    ? 'Entire portfolio'
-    : `${state.filterMode} (${state.selectedAssets.join(', ')})`;
-
-  const prompt = `You are TradeLens, a concise financial portfolio analyst. Reply in the EXACT SAME language as the user's question. Context: ${focus}. Realized PNL: ${fmt(state.stats.totalRealizedPnl)}, Total Fees: ${fmt(state.stats.totalFees)}, Win Rate: ${state.stats.winRate.toFixed(1)}%, Holdings: ${assetsSummary || 'None'}. User question: "${text}"`;
+  const messages = buildChatMessages(state.stats, state.chatHistory, text, {
+    filterMode: state.filterMode,
+    selectedAssets: state.selectedAssets,
+    liveQuotes: state.liveQuotes,
+  });
 
   try {
     const model = document.getElementById('modelSelect')?.value;
-    const reply = await requestAiCompletion(model, [{ role: 'user', content: prompt }]);
+    const reply = await requestAiCompletion(model, messages);
     if (placeholder) placeholder.textContent = reply;
+    state.chatHistory.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+    state.chatHistory = state.chatHistory.slice(-MAX_CHAT_TURNS * 2);
+    storage.setJson(STORAGE_KEYS.chatHistory, state.chatHistory);
   } catch (err) {
     if (placeholder) {
       placeholder.textContent = err instanceof AiNotConfiguredError ? t('aiNoKeyMsg') : (err?.message || t('aiFailed'));
@@ -501,9 +597,8 @@ async function clearStatementData() {
   if (!ok) return;
   storage.remove(STORAGE_KEYS.data);
   storage.remove(STORAGE_KEYS.mapping);
-  state.transactions = [];
-  state.stats = null;
-  state.livePrices = {};
+  state.csvTransactions = [];
+  state.liveQuotes = {};
   state.selectedAssets = [];
   state.lastRiskSignature = '';
   const container = document.getElementById('aiResponseContainer');
@@ -511,15 +606,27 @@ async function clearStatementData() {
     container.textContent = '';
     container.classList.add('hidden');
   }
-  renderEmptyDataViews();
+  mergeTransactions();
+  if (state.transactions.length) {
+    populateAssetChips();
+    recomputeAndRender({ fetchPrices: true });
+  } else {
+    state.stats = null;
+    renderEmptyDataViews();
+  }
 }
 
 // ── Wire Events & Hydrate ──
 function initApp() {
-  // Restore persisted theme & language BEFORE rendering UI
   const savedLang = storage.get(STORAGE_KEYS.lang, 'en');
   setLang(savedLang);
   applyTheme(storage.get(STORAGE_KEYS.theme, 'dark'));
+
+  const savedChat = storage.getJson(STORAGE_KEYS.chatHistory, []);
+  state.chatHistory = Array.isArray(savedChat) ? savedChat.slice(-MAX_CHAT_TURNS * 2) : [];
+
+  const savedManual = storage.getJson(STORAGE_KEYS.manualTx, []);
+  state.manualTransactions = Array.isArray(savedManual) ? savedManual : [];
 
   // Populate AI model selector
   const modelSelect = document.getElementById('modelSelect');
@@ -563,7 +670,6 @@ function initApp() {
     document.getElementById('sidebar')?.classList.add('collapsed');
   }
 
-  // Sticky topbar shadow on scroll
   window.addEventListener('scroll', () => {
     document.getElementById('mainHeader')?.classList.toggle('scrolled', window.scrollY > 8);
   }, { passive: true });
@@ -577,7 +683,7 @@ function initApp() {
       renderWealthChart(state.stats, state.wealthRange, state.wealthMode);
       renderFeeRatioChart(state.stats, state.feeRatioRange);
       renderOtherCharts(state.stats);
-      renderAggregated(state.stats, state.livePrices, { sortKey: state.aggSort.key, sortDir: state.aggSort.dir });
+      renderAggregated(state.stats, state.liveQuotes, { sortKey: state.aggSort.key, sortDir: state.aggSort.dir });
     }
   });
 
@@ -616,9 +722,25 @@ function initApp() {
   });
 
   document.getElementById('exportPdfBtn')?.addEventListener('click', () => {
-    exportPortfolioPdf(state.stats, state.livePrices);
+    exportPortfolioPdf(state.stats, state.liveQuotes);
   });
+  document.getElementById('printReportBtn')?.addEventListener('click', () => window.print());
   document.getElementById('clearDataBtn')?.addEventListener('click', clearStatementData);
+
+  // Round-trips CSV export & Chart PNG export buttons
+  document.getElementById('exportCyclesCsvBtn')?.addEventListener('click', () => {
+    if (!state.stats?.cycles?.length) {
+      showToast(t('exportNoData'), 'error');
+      return;
+    }
+    exportCyclesCsv(state.stats.cycles);
+    showToast(t('csvExported'), 'success');
+  });
+  document.querySelectorAll('[data-export-chart]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (exportChartPng(btn.dataset.exportChart)) showToast(t('chartExported'), 'success');
+    });
+  });
 
   // Asset Filter controls
   document.getElementById('filterMode')?.addEventListener('change', (e) => {
@@ -730,12 +852,11 @@ function initApp() {
           showAll: state.tradesShowAll,
         });
       } else {
-        renderAggregated(state.stats, state.livePrices, { sortKey: state.aggSort.key, sortDir: state.aggSort.dir });
+        renderAggregated(state.stats, state.liveQuotes, { sortKey: state.aggSort.key, sortDir: state.aggSort.dir });
       }
     });
   });
 
-  // Refresh live prices button on Open Positions
   document.getElementById('refreshPricesBtn')?.addEventListener('click', () => {
     if (!state.stats) return;
     const openAssets = Object.values(state.stats.assets).filter((s) => s.openQty > EPS);
@@ -746,21 +867,37 @@ function initApp() {
   document.getElementById('askAiBtn')?.addEventListener('click', handleDeepAnalysis);
   document.getElementById('chatForm')?.addEventListener('submit', handleChatSubmit);
   document.getElementById('clearChatBtn')?.addEventListener('click', () => {
-    const container = document.getElementById('chatMessages');
-    if (container) container.textContent = '';
-    resetChatWelcomeIfEmpty();
+    state.chatHistory = [];
+    storage.remove(STORAGE_KEYS.chatHistory);
+    renderChatLog();
   });
 
   // Initialize sub-pages
-  initHabitsPage();
+  initHabitsPage({
+    onChange: () => {
+      if (state.stats) renderOtherCharts(state.stats);
+    },
+  });
   initNotesPage();
   initSavingsPage();
+  initLedgerPage({
+    getTransactions: () => state.transactions,
+    onAddManual: handleAddManualTx,
+    onDeleteManual: handleDeleteManualTx,
+  });
   initProfilePage({
     onCurrencyChange: () => {
+      ensureFxRates().then(() => {
+        if (state.stats) recomputeAndRender({ fetchPrices: false });
+      });
       if (state.stats) recomputeAndRender({ fetchPrices: false });
     },
+    onBaseCurrencyChange: () => {
+      if (state.stats) recomputeAndRender({ fetchPrices: false });
+    },
+    onRestoreBackup: () => location.reload(),
     onNameChange: () => {
-      if (state.stats) renderGreetingHero(state.stats);
+      if (state.stats) renderGreetingHero(state.stats, computeLiveUpnlTotal(state.stats, state.liveQuotes));
     },
     onClearStatement: clearStatementData,
     onResetAll: () => location.reload(),
@@ -769,19 +906,37 @@ function initApp() {
   enhanceAllSelects();
   refreshAllLabels();
 
-  // Restore last active page safely
   const savedPage = storage.get(STORAGE_KEYS.activePage, 'dashboard');
   switchPage(savedPage);
 
-  // Hydrate saved CSV statement
+  // Hydrate FX rates in background so currency switching converts accurately everywhere
+  ensureFxRates().then(() => {
+    if (state.stats) recomputeAndRender({ fetchPrices: false });
+  }).catch(() => {});
+
+  // Hydrate saved CSV statement (plus any manual ledger entries)
   const savedCsv = storage.get(STORAGE_KEYS.data);
   if (savedCsv) {
     ingestCsvText(savedCsv, { persist: false, silentToast: true }).catch(() => {
       storage.remove(STORAGE_KEYS.data);
-      renderEmptyDataViews();
+      mergeTransactions();
+      if (state.transactions.length) {
+        populateAssetChips();
+        recomputeAndRender({ fetchPrices: true });
+      } else {
+        renderEmptyDataViews();
+      }
     });
+  } else if (state.manualTransactions.length) {
+    populateAssetChips();
+    recomputeAndRender({ fetchPrices: true });
   } else {
     renderEmptyDataViews();
+  }
+
+  // Register PWA Service Worker on HTTPS/localhost
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 }
 

@@ -110,6 +110,7 @@ export function enhanceSelect(selectEl) {
     }
 
     requestAnimationFrame(() => {
+      if (!isOpen) return;
       const pRect = panel.getBoundingClientRect();
       if (pRect.right > window.innerWidth - 8) {
         panel.style.left = `${Math.max(8, window.innerWidth - pRect.width - 8)}px`;

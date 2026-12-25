@@ -1,154 +1,230 @@
 /**
- * Market data service:
- * - Live EGX stock prices via `/api/price` serverless proxy (preferred) with cached static fallbacks.
- * - Gold spot/history + USD FX rates for the Savings benchmark.
+ * Market data service (zero third-party CORS scrapers):
+ * - Batched live EGX/US quotes via `/api/prices` (single TradingView scan per market) with `/api/price` fallback
+ * - Preserves full quote metadata: `{ price, currency, changePct, updateMode, source, fetchedAt }`
+ * - Gold spot/history + USD FX rates via `/api/rates` (with direct JSON fallback for static-only hosts)
  */
 
-import { API_BASE, PRICE_CACHE_MS, SAVINGS_CACHE_MS, STORAGE_KEYS } from '../config.js';
-import { storage } from '../utils.js';
+import { API_BASE, FX_CACHE_MS, GOLD_HISTORY_CACHE_MS, PRICE_CACHE_MS, SAVINGS_CACHE_MS, STORAGE_KEYS } from '../config.js';
+import { setFxRates, storage } from '../utils.js';
 
 const priceCache = new Map();
 
-async function fetchWithTimeout(url, timeoutMs = 5500) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
+async function fetchWithTimeout(url, timeoutMs = 6000) {
+  return fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
 }
 
-export function extractTradingViewPrice(rawText) {
-  if (!rawText || typeof rawText !== 'string') return null;
-  const text = rawText.replace(/<[^>]+>/g, '\n');
-  const patterns = [
-    /current price of[^.]*?is\s+([\d,]+\.\d+)\s*EGP/i,
-    /current price of[^.]*?is\s+([\d,]+\.\d+)/i,
-  ];
-  for (const re of patterns) {
-    const m = text.match(re);
-    if (m) {
-      const price = parseFloat(m[1].replace(/,/g, ''));
-      if (Number.isFinite(price) && price > 0) return price;
+function normalizeQuote(data, fallbackSym) {
+  const price = Number(data?.price);
+  if (!Number.isFinite(price) || price <= 0) return null;
+  return {
+    symbol: String(data.symbol || fallbackSym).toUpperCase(),
+    price,
+    currency: String(data.currency || (data.source === 'tradingview-egypt' ? 'EGP' : 'USD')).toUpperCase(),
+    changePct: Number.isFinite(Number(data.changePct)) ? Number(data.changePct) : null,
+    updateMode: String(data.updateMode || 'unknown'),
+    source: String(data.source || 'api'),
+    fetchedAt: Number(data.fetchedAt) || Date.now(),
+  };
+}
+
+export async function fetchLiveQuotesBatch(symbols, { force = false } = {}) {
+  const result = Object.create(null);
+  const unique = [...new Set((symbols || []).map((s) => String(s || '').toUpperCase().trim()).filter(Boolean))];
+  if (!unique.length) return result;
+
+  const toFetch = [];
+  const now = Date.now();
+  for (const sym of unique) {
+    const cached = priceCache.get(sym);
+    if (!force && cached && (now - cached.fetchedAt) < PRICE_CACHE_MS) {
+      result[sym] = cached.quote;
+    } else {
+      toFetch.push(sym);
     }
   }
-  return null;
-}
+  if (!toFetch.length) return result;
 
-export async function fetchLivePrice(symbol, { force = false } = {}) {
-  const key = String(symbol || '').toUpperCase().trim();
-  if (!key) return null;
-
-  const cached = priceCache.get(key);
-  if (!force && cached && (Date.now() - cached.fetchedAt) < PRICE_CACHE_MS) {
-    return cached.price;
+  if (!location.protocol.startsWith('http')) {
+    toFetch.forEach((s) => { result[s] = null; });
+    return result;
   }
 
-  // 1) Prefer same-origin serverless proxy (`/api/price`) — zero CORS & zero third-party leaks
-  if (location.protocol.startsWith('http')) {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE}/api/price?symbol=${encodeURIComponent(key)}`, 6500);
-      if (res.ok) {
-        const data = await res.json();
-        if (Number.isFinite(data?.price) && data.price > 0) {
-          priceCache.set(key, { price: data.price, fetchedAt: Date.now() });
-          return data.price;
+  // 1) Preferred: batched `/api/prices`
+  let batchWorked = false;
+  try {
+    const url = `${API_BASE}/api/prices?symbols=${encodeURIComponent(toFetch.join(','))}`;
+    const res = await fetchWithTimeout(url, 8000);
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (data?.quotes && typeof data.quotes === 'object') {
+        batchWorked = true;
+        for (const sym of toFetch) {
+          const quote = normalizeQuote(data.quotes[sym], sym);
+          priceCache.set(sym, { quote, fetchedAt: now });
+          result[sym] = quote;
         }
       }
-    } catch {
-      // Static-only host or offline; fall back below
     }
+  } catch {
+    // Fall back to individual `/api/price`
   }
 
-  // 2) Static-host fallback proxies
-  const tvUrl = `https://www.tradingview.com/symbols/EGX-${encodeURIComponent(key)}/`;
-  const attempts = [
-    { url: `https://api.allorigins.win/get?url=${encodeURIComponent(tvUrl)}`, json: true },
-    { url: `https://corsproxy.io/?${encodeURIComponent(tvUrl)}`, json: false },
-    { url: `https://r.jina.ai/${tvUrl}`, json: false },
-  ];
+  if (batchWorked) return result;
 
-  for (const attempt of attempts) {
+  // 2) Compatibility fallback: per-symbol `/api/price`
+  await Promise.allSettled(toFetch.map(async (sym) => {
     try {
-      const res = await fetchWithTimeout(attempt.url, 5500);
-      if (!res.ok) continue;
-      const body = attempt.json ? (await res.json())?.contents : await res.text();
-      const price = extractTradingViewPrice(body);
-      if (price !== null) {
-        priceCache.set(key, { price, fetchedAt: Date.now() });
-        return price;
+      const res = await fetchWithTimeout(`${API_BASE}/api/price?symbol=${encodeURIComponent(sym)}`, 6500);
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const quote = normalizeQuote(data, sym);
+        priceCache.set(sym, { quote, fetchedAt: Date.now() });
+        result[sym] = quote;
+        return;
       }
     } catch {
-      continue;
+      // leave null
     }
-  }
+    priceCache.set(sym, { quote: null, fetchedAt: Date.now() });
+    result[sym] = null;
+  }));
 
-  return null;
+  return result;
+}
+
+export async function fetchLivePrice(symbol, opts = {}) {
+  const key = String(symbol || '').toUpperCase().trim();
+  if (!key) return null;
+  const map = await fetchLiveQuotesBatch([key], opts);
+  return map[key] || null;
+}
+
+async function fetchDirectGoldSpot() {
+  try {
+    const r = await fetchWithTimeout('https://xaus.com/api/v1/spot?compact=1', 5500);
+    if (r.ok) {
+      const d = await r.json().catch(() => null);
+      const price = Number(d?.spot_usd_oz || d?.xau?.price);
+      if (Number.isFinite(price) && price > 0) return { goldUsdPerOz: price, goldSource: 'xaus.com' };
+    }
+  } catch { /* fallback below */ }
+
+  try {
+    const r = await fetchWithTimeout('https://api.gold-api.com/price/XAU', 5500);
+    if (r.ok) {
+      const d = await r.json().catch(() => null);
+      const price = Number(d?.price);
+      if (Number.isFinite(price) && price > 0) return { goldUsdPerOz: price, goldSource: 'gold-api.com' };
+    }
+  } catch { /* both failed */ }
+
+  return { goldUsdPerOz: null, goldSource: null };
+}
+
+export async function ensureFxRates() {
+  const cached = storage.getJson(STORAGE_KEYS.fxCache, null);
+  if (cached?.rates && (Date.now() - (cached.fetchedAt || 0)) < FX_CACHE_MS) {
+    setFxRates(cached.rates);
+    return cached.rates;
+  }
+  const ratesObj = await fetchSavingsRates(false);
+  return ratesObj?.rates || cached?.rates || null;
 }
 
 export async function fetchSavingsRates(force = false) {
   if (!force) {
     const cached = storage.getJson(STORAGE_KEYS.savingsRatesCache, null);
     if (cached && cached.ok && (Date.now() - cached.fetchedAt) < SAVINGS_CACHE_MS) {
+      if (cached.rates) setFxRates(cached.rates);
       return cached;
     }
   }
 
-  let goldErrDetail = null;
-  let fxErrDetail = null;
+  // 1) Prefer same-origin `/api/rates` (edge-cached + server fallback)
+  if (location.protocol.startsWith('http')) {
+    try {
+      const res = await fetchWithTimeout(`${API_BASE}/api/rates`, 7500);
+      if (res.ok) {
+        const d = await res.json().catch(() => null);
+        if (d && (d.goldUsdPerOz || d.rates)) {
+          if (d.rates) setFxRates(d.rates);
+          const result = {
+            goldUsdPerOz: d.goldUsdPerOz || null,
+            goldSource: d.goldSource || null,
+            rates: d.rates || null,
+            fetchedAt: d.fetchedAt || Date.now(),
+            ok: Boolean(d.goldUsdPerOz && d.rates),
+            goldErrDetail: d.goldUsdPerOz ? null : 'Unavailable',
+            fxErrDetail: d.rates ? null : 'Unavailable',
+          };
+          if (result.ok) storage.setJson(STORAGE_KEYS.savingsRatesCache, result);
+          return result;
+        }
+      }
+    } catch {
+      // Static host fallback below
+    }
+  }
 
-  const [goldRes, fxRes] = await Promise.allSettled([
-    fetchWithTimeout('https://xaus.com/api/v1/spot?compact=1', 7000).then(async (r) => {
-      const data = await r.json().catch(() => null);
-      if (!r.ok) {
-        goldErrDetail = `HTTP ${r.status}${data?.error ? `: ${data.error}` : ''}`;
-        throw new Error(goldErrDetail);
-      }
-      return data;
-    }),
-    fetchWithTimeout('https://open.er-api.com/v6/latest/USD', 7000).then(async (r) => {
-      const data = await r.json().catch(() => null);
-      if (!r.ok) {
-        fxErrDetail = `HTTP ${r.status}`;
-        throw new Error(fxErrDetail);
-      }
-      return data;
-    }),
+  // 2) Direct JSON fallback for static-only hosts (GitHub Pages)
+  let fxErrDetail = null;
+  const [gold, fxRes] = await Promise.all([
+    fetchDirectGoldSpot(),
+    fetchWithTimeout('https://open.er-api.com/v6/latest/USD', 6500)
+      .then(async (r) => {
+        if (!r.ok) {
+          fxErrDetail = `HTTP ${r.status}`;
+          return null;
+        }
+        return r.json().catch(() => null);
+      })
+      .catch((err) => {
+        fxErrDetail = err?.message || 'Network error';
+        return null;
+      }),
   ]);
 
-  let goldUsdPerOz = null;
-  let fxRates = null;
-
-  if (goldRes.status === 'fulfilled' && goldRes.value) {
-    goldUsdPerOz = goldRes.value.spot_usd_oz || goldRes.value.xau?.price || null;
-    if (!goldUsdPerOz) goldErrDetail = 'Unexpected spot format';
-  } else if (!goldErrDetail) {
-    goldErrDetail = goldRes.reason?.message || 'Network error';
-  }
-
-  if (fxRes.status === 'fulfilled' && fxRes.value?.rates) {
-    fxRates = fxRes.value.rates;
-  } else if (!fxErrDetail) {
-    fxErrDetail = fxRes.reason?.message || 'Network error';
-  }
+  const fxRates = fxRes?.rates || null;
+  if (fxRates) setFxRates(fxRates);
 
   const result = {
-    goldUsdPerOz,
+    goldUsdPerOz: gold.goldUsdPerOz,
+    goldSource: gold.goldSource,
     rates: fxRates,
     fetchedAt: Date.now(),
-    ok: Boolean(goldUsdPerOz && fxRates),
-    goldErrDetail,
+    ok: Boolean(gold.goldUsdPerOz && fxRates),
+    goldErrDetail: gold.goldUsdPerOz ? null : 'Gold spot unavailable',
     fxErrDetail,
   };
-
-  if (result.ok) {
-    storage.setJson(STORAGE_KEYS.savingsRatesCache, result);
-  }
+  if (result.ok) storage.setJson(STORAGE_KEYS.savingsRatesCache, result);
   return result;
 }
 
-export async function fetchGoldHistory() {
+export async function fetchGoldHistory(force = false) {
+  if (!force) {
+    const cached = storage.getJson(STORAGE_KEYS.goldHistoryCache, null);
+    if (cached?.points?.length && (Date.now() - cached.fetchedAt) < GOLD_HISTORY_CACHE_MS) {
+      return cached;
+    }
+  }
+
+  if (location.protocol.startsWith('http')) {
+    try {
+      const res = await fetchWithTimeout(`${API_BASE}/api/rates?history=1`, 8500);
+      if (res.ok) {
+        const d = await res.json().catch(() => null);
+        if (Array.isArray(d?.points) && d.points.length > 5) {
+          const payload = { points: d.points, source: d.source || 'api', fetchedAt: Date.now() };
+          storage.setJson(STORAGE_KEYS.goldHistoryCache, payload);
+          return payload;
+        }
+      }
+    } catch {
+      // Static fallback below
+    }
+  }
+
   const res = await fetchWithTimeout('https://xaus.com/api/v1/history', 8000);
   const data = await res.json().catch(() => null);
   if (!res.ok) {
@@ -156,5 +232,7 @@ export async function fetchGoldHistory() {
   }
   const points = Array.isArray(data?.points) ? data.points : [];
   if (!points.length) throw new Error('Empty gold history');
-  return points;
+  const payload = { points, source: 'xaus.com', fetchedAt: Date.now() };
+  storage.setJson(STORAGE_KEYS.goldHistoryCache, payload);
+  return payload;
 }

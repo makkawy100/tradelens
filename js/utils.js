@@ -1,5 +1,6 @@
 /**
- * Shared safe utilities: escaping, storage, currency formatting, flexible date parsing, animations.
+ * Shared safe utilities: escaping, storage, FX-aware currency formatting,
+ * flexible date parsing, local ISO date helper, CSV formula guard, animations.
  */
 
 import { CURRENCIES, DEFAULT_CURRENCY, STORAGE_KEYS } from './config.js';
@@ -19,6 +20,24 @@ export function escapeHtml(value) {
 
 export function slugId(value) {
   return String(value ?? '').replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+export function safeRandomId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function escapeCsvCell(value) {
+  const s = String(value ?? '');
+  const guarded = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return /[",\r\n]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
+}
+
+export function getLocalIsoDate(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 export const storage = {
@@ -67,6 +86,16 @@ let activeCurrency = CURRENCIES.includes(storage.get(STORAGE_KEYS.currency))
   ? storage.get(STORAGE_KEYS.currency)
   : DEFAULT_CURRENCY;
 
+let baseCurrency = CURRENCIES.includes(storage.get(STORAGE_KEYS.baseCurrency))
+  ? storage.get(STORAGE_KEYS.baseCurrency)
+  : DEFAULT_CURRENCY;
+
+// USD-base FX rates map (e.g. { USD: 1, EGP: 50.1, EUR: 0.92, ... })
+let fxRates = (() => {
+  const cached = storage.getJson(STORAGE_KEYS.fxCache, null);
+  return cached?.rates && typeof cached.rates === 'object' ? cached.rates : null;
+})();
+
 export function getCurrency() {
   return activeCurrency;
 }
@@ -77,9 +106,49 @@ export function setCurrency(code) {
   storage.set(STORAGE_KEYS.currency, code);
 }
 
-export function fmt(val, currencyOverride) {
+export function getBaseCurrency() {
+  return baseCurrency;
+}
+
+export function setBaseCurrency(code) {
+  if (!CURRENCIES.includes(code)) return;
+  baseCurrency = code;
+  storage.set(STORAGE_KEYS.baseCurrency, code);
+}
+
+export function setFxRates(rates) {
+  if (!rates || typeof rates !== 'object') return;
+  fxRates = { ...rates, USD: 1 };
+  storage.setJson(STORAGE_KEYS.fxCache, { rates: fxRates, fetchedAt: Date.now() });
+}
+
+export function getFxRates() {
+  return fxRates;
+}
+
+export function getFxRate(fromCode, toCode) {
+  const from = String(fromCode || baseCurrency).toUpperCase();
+  const to = String(toCode || activeCurrency).toUpperCase();
+  if (from === to) return 1;
+  if (!fxRates) return null;
+  const rFrom = from === 'USD' ? 1 : Number(fxRates[from]);
+  const rTo = to === 'USD' ? 1 : Number(fxRates[to]);
+  if (!Number.isFinite(rFrom) || rFrom <= 0 || !Number.isFinite(rTo) || rTo <= 0) return null;
+  return rTo / rFrom;
+}
+
+export function convertAmount(val, fromCode = baseCurrency, toCode = activeCurrency) {
   const num = Number.isFinite(val) ? val : 0;
-  const code = currencyOverride || activeCurrency;
+  const rate = getFxRate(fromCode, toCode);
+  return rate === null ? null : num * rate;
+}
+
+export function isFxFallbackActive() {
+  return activeCurrency !== baseCurrency && getFxRate(baseCurrency, activeCurrency) === null;
+}
+
+export function fmtRaw(val, code = activeCurrency) {
+  const num = Number.isFinite(val) ? val : 0;
   try {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -90,6 +159,24 @@ export function fmt(val, currencyOverride) {
   } catch {
     return `${code} ${num.toFixed(2)}`;
   }
+}
+
+/**
+ * Formats a value stored in `baseCurrency` (unless `currencyOverride` is supplied),
+ * converting into `activeCurrency` when FX rates are available.
+ * If FX rates are unavailable for cross-currency display, keeps `baseCurrency` symbol
+ * rather than mislabeling raw numbers with the wrong currency.
+ */
+export function fmt(val, currencyOverride) {
+  const num = Number.isFinite(val) ? val : 0;
+  if (currencyOverride) {
+    return fmtRaw(num, currencyOverride);
+  }
+  const rate = getFxRate(baseCurrency, activeCurrency);
+  if (rate !== null) {
+    return fmtRaw(num * rate, activeCurrency);
+  }
+  return fmtRaw(num, baseCurrency);
 }
 
 export function fmtPct(val, withSign = true) {
@@ -110,20 +197,17 @@ export function parseNumber(raw) {
   let str = String(raw).trim();
   if (!str || str === '-' || str === '--' || str === 'N/A') return 0;
 
-  // Convert Arabic-Indic digits & decimal/thousands separators
   str = str
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/٫/g, '.')
     .replace(/٬/g, ',');
 
-  // Accounting parentheses denote negative value: (1,234.56) -> -1,234.56
   let negative = false;
   if (/^\(.*\)$/.test(str)) {
     negative = true;
     str = str.slice(1, -1).trim();
   }
 
-  // Strip currency codes, symbols, and whitespace
   const cleaned = str
     .replace(/\b(EGP|USD|EUR|GBP|SAR|AED|KWD|QAR|LE|L\.E\.|ج\.م|جم)\b/gi, '')
     .replace(/[$€£¥٪%\s]/g, '');
@@ -151,10 +235,8 @@ export function parseDateFlexible(raw, dateOrder = 'dmy') {
   let str = String(raw).trim().replace(/^"|"$/g, '');
   if (!str) return null;
 
-  // Convert Arabic-Indic digits so Egyptian Arabic statements parse seamlessly
   str = str.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 
-  // Compact YYYYMMDD (e.g. IBKR exports)
   let m = str.match(/^(\d{4})(\d{2})(\d{2})$/);
   if (m) {
     const [, y, mo, d] = m;
@@ -167,7 +249,6 @@ export function parseDateFlexible(raw, dateOrder = 'dmy') {
     }
   }
 
-  // YYYY-MM-DD or YYYY/MM/DD (with optional time, comma or T separator)
   m = str.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})(?:[T,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
   if (m) {
     const [, y, mo, d, hh = '0', mm = '0', ss = '0'] = m;
@@ -180,7 +261,6 @@ export function parseDateFlexible(raw, dateOrder = 'dmy') {
     }
   }
 
-  // DD/MM/YYYY or MM/DD/YYYY using file-wide detected dateOrder (prevents buy/sell swaps!)
   m = str.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})(?:[T,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
   if (m) {
     let [, p1, p2, y, hh = '0', mm = '0', ss = '0'] = m;
@@ -196,7 +276,6 @@ export function parseDateFlexible(raw, dateOrder = 'dmy') {
     }
   }
 
-  // Fallback native parser ("Jan 5, 2025", "05-Jan-2025", RFC dates)
   const parsed = new Date(str);
   if (!Number.isNaN(parsed.getTime())) {
     const year = parsed.getUTCFullYear();
@@ -236,7 +315,9 @@ export function animateValue(el, end, { duration = 650, isCurrency = false } = {
 
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const renderFinal = () => {
-    el.textContent = isCurrency ? fmt(end) : String(Math.round(end));
+    const text = isCurrency ? fmt(end) : String(Math.round(end));
+    el.textContent = text;
+    if (isCurrency) el.title = text;
   };
   if (reduced || !Number.isFinite(end)) {
     renderFinal();

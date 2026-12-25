@@ -1,12 +1,13 @@
 /**
  * Savings benchmark page: compares portfolio equity against Gold and Bank Certificate returns
- * using the user's active display currency consistently.
+ * using true DCA cash-flow timing (each deposit/withdrawal compounded from its actual date)
+ * and FX-aware display currency conversion.
  */
 
 import { STORAGE_KEYS } from '../config.js';
 import { getLang, t } from '../i18n.js';
 import { fetchGoldHistory, fetchSavingsRates } from '../services/marketData.js';
-import { fmt, getCurrency, storage } from '../utils.js';
+import { fmt, getBaseCurrency, getCurrency, storage } from '../utils.js';
 
 let lastContext = null;
 
@@ -36,6 +37,7 @@ export function renderSavingsPage(stats) {
   const contentEl = document.getElementById('savingsContent');
   if (!noDataEl || !contentEl) return;
 
+  const hasFlows = Array.isArray(stats.cashFlows) && stats.cashFlows.length > 0 && stats.netDeposits > 0;
   const usingDeposits = stats.netDeposits > 0;
   const capitalBase = usingDeposits ? stats.netDeposits : stats.totalCapitalDeployed;
 
@@ -46,21 +48,42 @@ export function renderSavingsPage(stats) {
     return;
   }
 
+  const effectiveFlows = hasFlows
+    ? stats.cashFlows
+    : [{ date: stats.earliestDate, amount: capitalBase, type: 'deposit' }];
+
   lastContext = {
     capitalBase,
+    cashFlows: effectiveFlows,
     netWorth: stats.netWorth,
     earliestDate: stats.earliestDate,
     usingDeposits,
+    usedDca: hasFlows && effectiveFlows.length > 1,
   };
 
   noDataEl.classList.add('hidden');
   contentEl.classList.remove('hidden');
 
   document.getElementById('savingsPortfolioValue').textContent = fmt(stats.netWorth);
-  const basisKey = usingDeposits ? 'savingsSince' : 'savingsSinceDeployed';
+  const basisKey = lastContext.usedDca
+    ? 'savingsSinceDca'
+    : (usingDeposits ? 'savingsSince' : 'savingsSinceDeployed');
   document.getElementById('savingsPortfolioSub').textContent = t(basisKey, stats.earliestDate);
 
   computeComparison(lastContext, false);
+}
+
+function closestGoldPrice(points, targetMs) {
+  let closest = points[0];
+  let closestDiff = Math.abs(Date.parse(`${points[0].d}T00:00:00Z`) - targetMs);
+  for (const p of points) {
+    const diff = Math.abs(Date.parse(`${p.d}T00:00:00Z`) - targetMs);
+    if (diff < closestDiff) {
+      closest = p;
+      closestDiff = diff;
+    }
+  }
+  return Number(closest?.c);
 }
 
 async function computeComparison(ctx, forceRefresh) {
@@ -71,16 +94,24 @@ async function computeComparison(ctx, forceRefresh) {
   const certSubEl = document.getElementById('savingsCertSub');
   const rateInput = document.getElementById('savingsCertRateInput');
 
+  const nowMs = Date.now();
   const startMs = Date.parse(`${ctx.earliestDate}T00:00:00Z`);
-  const daysSince = Math.max(1, Math.round((Date.now() - startMs) / 86400000));
+  const daysSince = Math.max(1, Math.round((nowMs - startMs) / 86400000));
   const yearsSince = daysSince / 365;
   const certRate = Math.max(0, parseFloat(rateInput?.value) || 0);
-  const certValue = ctx.capitalBase * Math.pow(1 + certRate / 100, yearsSince);
+
+  // DCA compounding: each deposit adds compounded value, each withdrawal removes compounded value
+  const certValue = ctx.cashFlows.reduce((sum, f) => {
+    const flowMs = Date.parse(`${f.date}T00:00:00Z`);
+    const yrs = Math.max(0, (nowMs - flowMs) / (365 * 86400000));
+    return sum + f.amount * Math.pow(1 + certRate / 100, yrs);
+  }, 0);
 
   if (certValEl) certValEl.textContent = fmt(certValue);
-  if (certSubEl) certSubEl.textContent = `${certRate.toFixed(1)}% p.a. · ${yearsSince.toFixed(2)}y`;
+  if (certSubEl) {
+    certSubEl.textContent = `${certRate.toFixed(1)}% p.a. · ${yearsSince.toFixed(2)}y${ctx.usedDca ? ' · DCA' : ''}`;
+  }
 
-  // Render verdict immediately with certificate baseline so UI never waits on network
   renderVerdict(ctx.netWorth, null, certValue, certRate);
 
   let rates;
@@ -92,10 +123,10 @@ async function computeComparison(ctx, forceRefresh) {
     return;
   }
 
-  if (!rates.ok) {
+  if (!rates?.ok) {
     if (updatedEl) updatedEl.textContent = t('savingsFetchError');
     if (goldValEl) goldValEl.textContent = '—';
-    const detail = rates.goldErrDetail || rates.fxErrDetail || '';
+    const detail = rates?.goldErrDetail || rates?.fxErrDetail || '';
     if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')}${detail ? ` (${detail})` : ''}`;
     return;
   }
@@ -104,47 +135,48 @@ async function computeComparison(ctx, forceRefresh) {
   const timeStr = new Date(rates.fetchedAt).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' });
   if (updatedEl) updatedEl.textContent = t('savingsUpdated', timeStr);
 
-  const activeCurrency = getCurrency();
-  const usdToActive = activeCurrency === 'USD' ? 1 : (rates.rates?.[activeCurrency] || null);
-  if (!usdToActive) {
+  const baseCurr = getBaseCurrency();
+  const activeCurr = getCurrency();
+  const usdToBase = baseCurr === 'USD' ? 1 : Number(rates.rates?.[baseCurr] || 0);
+  if (!usdToBase || !Number.isFinite(usdToBase)) {
     if (goldValEl) goldValEl.textContent = '—';
-    if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')} (no FX for ${activeCurrency})`;
+    if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')} (no FX for ${baseCurr})`;
     return;
   }
 
   try {
-    const points = await fetchGoldHistory();
-    let closest = points[0];
-    let closestDiff = Math.abs(Date.parse(`${points[0].d}T00:00:00Z`) - startMs);
-    for (const p of points) {
-      const diff = Math.abs(Date.parse(`${p.d}T00:00:00Z`) - startMs);
-      if (diff < closestDiff) {
-        closest = p;
-        closestDiff = diff;
-      }
+    const hist = await fetchGoldHistory(forceRefresh);
+    const points = hist.points || [];
+    if (!points.length) throw new Error('Empty history');
+
+    // Compute troy ounces accumulated/sold across each dated cash flow in baseCurrency
+    let totalOz = 0;
+    for (const f of ctx.cashFlows) {
+      const flowMs = Date.parse(`${f.date}T00:00:00Z`);
+      const histUsd = closestGoldPrice(points, flowMs);
+      if (!Number.isFinite(histUsd) || histUsd <= 0) throw new Error('Invalid historical close');
+      const flowUsd = f.amount / usdToBase;
+      totalOz += flowUsd / histUsd;
     }
 
-    const histGoldUsd = Number(closest?.c);
-    if (!Number.isFinite(histGoldUsd) || histGoldUsd <= 0) {
-      throw new Error('Invalid historical close');
-    }
+    // Value today in baseCurrency (fmt() then converts baseCurrency -> display currency!)
+    const goldValueBase = Math.max(0, totalOz * rates.goldUsdPerOz * usdToBase);
 
-    // Capital in active currency -> USD -> troy oz -> today USD -> active currency
-    const unitsOz = (ctx.capitalBase / usdToActive) / histGoldUsd;
-    const goldValueToday = unitsOz * rates.goldUsdPerOz * usdToActive;
-
-    if (goldValEl) goldValEl.textContent = fmt(goldValueToday);
+    if (goldValEl) goldValEl.textContent = fmt(goldValueBase);
     const oldest = points[0]?.d;
     const usedApprox = oldest && startMs < Date.parse(`${oldest}T00:00:00Z`);
-    const fxSuffix = activeCurrency !== 'USD' && rates.rates?.EGP && activeCurrency === 'EGP'
-      ? ` · ${t('savingsFxNote', rates.rates.EGP.toFixed(2))}`
+    const usdToActive = activeCurr === 'USD' ? 1 : Number(rates.rates?.[activeCurr] || 0);
+    const fxSuffix = activeCurr !== 'USD' && usdToActive > 0
+      ? ` · ${t('savingsFxNote', `${activeCurr} ${usdToActive.toFixed(2)}`)}`
       : '';
+    const srcTag = rates.goldSource ? ` · ${rates.goldSource}` : '';
+
     if (goldSubEl) {
       goldSubEl.textContent = usedApprox
-        ? `$${rates.goldUsdPerOz.toFixed(2)}/oz · ${t('savingsApproxSince', oldest)}${fxSuffix}`
-        : `$${rates.goldUsdPerOz.toFixed(2)}/oz · ${yearsSince.toFixed(2)}y${fxSuffix}`;
+        ? `$${rates.goldUsdPerOz.toFixed(2)}/oz · ${t('savingsApproxSince', oldest)}${fxSuffix}${srcTag}`
+        : `$${rates.goldUsdPerOz.toFixed(2)}/oz · ${yearsSince.toFixed(2)}y${ctx.usedDca ? ' · DCA' : ''}${fxSuffix}${srcTag}`;
     }
-    renderVerdict(ctx.netWorth, goldValueToday, certValue, certRate);
+    renderVerdict(ctx.netWorth, goldValueBase, certValue, certRate);
   } catch (err) {
     if (goldValEl) goldValEl.textContent = '—';
     if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')} (${err?.message || 'error'})`;

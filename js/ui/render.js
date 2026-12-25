@@ -1,13 +1,53 @@
 /**
  * Pure DOM renderers for Greeting Hero, KPIs, Insights, Round Trips, Aggregated Table,
- * Open Positions, and synchronized live Unrealized PNL updates.
+ * Open Positions, FX-safe live quote conversion, and formula-guarded CSV export.
  * All untrusted data is escaped or written via textContent.
  */
 
 import { drawSparkline } from '../charts.js';
 import { EPS, INITIAL_TRADES_VISIBLE, STORAGE_KEYS } from '../config.js';
 import { getLang, t } from '../i18n.js';
-import { animateValue, cancelValueAnimation, escapeHtml, fmt, fmtPct, slugId, storage } from '../utils.js';
+import {
+  animateValue,
+  cancelValueAnimation,
+  convertAmount,
+  downloadBlob,
+  escapeCsvCell,
+  escapeHtml,
+  fmt,
+  fmtPct,
+  fmtRaw,
+  getBaseCurrency,
+  getLocalIsoDate,
+  slugId,
+  storage,
+} from '../utils.js';
+
+export function resolveQuoteInBase(quote) {
+  if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) return null;
+  const base = getBaseCurrency();
+  const qCurr = String(quote.currency || base).toUpperCase();
+  if (qCurr === base) return { priceBase: quote.price, rawText: fmt(quote.price), crossFxMissing: false };
+  const converted = convertAmount(quote.price, qCurr, base);
+  if (converted !== null) {
+    return {
+      priceBase: converted,
+      rawText: `${fmt(converted)} (${fmtRaw(quote.price, qCurr)})`,
+      crossFxMissing: false,
+    };
+  }
+  return { priceBase: null, rawText: fmtRaw(quote.price, qCurr), crossFxMissing: true };
+}
+
+export function computeLiveUpnlTotal(stats, liveQuotes) {
+  if (!stats?.assets) return 0;
+  return Object.values(stats.assets)
+    .filter((s) => s.openQty > EPS)
+    .reduce((sum, s) => {
+      const r = resolveQuoteInBase(liveQuotes?.[s.sym]);
+      return r && r.priceBase !== null ? sum + (r.priceBase * s.openQty - s.openCost) : sum;
+    }, 0);
+}
 
 export function renderGreetingHero(stats, liveUpnlTotal = 0) {
   const dateEl = document.getElementById('greetDate');
@@ -32,7 +72,10 @@ export function renderGreetingHero(stats, liveUpnlTotal = 0) {
   syncSidebarUser();
 
   const effectiveEquity = stats.netWorth + (stats.filterMode === 'ALL' ? liveUpnlTotal : 0);
-  if (eqEl) eqEl.textContent = fmt(effectiveEquity);
+  if (eqEl) {
+    eqEl.textContent = fmt(effectiveEquity);
+    eqEl.title = eqEl.textContent;
+  }
 
   if (deltaEl) {
     deltaEl.textContent = '';
@@ -53,10 +96,16 @@ export function renderGreetingHero(stats, liveUpnlTotal = 0) {
   if (badgesEl) {
     badgesEl.textContent = '';
     const pfStr = Number.isFinite(stats.profitFactor) ? stats.profitFactor.toFixed(2) : '∞';
+    const avgHoldStr = stats.cycles.length
+      ? (Math.round(stats.avgHoldingDays) === 0 ? t('intradayTag') : `${Math.round(stats.avgHoldingDays)}d`)
+      : '—';
     [
       t('badgeWinRate', `${stats.winRate.toFixed(1)}%`),
       t('badgeProfitFactor', pfStr),
       t('badgeCycles', stats.cycles.length),
+      `${t('statExpectancy')}: ${fmt(stats.expectancy || 0)}`,
+      `${t('statMaxDd')}: ${(stats.maxDrawdownPct || 0).toFixed(1)}%`,
+      `${t('statAvgHold')}: ${avgHoldStr}`,
     ].forEach((txt) => {
       const pill = document.createElement('span');
       pill.className = 'hero-pill';
@@ -105,6 +154,14 @@ export function renderKPIs(stats, hasOpenPositions) {
          <div class="sub">${escapeHtml(t('kpiAssetOpenSub'))}</div>
        </div>`;
 
+  const kpiDiv = stats.totalDividends > EPS
+    ? `<div class="kpi-card accent-pos">
+         <div class="label">${escapeHtml(t('kpiDividends'))}</div>
+         <div class="value trend-up" id="kpiDivValue">—</div>
+         <div class="sub">${escapeHtml(t('kpiDividendsSub', fmt(stats.totalReturn)))}</div>
+       </div>`
+    : '';
+
   const kpi5 = stats.filterMode === 'ALL'
     ? `<div class="kpi-card">
          <div class="label">${escapeHtml(t('kpiNetDeposits'))}</div>
@@ -124,6 +181,7 @@ export function renderKPIs(stats, hasOpenPositions) {
       <div class="value ${pnlColorClass}" id="kpiPnlValue">—</div>
       <div class="sub">${escapeHtml(t('kpiPnlSub'))} <strong class="${pnlColorClass}">(${escapeHtml(pnlRoiStr)})</strong></div>
     </div>
+    ${kpiDiv}
     <div class="kpi-card">
       <div class="label">${escapeHtml(t('kpiFees'))}</div>
       <div class="value trend-warn" id="kpiFeesValue">—</div>
@@ -139,6 +197,9 @@ export function renderKPIs(stats, hasOpenPositions) {
 
   animateValue(document.getElementById('kpiNetWorthValue'), stats.netWorth, { isCurrency: true });
   animateValue(document.getElementById('kpiPnlValue'), stats.totalRealizedPnl, { isCurrency: true });
+  if (stats.totalDividends > EPS) {
+    animateValue(document.getElementById('kpiDivValue'), stats.totalDividends, { isCurrency: true });
+  }
   animateValue(document.getElementById('kpiFeesValue'), stats.totalFees, { isCurrency: true });
   if (stats.filterMode === 'ALL') {
     animateValue(document.getElementById('kpiDepValue'), stats.netDeposits, { isCurrency: true });
@@ -152,28 +213,28 @@ export function renderKPIs(stats, hasOpenPositions) {
   }
 }
 
-export function applyLivePriceToUI(stats, livePrices, { pendingCount = 0, totalOpen = 0 } = {}) {
+export function applyLivePriceToUI(stats, liveQuotes, { pendingCount = 0, totalOpen = 0 } = {}) {
   const openAssets = Object.values(stats.assets).filter((s) => s.openQty > EPS);
   let totalUpnl = 0;
   let anyFailed = false;
   let anySuccess = false;
 
   openAssets.forEach((s) => {
-    const price = livePrices[s.sym];
-    const hasPrice = Number.isFinite(price) && price > 0;
-    const upnl = hasPrice ? (price * s.openQty - s.openCost) : null;
+    const quote = liveQuotes?.[s.sym];
+    const resolved = resolveQuoteInBase(quote);
+    const hasPrice = Boolean(resolved && resolved.priceBase !== null);
+    const upnl = hasPrice ? (resolved.priceBase * s.openQty - s.openCost) : null;
     const pct = hasPrice && s.openCost > 0 ? (upnl / s.openCost) * 100 : 0;
 
     if (hasPrice) {
       totalUpnl += upnl;
       anySuccess = true;
-    } else if (price === null) {
+    } else if (quote === null || resolved?.crossFxMissing) {
       anyFailed = true;
     }
 
-    // Update ALL matching cells across both Transactions and Open Positions pages!
     document.querySelectorAll(`[data-upnl-sym="${CSS.escape(s.sym)}"]`).forEach((cell) => {
-      if (price === undefined) {
+      if (quote === undefined) {
         cell.className = 'num upnl-loading';
         cell.textContent = t('upnlFetching');
       } else if (hasPrice) {
@@ -181,18 +242,31 @@ export function applyLivePriceToUI(stats, livePrices, { pendingCount = 0, totalO
         cell.textContent = `${fmt(upnl)} (${fmtPct(pct)})`;
       } else {
         cell.className = 'num upnl-na';
-        cell.textContent = t('upnlNa');
+        cell.textContent = resolved?.crossFxMissing ? 'FX N/A' : t('upnlNa');
       }
     });
 
     document.querySelectorAll(`[data-live-price-sym="${CSS.escape(s.sym)}"]`).forEach((cell) => {
-      if (price === undefined) cell.textContent = '…';
-      else if (hasPrice) cell.textContent = fmt(price);
-      else cell.textContent = t('upnlNa');
+      cell.textContent = '';
+      if (quote === undefined) {
+        cell.textContent = '…';
+      } else if (resolved) {
+        const pxSpan = document.createElement('span');
+        pxSpan.textContent = resolved.rawText;
+        cell.appendChild(pxSpan);
+        if (Number.isFinite(quote.changePct)) {
+          const chg = document.createElement('span');
+          chg.className = `day-chg ${quote.changePct >= 0 ? 'profit' : 'loss'}`;
+          chg.textContent = ` ${fmtPct(quote.changePct)}`;
+          cell.appendChild(chg);
+        }
+        cell.title = `${quote.source} · ${quote.updateMode}`;
+      } else {
+        cell.textContent = t('upnlNa');
+      }
     });
   });
 
-  // Update KPI Unrealized PNL & Live Equity (cancelling any stale animation!)
   const upnlValEl = document.getElementById('kpiUpnlValue');
   const upnlSubEl = document.getElementById('kpiUpnlSub');
   const netWorthEl = document.getElementById('kpiNetWorthValue');
@@ -213,6 +287,7 @@ export function applyLivePriceToUI(stats, livePrices, { pendingCount = 0, totalO
     } else {
       upnlValEl.className = `value ${totalUpnl >= 0 ? 'trend-up' : 'trend-down'}`;
       upnlValEl.textContent = fmt(totalUpnl);
+      upnlValEl.title = upnlValEl.textContent;
     }
   }
   if (upnlSubEl) {
@@ -228,6 +303,7 @@ export function applyLivePriceToUI(stats, livePrices, { pendingCount = 0, totalO
     if (netWorthEl) {
       cancelValueAnimation(netWorthEl);
       netWorthEl.textContent = fmt(liveTotal);
+      netWorthEl.title = netWorthEl.textContent;
     }
     if (netWorthSubEl) {
       const sign = totalUpnl >= 0 ? '+' : '';
@@ -270,7 +346,22 @@ export function renderInsights(stats) {
     parts.push(`<div class="insight-card info"><h4>${iconInfo}${escapeHtml(t('inInfo'))}</h4><p>${escapeHtml(t('inInfoSub', fmt(stats.totalFees)))}</p></div>`);
   }
 
+  parts.push(`<div class="insight-card info"><h4>${iconInfo}${escapeHtml(t('statExpectancy'))}</h4><p>${escapeHtml(`${fmt(stats.expectancy || 0)} · ${t('statAvgWin')}: ${fmt(stats.avgWin || 0)} · ${t('statAvgLoss')}: ${fmt(stats.avgLoss || 0)}`)}</p></div>`);
+
   grid.innerHTML = parts.join('');
+}
+
+export function exportCyclesCsv(cycles = []) {
+  if (!cycles.length) return;
+  const header = ['Open Date', 'Close Date', 'Symbol', 'Qty', 'Cost', 'Revenue', 'Fees', 'PNL', 'ROI %', 'Holding Days', 'Partial'];
+  const lines = [
+    header.join(','),
+    ...cycles.map((c) => [
+      c.startDate, c.endDate, c.symbol, c.qty, c.cost.toFixed(2), c.rev.toFixed(2),
+      c.fees.toFixed(2), c.pnl.toFixed(2), c.roi.toFixed(2), c.holdingDays, c.isPartial ? 'yes' : 'no',
+    ].map(escapeCsvCell).join(',')),
+  ];
+  downloadBlob(new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `tradelens-round-trips-${getLocalIsoDate()}.csv`);
 }
 
 export function renderCompletedCycles(cycles, { search = '', status = 'all', sortKey = 'endDate', sortDir = 'desc', showAll = false } = {}) {
@@ -317,10 +408,11 @@ export function renderCompletedCycles(cycles, { search = '', status = 'all', sor
     const cls = c.pnl > 0.01 ? 'profit' : (c.pnl < -0.01 ? 'loss' : '');
     const roiStr = c.cost > 0 ? fmtPct(c.roi) : '—';
     const badge = c.isPartial ? `<span class="badge-partial">${escapeHtml(t('partialTag'))}</span>` : '';
+    const dayTag = c.holdingDays === 0 ? `<span class="badge-partial">${escapeHtml(t('intradayTag'))}</span>` : '';
     return `<tr>
       <td>${escapeHtml(c.startDate)}</td>
       <td>${escapeHtml(c.endDate)}</td>
-      <td><span class="ticker">${escapeHtml(c.symbol)}</span>${badge}</td>
+      <td><span class="ticker">${escapeHtml(c.symbol)}</span>${badge}${dayTag}</td>
       <td class="num">${c.qty.toLocaleString('en-US', { maximumFractionDigits: 4 })}</td>
       <td class="num">${escapeHtml(fmt(c.cost))}</td>
       <td class="num">${escapeHtml(fmt(c.rev))}</td>
@@ -330,7 +422,7 @@ export function renderCompletedCycles(cycles, { search = '', status = 'all', sor
   }).join('');
 }
 
-export function renderAggregated(stats, livePrices = {}, { sortKey = 'pnl', sortDir = 'desc' } = {}) {
+export function renderAggregated(stats, liveQuotes = {}, { sortKey = 'pnl', sortDir = 'desc' } = {}) {
   const tbody = document.getElementById('stocksBody');
   const tfoot = document.getElementById('stocksFoot');
   if (!tbody || !tfoot) return;
@@ -349,20 +441,21 @@ export function renderAggregated(stats, livePrices = {}, { sortKey = 'pnl', sort
       ? `<span class="open-badge">${escapeHtml(t('openBadgeStr', s.openQty.toLocaleString('en-US', { maximumFractionDigits: 2 })))}</span><span class="open-cost-sub">${escapeHtml(t('costStr', fmt(s.openCost)))}</span>`
       : `<span class="roi-sub">${escapeHtml(t('closedStr'))}</span>`;
 
-    const lp = livePrices[s.sym];
+    const quote = liveQuotes?.[s.sym];
+    const resolved = resolveQuoteInBase(quote);
     let upnlHtml = `<span class="upnl-na">${escapeHtml(t('upnlNa'))}</span>`;
     let upnlCls = 'num upnl-na';
     if (s.openQty > EPS) {
-      if (lp === undefined) {
+      if (quote === undefined) {
         upnlHtml = escapeHtml(t('upnlFetching'));
         upnlCls = 'num upnl-loading';
-      } else if (Number.isFinite(lp) && lp > 0) {
-        const upnl = lp * s.openQty - s.openCost;
+      } else if (resolved && resolved.priceBase !== null) {
+        const upnl = resolved.priceBase * s.openQty - s.openCost;
         const pct = s.openCost > 0 ? (upnl / s.openCost) * 100 : 0;
         upnlHtml = escapeHtml(`${fmt(upnl)} (${fmtPct(pct)})`);
         upnlCls = `num ${upnl >= 0 ? 'upnl-pos' : 'upnl-neg'}`;
-      } else {
-        upnlHtml = escapeHtml(t('upnlNa'));
+      } else if (resolved?.crossFxMissing) {
+        upnlHtml = 'FX N/A';
       }
     }
 
@@ -414,7 +507,7 @@ export function renderAggregated(stats, livePrices = {}, { sortKey = 'pnl', sort
   });
 }
 
-export function renderOpenPositions(stats, livePrices = {}, hasAnyTx = false) {
+export function renderOpenPositions(stats, liveQuotes = {}, hasAnyTx = false) {
   const emptyEl = document.getElementById('openPositionsEmpty');
   const contentEl = document.getElementById('openPositionsContent');
   const emptyTitle = document.getElementById('openPositionsEmptyTitle');
@@ -445,10 +538,14 @@ export function renderOpenPositions(stats, livePrices = {}, hasAnyTx = false) {
   tbody.innerHTML = openRows.map((s) => {
     const avgCost = s.openCost / s.openQty;
     const weight = totalCost > 0 ? (s.openCost / totalCost) * 100 : 0;
-    const lp = livePrices[s.sym];
-    const hasLp = Number.isFinite(lp) && lp > 0;
-    const upnl = hasLp ? (lp * s.openQty - s.openCost) : null;
+    const quote = liveQuotes?.[s.sym];
+    const resolved = resolveQuoteInBase(quote);
+    const hasLp = Boolean(resolved && resolved.priceBase !== null);
+    const upnl = hasLp ? (resolved.priceBase * s.openQty - s.openCost) : null;
     const pct = hasLp && s.openCost > 0 ? (upnl / s.openCost) * 100 : 0;
+    const chgHtml = resolved && Number.isFinite(quote?.changePct)
+      ? ` <span class="day-chg ${quote.changePct >= 0 ? 'profit' : 'loss'}">${escapeHtml(fmtPct(quote.changePct))}</span>`
+      : '';
 
     return `<tr>
       <td><span class="ticker">${escapeHtml(s.sym)}</span></td>
@@ -461,8 +558,8 @@ export function renderOpenPositions(stats, livePrices = {}, hasAnyTx = false) {
           <div class="weight-bar"><div class="weight-bar-fill" style="width:${Math.min(100, weight).toFixed(1)}%"></div></div>
         </div>
       </td>
-      <td class="num" data-live-price-sym="${escapeHtml(s.sym)}">${lp === undefined ? '…' : (hasLp ? escapeHtml(fmt(lp)) : escapeHtml(t('upnlNa')))}</td>
-      <td class="num ${lp === undefined ? 'upnl-loading' : (hasLp ? (upnl >= 0 ? 'upnl-pos' : 'upnl-neg') : 'upnl-na')}" data-upnl-sym="${escapeHtml(s.sym)}">${lp === undefined ? escapeHtml(t('upnlFetching')) : (hasLp ? escapeHtml(`${fmt(upnl)} (${fmtPct(pct)})`) : escapeHtml(t('upnlNa')))}</td>
+      <td class="num" data-live-price-sym="${escapeHtml(s.sym)}">${quote === undefined ? '…' : (resolved ? `${escapeHtml(resolved.rawText)}${chgHtml}` : escapeHtml(t('upnlNa')))}</td>
+      <td class="num ${quote === undefined ? 'upnl-loading' : (hasLp ? (upnl >= 0 ? 'upnl-pos' : 'upnl-neg') : 'upnl-na')}" data-upnl-sym="${escapeHtml(s.sym)}">${quote === undefined ? escapeHtml(t('upnlFetching')) : (hasLp ? escapeHtml(`${fmt(upnl)} (${fmtPct(pct)})`) : escapeHtml(resolved?.crossFxMissing ? 'FX N/A' : t('upnlNa')))}</td>
     </tr>`;
   }).join('');
 

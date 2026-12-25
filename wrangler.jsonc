@@ -1,0 +1,18 @@
+{
+  // Aligned with live Cloudflare Pages project `tradelens-app`.
+  // Secrets are NEVER stored here: set OPENROUTER_API_KEY in Cloudflare Dashboard or local `.dev.vars`.
+  "name": "tradelens-app",
+  "compatibility_date": "2026-12-25",
+  "pages_build_output_dir": ".",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  }
+}

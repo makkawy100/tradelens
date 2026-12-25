@@ -4,16 +4,35 @@
  * - Auto-skips preamble/metadata rows (Schwab, Fidelity, EFG Hermes, IBKR multi-section statements)
  * - Recognizes Egyptian brokers (Thndr, EFG Hermes, Mubasher, Tycoon, Ostoul, Beltone, Arabeya Online)
  *   AND global brokers (IBKR, Robinhood, Trading 212, Webull, Schwab, Fidelity, eToro)
- * - Sums multiple fee/commission/tax columns automatically
+ * - Exact allow-list + blocklist fee detection (no `Comment`/`Tax ID`/`Fee %` false positives)
+ * - Prevents double-counting when summary `Total Fees` coexists with breakdown columns
+ * - Supports UTF-8 + Windows-1256 (Arabic Excel) fallback decoding
  * - Skips Cancelled / Rejected / Pending / Expired orders when a Status column is present
- * - Infers missing total (`qty * price`) or missing price (`total / qty`)
- * - Supports Debit / Credit columns and signed quantities
+ * - Infers missing total (`qty * price`) or missing price (`total / qty`), Debit/Credit, and Bonus/Split rows
  */
 
 import { REQUIRED_FIELDS, STORAGE_KEYS } from './config.js';
-import { parseDateFlexible, parseNumber, storage } from './utils.js';
+import { parseDateFlexible, parseNumber, safeRandomId, storage } from './utils.js';
 
-const EXTRA_FEE_KEYWORDS = ['commission', 'comm', 'fee', 'fees', 'tax', 'taxes', 'stamp', 'mcdr', 'fra', 'egx', 'charge', 'charges', 'conversionfee', 'العمولة', 'الرسوم', 'ضريبة', 'دمغة'];
+const FEE_EXACT_MATCHES = new Set([
+  'fee', 'fees', 'totalfee', 'totalfees', 'commission', 'commissions', 'totalcommission',
+  'commfee', 'feescomm', 'comm', 'tax', 'taxes', 'totaltax', 'totaltaxes',
+  'stamptax', 'stampduty', 'stamp', 'mcdr', 'fra', 'egx', 'egxfee', 'egxfees',
+  'charge', 'charges', 'totalcharge', 'totalcharges', 'conversionfee', 'regulatoryfee',
+  'secfee', 'taffee', 'taf', 'exchangefee', 'clearingfee', 'brokerage', 'brokeragefee',
+  'custodyfee', 'settlementfee', 'withholdingtax',
+  'العمولة', 'عمولة', 'الرسوم', 'رسوم', 'ضريبة', 'الضريبة', 'دمغة', 'الدمغة',
+  'اجماليالرسوم', 'إجماليالرسوم', 'مصاريف', 'المصاريف', 'عمولةالسمسرة',
+]);
+
+const FEE_SUMMARY_KEYS = new Set([
+  'totalfee', 'totalfees', 'totalcharge', 'totalcharges', 'commfee', 'feescomm',
+  'allfees', 'اجماليالرسوم', 'إجماليالرسوم',
+]);
+
+const FEE_BLOCKLIST_PATTERN = /(comment|account|commodity|community|recommend|commit|taxid|taxnum|currency|note|desc|memo|detail|percent|pct|rate|ratio|bps|netamount|netvalue|grossamount|price|qty|quantity|shares|balance|symbol|ticker)/i;
+const RAW_FEE_PCT_PATTERN = /(%|٪|\b(pct|percent|percentage|rate|bps)\b)/i;
+
 const STATUS_KEYS = ['status', 'orderstatus', 'state', 'الحالة'];
 const SKIP_STATUS_PATTERN = /\b(cancel|canceled|cancelled|reject|rejected|expire|expired|pending|open|working|failed|void|declined)\b|ملغي|مرفوض|معلق/i;
 const DEBIT_KEYS = ['debit', 'dr', 'outflow', 'paid', 'مدين'];
@@ -23,6 +42,21 @@ const KNOWN_HEADER_TOKENS = [
   'quantity', 'qty', 'shares', 'units', 'filled', 'price', 'tprice', 'avgprice', 'total', 'amount', 'proceeds', 'net', 'value',
   'fees', 'fee', 'commission', 'commfee', 'balance', 'التاريخ', 'العملية', 'الرمز', 'السهم', 'الكمية', 'السعر', 'الرسوم', 'العمولة', 'الاجمالي', 'الرصيد',
 ];
+
+export function decodeCsvBuffer(arrayBuffer) {
+  const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(arrayBuffer);
+  if (utf8.includes('\uFFFD')) {
+    try {
+      const win1256 = new TextDecoder('windows-1256').decode(arrayBuffer);
+      const uBad = (utf8.match(/\uFFFD/g) || []).length;
+      const wBad = (win1256.match(/\uFFFD/g) || []).length;
+      if (wBad < uBad) return { text: win1256, encoding: 'windows-1256' };
+    } catch {
+      // runtime may lack windows-1256 decoder; fall back to UTF-8
+    }
+  }
+  return { text: utf8, encoding: 'utf-8' };
+}
 
 function detectDelimiter(lines) {
   const candidates = [',', ';', '\t'];
@@ -98,6 +132,10 @@ function normalizeHeader(h, idx, seen) {
   return base;
 }
 
+function stripDupSuffix(key) {
+  return String(key || '').replace(/_\d+$/, '');
+}
+
 function scoreHeaderRow(cells) {
   if (cells.length < 3) return 0;
   let score = 0;
@@ -111,7 +149,6 @@ function scoreHeaderRow(cells) {
 }
 
 function extractIbkrTradesSection(records) {
-  // Interactive Brokers multi-section Activity Statement: find Trades,Header,... and Trades,Data,Order,...
   const headerIdx = records.findIndex((r) => r[0] === 'Trades' && r[1] === 'Header' && r.length >= 8);
   if (headerIdx === -1) return null;
   const header = records[headerIdx].slice(2);
@@ -132,13 +169,11 @@ export function parseCSV(rawText) {
   let records = parseRecords(text, delimiter);
   if (records.length < 2) throw new Error('Empty file');
 
-  // Detect IBKR Activity Statement multi-section format
   const ibkrRecords = extractIbkrTradesSection(records);
   if (ibkrRecords) {
     records = ibkrRecords;
   }
 
-  // Locate actual header row (skipping broker preamble/metadata lines)
   let headerIdx = 0;
   let bestScore = scoreHeaderRow(records[0]);
   const scanLimit = Math.min(records.length - 1, 20);
@@ -157,7 +192,6 @@ export function parseCSV(rawText) {
   const rows = [];
   for (let i = headerIdx + 1; i < records.length; i++) {
     const cells = records[i];
-    // Skip summary/total footer rows commonly appended by broker exports
     const first = String(cells[0] || '').trim().toLowerCase();
     if (/^(total|totals|summary|disclaimer|notes?|end of|الإجمالي|المجموع)\b/.test(first) && cells.length <= rawHeaderLabels.length) {
       if (!parseDateFlexible(cells[0])) continue;
@@ -186,10 +220,11 @@ function findHeaderKey(headers, candidates, excludePattern = null) {
 }
 
 const EXCLUDE_PATTERNS = {
-  total: /(qty|quantity|shares|units|count|time|date|status|currency)/i,
+  total: /(qty|quantity|shares|units|count|time|date|status|currency|fee|tax|comm)/i,
   price: /(currency|total|net|gross|date|time|qty|quantity)/i,
   qty: /(price|amount|value|cost|date|time|totalvalue|currency)/i,
   symbol: /(currency|date|time|status)/i,
+  fees: /(comment|account|commodity|community|recommend|commit|taxid|pct|percent|rate|ratio)/i,
 };
 
 function detectDateOrder(rows, dateCol) {
@@ -224,7 +259,6 @@ export function hasRequiredMapping(mapping, rows = []) {
   const hasCore = Boolean(mapping.date && mapping.symbol && mapping.qty && (mapping.price || mapping.total));
   if (!hasCore) return false;
   if (mapping.action) return true;
-  // Allow action-less CSVs (e.g., Interactive Brokers) when signed quantities (+/-) encode buy/sell
   if (rows.length) {
     const hasPos = rows.some((r) => parseNumber(r[mapping.qty]) > 0);
     const hasNeg = rows.some((r) => parseNumber(r[mapping.qty]) < 0);
@@ -233,61 +267,110 @@ export function hasRequiredMapping(mapping, rows = []) {
   return false;
 }
 
-function detectFeeColumns(headers, mappedFee) {
-  if (mappedFee) {
-    // Include additional broker tax/commission columns alongside the primary fee column (e.g. EFG Hermes / Fidelity)
-    const extras = headers.filter((h) => h !== mappedFee && EXTRA_FEE_KEYWORDS.some((kw) => h.includes(kw)) && !h.includes('fee%') && !h.includes('rate') && !h.includes('net') && !h.includes('gross'));
-    return [mappedFee, ...extras];
-  }
-  return headers.filter((h) => EXTRA_FEE_KEYWORDS.some((kw) => h.includes(kw)) && !h.includes('fee%') && !h.includes('rate') && !h.includes('net') && !h.includes('gross'));
+function isFeeColumnHeader(normalizedKey, rawLabel) {
+  const base = stripDupSuffix(normalizedKey);
+  if (RAW_FEE_PCT_PATTERN.test(String(rawLabel || ''))) return false;
+  if (FEE_BLOCKLIST_PATTERN.test(base) || FEE_BLOCKLIST_PATTERN.test(String(rawLabel || ''))) return false;
+  if (FEE_EXACT_MATCHES.has(base)) return true;
+  // Allow broker-qualified tokens like "egx_stamp_tax" or "trading_fee" only by word boundary on raw label
+  const rawTokens = String(rawLabel || '')
+    .toLowerCase()
+    .split(/[^a-z0-9\u0600-\u06ff]+/)
+    .filter(Boolean);
+  return rawTokens.some((tok) => (
+    tok === 'fee' || tok === 'fees' || tok === 'commission' || tok === 'commissions'
+    || tok === 'tax' || tok === 'taxes' || tok === 'stamp' || tok === 'mcdr'
+    || tok === 'fra' || tok === 'charge' || tok === 'charges' || tok === 'brokerage'
+    || tok === 'العمولة' || tok === 'الرسوم' || tok === 'ضريبة' || tok === 'دمغة'
+  ));
 }
 
-export function buildTransactions(rows, mapping, headers = []) {
+function detectFeeColumns(headers, mappedFee, rawHeaderLabels = []) {
+  const summaryCols = [];
+  const componentCols = [];
+
+  headers.forEach((h, idx) => {
+    const raw = rawHeaderLabels[idx] ?? h;
+    const isMapped = mappedFee && h === mappedFee;
+    const matches = isMapped
+      ? !RAW_FEE_PCT_PATTERN.test(String(raw))
+      : isFeeColumnHeader(h, raw);
+    if (!matches) return;
+
+    const base = stripDupSuffix(h);
+    if (FEE_SUMMARY_KEYS.has(base)) summaryCols.push(h);
+    else componentCols.push(h);
+  });
+
+  // Preserve mapped fee column even if it fell under summaryCols
+  const all = [...new Set([...summaryCols, ...componentCols])];
+  return { summaryCols, componentCols, all };
+}
+
+function parseFeeCell(rawVal) {
+  const str = String(rawVal ?? '').trim();
+  if (!str || /[%٪]\s*$/.test(str)) return 0;
+  return Math.abs(parseNumber(str));
+}
+
+function rowFees(row, feeInfo) {
+  const compSum = feeInfo.componentCols.reduce((sum, col) => sum + parseFeeCell(row[col]), 0);
+  if (!feeInfo.summaryCols.length) return compSum;
+  const summarySum = feeInfo.summaryCols.reduce((sum, col) => sum + parseFeeCell(row[col]), 0);
+  // Avoid double-counting when summary column (e.g. "Total Fees") coexists with "Commission" + "Tax"
+  if (summarySum > 0 && summarySum >= compSum - 0.05) return summarySum;
+  if (compSum > 0 && summarySum > 0) return Math.max(summarySum, compSum);
+  return summarySum || compSum;
+}
+
+export function buildTransactions(rows, mapping, headers = [], rawHeaderLabels = []) {
   const hasBalanceColumn = Boolean(mapping.balance);
   const effectiveHeaders = headers.length ? headers : Object.keys(rows[0] || {});
-  const feeCols = detectFeeColumns(effectiveHeaders, mapping.fees);
+  const feeInfo = detectFeeColumns(effectiveHeaders, mapping.fees, rawHeaderLabels);
   const statusCol = findHeaderKey(effectiveHeaders, STATUS_KEYS);
   const debitCol = !mapping.total ? findHeaderKey(effectiveHeaders, DEBIT_KEYS) : null;
   const creditCol = !mapping.total ? findHeaderKey(effectiveHeaders, CREDIT_KEYS) : null;
   const dateOrder = detectDateOrder(rows, mapping.date);
 
   const transactions = [];
+  let skippedRows = 0;
+  let skippedCancelled = 0;
 
   rows.forEach((r, idx) => {
-    // Skip cancelled / rejected / pending orders
-    if (statusCol && SKIP_STATUS_PATTERN.test(String(r[statusCol] || ''))) return;
+    if (statusCol && SKIP_STATUS_PATTERN.test(String(r[statusCol] || ''))) {
+      skippedCancelled += 1;
+      return;
+    }
 
     const rawDate = r[mapping.date] || '';
     const parsedDate = parseDateFlexible(rawDate, dateOrder);
-    if (!parsedDate) return;
+    if (!parsedDate) {
+      skippedRows += 1;
+      return;
+    }
 
     let action = (mapping.action ? String(r[mapping.action] || '') : '').trim();
     const rawQty = parseNumber(r[mapping.qty]);
     const quantity = Math.abs(rawQty);
 
-    // Infer Buy/Sell when Action is absent or generic "Trade"/"Order" (IBKR signed quantities)
     if (!action || /^(trade|order|equity)$/i.test(action)) {
       if (rawQty > 0) action = 'Buy';
       else if (rawQty < 0) action = 'Sell';
-      else return;
+      else {
+        skippedRows += 1;
+        return;
+      }
     }
 
-    // Normalize common broker short codes ("B"/"S"/"BOT"/"SLD")
     const aNorm = action.toLowerCase();
     if (aNorm === 'b' || aNorm === 'bot' || aNorm === 'you bought') action = 'Buy';
     else if (aNorm === 's' || aNorm === 'sld' || aNorm === 'you sold') action = 'Sell';
 
-    // Clean ticker symbol (e.g. "AAPL/USD" -> "AAPL", "COMI.CA" -> "COMI", "EGX:COMI" -> "COMI")
     let symbol = (mapping.symbol ? String(r[mapping.symbol] || '') : '').trim().toUpperCase();
     symbol = symbol.replace(/^[A-Z]+:/, '').replace(/\/(USD|EGP|EUR|GBP)$/, '').replace(/\.(CA|EGX)$/, '');
 
     let price = mapping.price ? Math.abs(parseNumber(r[mapping.price])) : 0;
-
-    // Sum all detected fee/tax/commission columns
-    let fees = 0;
-    feeCols.forEach((col) => {
-      fees += Math.abs(parseNumber(r[col]));
-    });
+    const fees = rowFees(r, feeInfo);
 
     let total = 0;
     if (mapping.total) {
@@ -298,7 +381,6 @@ export function buildTransactions(rows, mapping, headers = []) {
       total = Math.max(dr, cr);
     }
 
-    // Infer missing total or missing price cleanly
     if (total <= 0 && price > 0 && quantity > 0) {
       total = quantity * price;
     }
@@ -309,7 +391,9 @@ export function buildTransactions(rows, mapping, headers = []) {
     const balance = hasBalanceColumn ? parseNumber(r[mapping.balance]) : null;
 
     transactions.push({
+      id: safeRandomId(),
       originalIndex: idx,
+      source: 'csv',
       date: parsedDate.iso,
       timestamp: parsedDate.ts,
       action,
@@ -323,5 +407,12 @@ export function buildTransactions(rows, mapping, headers = []) {
   });
 
   transactions.sort((a, b) => a.timestamp - b.timestamp || a.originalIndex - b.originalIndex);
-  return { transactions, hasBalanceColumn };
+  return {
+    transactions,
+    hasBalanceColumn,
+    dateOrder,
+    feeColsUsed: feeInfo.all,
+    skippedRows,
+    skippedCancelled,
+  };
 }
