@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="TradeLens — Professional portfolio analytics and trading journal with strict FIFO matching, live valuations, savings benchmarks, and AI insights.">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0a0b0d">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>TradeLens — Portfolio &amp; Trading Journal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/pages.css">
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+  <a href="#pageContent" class="skip-link" data-i18n="skipToContent">Skip to content</a>
+
+  <div class="shell">
+    <div class="shell-backdrop" id="shellBackdrop" aria-hidden="true"></div>
+
+    <!-- ═══════════ Sidebar ═══════════ -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="side-brand">
+        <span class="side-brand-mark" aria-hidden="true">
+          <img src="./assets/logo.svg" alt="" width="18" height="18">
+        </span>
+        <div class="side-brand-text">
+          <span class="name" dir="ltr">Trade<span class="logo-text-lens">Lens</span></span>
+          <span class="tag" data-i18n="sideBrandTag">JOURNAL</span>
+        </div>
+      </div>
+
+      <div class="side-section-label" data-i18n="sideWorkspace">WORKSPACE</div>
+
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="side-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span class="side-label" data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button type="button" class="side-item" data-page="transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span class="side-label" data-i18n="navTransactions">Transactions</span>
+        </button>
+        <button type="button" class="side-item" data-page="positions">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          <span class="side-label" data-i18n="navPositions">Open Positions</span>
+        </button>
+        <button type="button" class="side-item" data-page="savings">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          <span class="side-label" data-i18n="navSavings">Savings</span>
+        </button>
+        <button type="button" class="side-item" data-page="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+          <span class="side-label" data-i18n="navAnalytics">Analytics</span>
+        </button>
+        <button type="button" class="side-item" data-page="habits">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          <span class="side-label" data-i18n="navHabits">Habits</span>
+        </button>
+        <button type="button" class="side-item" data-page="notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+          <span class="side-label" data-i18n="navNotes">Notes</span>
+        </button>
+        <button type="button" class="side-item" data-page="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="side-label" data-i18n="navProfile">Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <button type="button" class="side-user" id="sideUserBtn" data-page="profile">
+        <div class="side-user-avatar" id="sideUserAvatar">?</div>
+        <div class="side-user-info">
+          <div class="u-name" id="sideUserName" data-i18n="sideUserDefault">Guest</div>
+          <div class="u-role" data-i18n="sideUserRole">TRADER</div>
+        </div>
+      </button>
+    </aside>
+
+    <!-- ═══════════ Main Column ═══════════ -->
+    <div class="shell-main">
+      <header class="topbar" id="mainHeader">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" data-i18n-aria="toggleSidebar" aria-label="Toggle sidebar">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          </button>
+          <div class="topbar-crumb">
+            <span dir="ltr">Trade<span class="logo-text-lens">Lens</span></span>
+            <span aria-hidden="true">·</span>
+            <span class="current" id="pageCrumb" data-i18n="navDashboard">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <select id="modelSelect" class="styled-select model-select" data-i18n-aria="modelSelectLabel" aria-label="AI Model"></select>
+
+          <button type="button" id="uploadTriggerBtn" class="btn-ghost hidden">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-i18n="replaceCsv">Upload CSV</span>
+          </button>
+
+          <button type="button" id="exportPdfBtn" class="btn-ghost hidden">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3 3 3-3"/></svg>
+            <span data-i18n="exportPdf">PDF Report</span>
+          </button>
+
+          <button type="button" id="clearDataBtn" class="btn-ghost btn-danger hidden">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+            <span data-i18n="clearData">Clear Data</span>
+          </button>
+
+          <span class="badge-tx hidden" id="txCountBadge">0</span>
+
+          <button type="button" id="themeToggle" class="btn-ghost" data-i18n-aria="toggleTheme" aria-label="Toggle theme"></button>
+
+          <button type="button" id="langToggle" class="btn-ghost" data-i18n-aria="toggleLang" aria-label="Toggle language">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+            <span id="langToggleLabel">العربية</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content" id="pageContent" tabindex="-1">
+        <input type="file" id="fileInput" accept=".csv,text/csv" class="visually-hidden">
+
+        <!-- ═══════════ PAGE: Dashboard ═══════════ -->
+        <section class="app-page active" id="page-dashboard" aria-labelledby="greetTitle">
+          <!-- Empty state / Upload hero -->
+          <div class="upload-hero" id="uploadHero">
+            <label class="drop-zone" id="dropZone" for="fileInput">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+              </div>
+              <h2 class="drop-title" data-i18n="dropTitle">Import your brokerage statement</h2>
+              <p><span class="accent" data-i18n="dropAccent">Click here</span> <span data-i18n="dropText">or drag &amp; drop a CSV file (Thndr, EFG Hermes, and most brokers)</span></p>
+              <span class="drop-privacy" data-i18n="dropPrivacy">Processed 100% locally in your browser — your trades never leave your device unless you ask the AI.</span>
+            </label>
+            <div class="upload-hero-actions">
+              <button type="button" id="loadDemoBtn" class="btn-primary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span data-i18n="tryDemoBtn">Try Sample Statement</span>
+              </button>
+              <a href="./sample-statement.csv" download="tradelens-sample.csv" class="btn-ghost" data-i18n="downloadSampleBtn">Download sample CSV</a>
+            </div>
+          </div>
+
+          <!-- Populated Dashboard -->
+          <div id="dashboardData" class="hidden">
+            <div class="greeting-hero fade-in-up">
+              <div>
+                <div class="g-date" id="greetDate"></div>
+                <h1 class="g-title" id="greetTitle"><span id="greetWord">Good day</span>, <b id="greetName">Trader</b>.</h1>
+                <div class="g-sub" data-i18n="greetSub">A live view of your positions and closed trades, computed with strict FIFO matching.</div>
+                <div class="hero-badges" id="heroBadges"></div>
+              </div>
+              <div class="g-equity">
+                <div class="eq-label" data-i18n="totalEquityLabel">TOTAL EQUITY</div>
+                <div class="eq-value" id="greetEquity">—</div>
+                <div class="eq-delta" id="greetDelta"></div>
+              </div>
+            </div>
+
+            <div class="data-notice hidden" id="syntheticCashNotice" role="status">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <span data-i18n="syntheticCashNotice">No balance column was mapped in your CSV — cash balance is estimated from deposits, withdrawals, buys, and sells.</span>
+            </div>
+
+            <div id="filterContainer" class="filter-bar fade-in-up">
+              <div class="filter-bar-head">
+                <label for="filterMode" class="filter-label" data-i18n="filterModeLabel">Filter Mode:</label>
+                <select id="filterMode" class="styled-select">
+                  <option value="ALL" data-i18n="modeAll">All Assets</option>
+                  <option value="INCLUDE" data-i18n="modeInclude">Include Selected</option>
+                  <option value="EXCLUDE" data-i18n="modeExclude">All Except Selected</option>
+                </select>
+                <button type="button" id="clearAssetsFilterBtn" class="btn-link hidden" data-i18n="clearSelection">Clear selection</button>
+              </div>
+              <div id="assetCheckboxes" class="asset-chips hidden"></div>
+            </div>
+
+            <div class="kpi-grid" id="kpiGrid"></div>
+
+            <!-- AI Analysis Card -->
+            <div class="card card-ai fade-in-up">
+              <div class="card-head">
+                <div>
+                  <h3 class="ai-heading">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16v-2M16 16v-2"/></svg>
+                    <span data-i18n="aiTitle">AI Portfolio Analysis</span>
+                  </h3>
+                  <div class="sub" data-i18n="aiSub">Extracting patterns, evaluating trading efficiency and risk management</div>
+                </div>
+                <button type="button" id="askAiBtn" class="btn-ghost btn-ai">
+                  <span data-i18n="aiBtnText">Deep Analyze</span>
+                </button>
+              </div>
+              <div id="aiResponseContainer" class="hidden"></div>
+            </div>
+
+            <!-- AI Chat Card -->
+            <div class="card card-ai fade-in-up" id="chatSection">
+              <div class="card-head">
+                <div>
+                  <h3 class="ai-heading">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                    <span data-i18n="aiChatTitle">Talk to AI Financial Assistant</span>
+                  </h3>
+                  <div class="sub" data-i18n="aiChatSub">Ask about your profits, losses, or get insights based on your data.</div>
+                </div>
+                <button type="button" id="clearChatBtn" class="btn-link" data-i18n="clearChat">Clear chat</button>
+              </div>
+              <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
+              <form id="chatForm" class="chat-form">
+                <input type="text" id="chatInput" class="chat-input" data-i18n-placeholder="chatPlaceholder" placeholder="Ask about your portfolio..." maxlength="800" autocomplete="off">
+                <button type="submit" id="sendChatBtn" class="btn-ghost btn-ai chat-send-btn">
+                  <span data-i18n="sendBtn">Send</span>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════ PAGE: Transactions ═══════════ -->
+        <section class="app-page" id="page-transactions" aria-labelledby="txHeading">
+          <div class="placeholder-card hidden" id="transactionsEmpty">
+            <div class="ph-icon-svg"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+            <h3 data-i18n="noDataTitle">No portfolio data yet</h3>
+            <p data-i18n="noDataSub">Upload a CSV statement or load the sample statement from the Dashboard to inspect your trades.</p>
+            <button type="button" class="btn-primary js-go-dashboard" data-i18n="goToDashboard">Go to Dashboard</button>
+          </div>
+
+          <div id="transactionsContent" class="hidden">
+            <h2 id="txHeading" class="section-title">
+              <span class="title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></span>
+              <span data-i18n="roundTripsTitle">Completed round trips</span>
+            </h2>
+            <p class="section-sub" data-i18n="roundTripsSub">FIFO-matched buy/sell lots grouped per position cycle.</p>
+
+            <div class="table-toolbar">
+              <input type="search" id="tradesSearch" class="field-input toolbar-search" data-i18n-placeholder="searchSymbolPlaceholder" placeholder="Filter by symbol...">
+              <div class="segmented" role="group" aria-label="Trade status filter">
+                <button type="button" class="seg-btn active" data-trade-filter="all" data-i18n="filterAll">All</button>
+                <button type="button" class="seg-btn" data-trade-filter="closed" data-i18n="filterClosed">Closed</button>
+                <button type="button" class="seg-btn" data-trade-filter="partial" data-i18n="filterPartial">Partial</button>
+              </div>
+              <span class="toolbar-count" id="tradesCountLabel"></span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort-table="cycles" data-sort-key="startDate"><span data-i18n="thOpen">Open</span></th>
+                    <th class="sortable" data-sort-table="cycles" data-sort-key="endDate"><span data-i18n="thClose">Close</span></th>
+                    <th class="sortable" data-sort-table="cycles" data-sort-key="symbol"><span data-i18n="thAsset">Asset</span></th>
+                    <th class="num sortable" data-sort-table="cycles" data-sort-key="qty"><span data-i18n="thQty">Qty</span></th>
+                    <th class="num sortable" data-sort-table="cycles" data-sort-key="cost"><span data-i18n="thCost">Cost</span></th>
+                    <th class="num sortable" data-sort-table="cycles" data-sort-key="rev"><span data-i18n="thRev">Revenue</span></th>
+                    <th class="num sortable" data-sort-table="cycles" data-sort-key="fees"><span data-i18n="thFees">Fees</span></th>
+                    <th class="num sortable" data-sort-table="cycles" data-sort-key="pnl"><span data-i18n="thPnlRoi">PNL &amp; ROI</span></th>
+                  </tr>
+                </thead>
+                <tbody id="individualTradesBody"></tbody>
+              </table>
+            </div>
+            <div class="table-footer-actions">
+              <button type="button" id="toggleAllTradesBtn" class="btn-ghost hidden"></button>
+            </div>
+
+            <h2 class="section-title">
+              <span class="title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+              <span data-i18n="aggTableTitle">Aggregated performance</span>
+            </h2>
+            <p class="section-sub" data-i18n="aggTableSub">Cumulative FIFO stats per ticker, including sparklines of closed trade PNL.</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort-table="agg" data-sort-key="sym"><span data-i18n="thAsset">Asset</span></th>
+                    <th class="num sortable" data-sort-table="agg" data-sort-key="totalBuyCost"><span data-i18n="thBuyCost">Buy cost</span></th>
+                    <th class="num sortable" data-sort-table="agg" data-sort-key="totalSellValue"><span data-i18n="thSellVal">Sell value</span></th>
+                    <th class="num sortable" data-sort-table="agg" data-sort-key="fees"><span data-i18n="thFees">Fees</span></th>
+                    <th class="num sortable" data-sort-table="agg" data-sort-key="pnl"><span data-i18n="thPnl">Realized PNL</span></th>
+                    <th class="num sortable" data-sort-table="agg" data-sort-key="roi"><span data-i18n="thRoi">ROI %</span></th>
+                    <th class="num sortable" data-sort-table="agg" data-sort-key="openCost"><span data-i18n="thCurrentOpen">Open position</span></th>
+                    <th class="num"><span data-i18n="thUnrealized">Unrealized PNL</span></th>
+                  </tr>
+                </thead>
+                <tbody id="stocksBody"></tbody>
+                <tfoot id="stocksFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════ PAGE: Open Positions ═══════════ -->
+        <section class="app-page" id="page-positions" aria-labelledby="posHeading">
+          <h2 id="posHeading" class="section-title">
+            <span class="title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+            <span data-i18n="openPositionsTitle">Open positions</span>
+          </h2>
+          <p class="section-sub" data-i18n="openPositionsSub">Assets you currently hold, with FIFO lot cost basis, allocation weight, and live unrealized PNL.</p>
+
+          <div class="placeholder-card hidden" id="openPositionsEmpty">
+            <div class="ph-icon-svg"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+            <h3 id="openPositionsEmptyTitle" data-i18n="noOpenPositionsTitle">No open positions</h3>
+            <p id="openPositionsEmptySub" data-i18n="noOpenPositionsSub">Every position in your uploaded statement is currently closed.</p>
+            <button type="button" class="btn-primary js-go-dashboard hidden" id="openPosDashboardBtn" data-i18n="goToDashboard">Go to Dashboard</button>
+          </div>
+
+          <div id="openPositionsContent" class="hidden">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="thAsset">Asset</th>
+                    <th class="num" data-i18n="thQtyHeld">Qty held</th>
+                    <th class="num" data-i18n="thAvgCost">Avg. cost</th>
+                    <th class="num" data-i18n="thCostBasis">Cost basis</th>
+                    <th class="num" data-i18n="thWeight">Weight</th>
+                    <th class="num" data-i18n="thLivePrice">Live price</th>
+                    <th class="num" data-i18n="thUnrealized">Unrealized PNL</th>
+                  </tr>
+                </thead>
+                <tbody id="openPositionsBody"></tbody>
+                <tfoot id="openPositionsFoot"></tfoot>
+              </table>
+            </div>
+            <div class="table-footer-actions">
+              <button type="button" id="refreshPricesBtn" class="btn-ghost">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+                <span data-i18n="refreshPrices">Refresh live prices</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════ PAGE: Savings ═══════════ -->
+        <section class="app-page" id="page-savings" aria-labelledby="savHeading">
+          <h2 id="savHeading" class="section-title">
+            <span class="title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>
+            <span data-i18n="savingsTitle">Alternative opportunity</span>
+          </h2>
+          <p class="section-sub" data-i18n="savingsSub">What your net deposited capital would be worth today if placed in gold or a bank certificate instead of trading.</p>
+
+          <div class="placeholder-card hidden" id="savingsNoDataState">
+            <div class="ph-icon-svg"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+            <h3 data-i18n="savingsNoDataTitle">No portfolio data yet</h3>
+            <p data-i18n="savingsNoDataSub">Upload a CSV statement from the Dashboard to compare it against gold and certificate returns.</p>
+            <button type="button" class="btn-primary js-go-dashboard" data-i18n="goToDashboard">Go to Dashboard</button>
+          </div>
+
+          <div id="savingsContent" class="hidden">
+            <div class="savings-rate-row">
+              <div class="field-group">
+                <label class="field-label" for="savingsCertRateInput" data-i18n="savingsCertRateLabel">Bank certificate rate (annual %)</label>
+                <input type="number" id="savingsCertRateInput" class="field-input rate-input" value="19" min="0" max="100" step="0.1">
+              </div>
+              <button type="button" id="savingsRefreshBtn" class="btn-ghost" data-i18n="savingsRefresh">Refresh live rates</button>
+              <span class="savings-updated" id="savingsUpdatedAt"></span>
+            </div>
+
+            <div class="savings-grid">
+              <div class="savings-card">
+                <div class="savings-card-label" data-i18n="savingsYourPortfolio">Your portfolio</div>
+                <div class="savings-card-value" id="savingsPortfolioValue">—</div>
+                <div class="savings-card-sub" id="savingsPortfolioSub"></div>
+              </div>
+              <div class="savings-card">
+                <div class="savings-card-label" data-i18n="savingsGoldLabel">If it were in gold</div>
+                <div class="savings-card-value" id="savingsGoldValue">—</div>
+                <div class="savings-card-sub" id="savingsGoldSub"></div>
+              </div>
+              <div class="savings-card">
+                <div class="savings-card-label" data-i18n="savingsCertLabel">If it were in a bank certificate</div>
+                <div class="savings-card-value" id="savingsCertValue">—</div>
+                <div class="savings-card-sub" id="savingsCertSub"></div>
+              </div>
+            </div>
+
+            <div class="savings-verdict" id="savingsVerdict"></div>
+          </div>
+        </section>
+
+        <!-- ═══════════ PAGE: Analytics ═══════════ -->
+        <section class="app-page" id="page-analytics" aria-labelledby="analyticsHeading">
+          <div class="placeholder-card hidden" id="analyticsEmpty">
+            <div class="ph-icon-svg"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></div>
+            <h3 data-i18n="noDataTitle">No portfolio data yet</h3>
+            <p data-i18n="noDataSub">Upload a CSV statement or load the sample statement from the Dashboard to explore charts and insights.</p>
+            <button type="button" class="btn-primary js-go-dashboard" data-i18n="goToDashboard">Go to Dashboard</button>
+          </div>
+
+          <div id="analyticsContent" class="hidden">
+            <div class="insights-grid" id="notesGrid"></div>
+
+            <h2 id="analyticsHeading" class="section-title">
+              <span class="title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18.7 8.3l-5.2 5.2-3-3-3.5 3.5"/></svg></span>
+              <span data-i18n="advChartsTitle">Advanced Behavioral Analytics</span>
+            </h2>
+            <p class="section-sub" data-i18n="advChartsSub">Evaluating holding periods and win/loss distribution</p>
+
+            <div class="charts-grid-2">
+              <div class="chart-box">
+                <div class="chart-head">
+                  <div>
+                    <h3 data-i18n="scatterTitle">Holding Period vs ROI</h3>
+                    <div class="sub" data-i18n="scatterSub">Correlation between holding days and ROI</div>
+                  </div>
+                </div>
+                <div class="chart-container"><canvas id="scatterChart"></canvas></div>
+              </div>
+              <div class="chart-box">
+                <div class="chart-head">
+                  <div>
+                    <h3 data-i18n="polarTitle">Win/Loss Ratio</h3>
+                    <div class="sub" data-i18n="polarSub">Distribution of completed cycles</div>
+                  </div>
+                </div>
+                <div class="chart-container"><canvas id="polarChart"></canvas></div>
+              </div>
+            </div>
+
+            <h2 class="section-title">
+              <span class="title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span>
+              <span data-i18n="basicChartsTitle">Core Indicators</span>
+            </h2>
+
+            <div class="chart-box chart-full">
+              <div class="chart-head">
+                <div>
+                  <h3 class="chart-title-row">
+                    <span class="text-ai" data-i18n="cumProfitTitle">Period Profit</span>
+                    <span id="periodProfitBadge"></span>
+                  </h3>
+                  <div class="sub" data-i18n="cumProfitSub">Net realized growth during the selected time filter</div>
+                </div>
+                <div class="time-filters" role="group" aria-label="Profit time range">
+                  <button type="button" class="p-btn" data-range="1d">1D</button>
+                  <button type="button" class="p-btn" data-range="1w">1W</button>
+                  <button type="button" class="p-btn" data-range="1m">1M</button>
+                  <button type="button" class="p-btn" data-range="1y">1Y</button>
+                  <button type="button" class="p-btn active" data-range="all">ALL</button>
+                </div>
+              </div>
+              <div class="chart-container"><canvas id="cumProfitChart"></canvas></div>
+            </div>
+
+            <div class="charts-grid">
+              <div class="chart-box" id="wealthChartContainer">
+                <div class="chart-head">
+                  <div>
+                    <h3 data-i18n="wealthChartTitle">Total Wealth &amp; Net Deposits</h3>
+                    <div class="sub" data-i18n="wealthChartSub">Cash + cost basis · Net deposits over time</div>
+                  </div>
+                  <div class="time-filters" role="group" aria-label="Wealth time range">
+                    <button type="button" class="t-btn" data-range="1d">1D</button>
+                    <button type="button" class="t-btn" data-range="1w">1W</button>
+                    <button type="button" class="t-btn" data-range="1m">1M</button>
+                    <button type="button" class="t-btn" data-range="1y">1Y</button>
+                    <button type="button" class="t-btn active" data-range="all">ALL</button>
+                  </div>
+                </div>
+
+                <div class="wealth-mode-list" id="wealthModeList">
+                  <label class="wealth-mode-opt">
+                    <input type="radio" name="wealthMode" value="value">
+                    <span class="wealth-mode-radio"></span>
+                    <span class="wealth-mode-text">
+                      <span class="wealth-mode-title" data-i18n="modeValueTitle">Portfolio value</span>
+                      <span class="wealth-mode-desc" data-i18n="modeValueDesc">Shows your total portfolio value over time</span>
+                    </span>
+                  </label>
+                  <label class="wealth-mode-opt">
+                    <input type="radio" name="wealthMode" value="deposits" checked>
+                    <span class="wealth-mode-radio"></span>
+                    <span class="wealth-mode-text">
+                      <span class="wealth-mode-title" data-i18n="modeDepositsTitle">Value vs. net deposits</span>
+                      <span class="wealth-mode-desc" data-i18n="modeDepositsDesc">Compares your portfolio value to net cash deposited to reveal real gains</span>
+                    </span>
+                  </label>
+                  <label class="wealth-mode-opt">
+                    <input type="radio" name="wealthMode" value="twr">
+                    <span class="wealth-mode-radio"></span>
+                    <span class="wealth-mode-text">
+                      <span class="wealth-mode-title" data-i18n="modeTwrTitle">Performance (TWR)</span>
+                      <span class="wealth-mode-desc" data-i18n="modeTwrDesc">Measures investment skill independent of deposit/withdrawal timing</span>
+                    </span>
+                  </label>
+                  <label class="wealth-mode-opt">
+                    <input type="radio" name="wealthMode" value="mwr">
+                    <span class="wealth-mode-radio"></span>
+                    <span class="wealth-mode-text">
+                      <span class="wealth-mode-title" data-i18n="modeMwrTitle">Performance (MWR / XIRR)</span>
+                      <span class="wealth-mode-desc" data-i18n="modeMwrDesc">Money-weighted return factoring in the size and timing of cash flows</span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="chart-container"><canvas id="wealthChart"></canvas></div>
+                <div class="wealth-mode-approx-note hidden" id="wealthModeApproxNote" data-i18n="wealthModeApproxNote">Open positions are valued at cost basis, not historical market prices — figures are approximate.</div>
+              </div>
+
+              <div class="chart-box">
+                <div class="chart-head">
+                  <div>
+                    <h3 data-i18n="activityTitle">Trade activity</h3>
+                    <div class="sub" data-i18n="activitySub">Order count per asset</div>
+                  </div>
+                </div>
+                <div class="chart-container"><canvas id="pieChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="chart-box chart-full">
+              <div class="chart-head">
+                <div>
+                  <h3 class="chart-title-row">
+                    <span data-i18n="tradeFeeRatioTitle">Cumulative Fee / Profit Ratio</span>
+                    <span id="feeRatioBadge"></span>
+                  </h3>
+                  <div class="sub" data-i18n="tradeFeeRatioSub">Total fees as a percentage of cumulative winning profit</div>
+                </div>
+                <div class="time-filters" role="group" aria-label="Fee ratio time range">
+                  <button type="button" class="fr-btn" data-range="1d">1D</button>
+                  <button type="button" class="fr-btn" data-range="1w">1W</button>
+                  <button type="button" class="fr-btn" data-range="1m">1M</button>
+                  <button type="button" class="fr-btn" data-range="1y">1Y</button>
+                  <button type="button" class="fr-btn active" data-range="all">ALL</button>
+                </div>
+              </div>
+              <div class="chart-container"><canvas id="tradeFeeRatioChart"></canvas></div>
+            </div>
+
+            <div class="charts-grid-2">
+              <div class="chart-box">
+                <div class="chart-head">
+                  <div>
+                    <h3 data-i18n="pnlBarTitle">Realized PNL per asset</h3>
+                    <div class="sub" data-i18n="pnlBarSub">Closed positions after fees</div>
+                  </div>
+                </div>
+                <div class="chart-container"><canvas id="profitBar"></canvas></div>
+              </div>
+              <div class="chart-box">
+                <div class="chart-head">
+                  <div>
+                    <h3 data-i18n="feesChartTitle">Fees vs gross profit</h3>
+                    <div class="sub" data-i18n="feesChartSub">Fees compared to gross PNL per asset</div>
+                  </div>
+                </div>
+                <div class="chart-container"><canvas id="feesChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════ PAGE: Habits ═══════════ -->
+        <section class="app-page" id="page-habits" aria-labelledby="habitsHeading">
+          <h2 id="habitsHeading" class="section-title">
+            <span class="title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>
+            <span data-i18n="habitsTitle">Trading journal</span>
+          </h2>
+          <p class="section-sub" data-i18n="habitsSub">Track daily trading discipline — mark whether you followed your rules and log lessons learned.</p>
+
+          <div class="mini-stats-grid" id="habitsStatsGrid">
+            <div class="profile-stat">
+              <div class="profile-stat-label" data-i18n="habitsStreakLabel">Current streak</div>
+              <div class="profile-stat-value" id="habitsStreakVal">0</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-label" data-i18n="habitsAdherenceLabel">Adherence rate</div>
+              <div class="profile-stat-value" id="habitsAdherenceVal">—</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-label" data-i18n="habitsTotalLabel">Days logged</div>
+              <div class="profile-stat-value" id="habitsTotalVal">0</div>
+            </div>
+          </div>
+
+          <div class="journal-entry-card">
+            <div class="journal-date-row">
+              <input type="date" id="journalDateInput" class="field-input date-input">
+              <div class="journal-toggle-group" role="group" aria-label="Rule adherence">
+                <button type="button" class="journal-toggle" data-val="yes" id="journalYesBtn" data-i18n="journalYes">Followed my rules</button>
+                <button type="button" class="journal-toggle" data-val="no" id="journalNoBtn" data-i18n="journalNo">Broke my rules</button>
+              </div>
+            </div>
+            <textarea id="journalNoteInput" class="journal-textarea" rows="3" data-i18n-placeholder="journalNotePlaceholder" placeholder="Optional note about today's trading..."></textarea>
+            <div class="journal-entry-actions">
+              <button type="button" id="journalSaveBtn" class="btn-ghost btn-ai" data-i18n="journalSave">Save entry</button>
+            </div>
+          </div>
+
+          <h3 class="settings-title history-heading">
+            <span class="title-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+            <span data-i18n="journalHistoryTitle">History</span>
+          </h3>
+          <div id="journalHistoryList"></div>
+          <div class="placeholder-card hidden" id="journalEmptyState">
+            <div class="ph-icon-svg"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+            <h3 data-i18n="journalEmptyTitle">No journal entries yet</h3>
+            <p data-i18n="journalEmptySub">Log your first entry above to start tracking your trading discipline over time.</p>
+          </div>
+        </section>
+
+        <!-- ═══════════ PAGE: Notes ═══════════ -->
+        <section class="app-page" id="page-notes" aria-labelledby="notesHeading">
+          <h2 id="notesHeading" class="section-title">
+            <span class="title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span>
+            <span data-i18n="notesTitle">Notes</span>
+          </h2>
+          <p class="section-sub" data-i18n="notesSub">Freeform notes — market observations, watchlist ideas, anything worth remembering.</p>
+
+          <div class="journal-entry-card">
+            <input type="text" id="noteTitleInput" class="field-input full-input" data-i18n-placeholder="notesTitlePlaceholder" placeholder="Title (optional)" maxlength="120">
+            <textarea id="noteBodyInput" class="journal-textarea" rows="4" data-i18n-placeholder="notesBodyPlaceholder" placeholder="Write a note..."></textarea>
+            <div class="journal-entry-actions">
+              <button type="button" id="noteCancelEditBtn" class="btn-ghost hidden" data-i18n="cancel">Cancel</button>
+              <button type="button" id="noteSaveBtn" class="btn-ghost btn-ai" data-i18n="notesSave">Add note</button>
+            </div>
+          </div>
+
+          <div class="table-toolbar notes-toolbar">
+            <input type="search" id="notesSearchInput" class="field-input toolbar-search" data-i18n-placeholder="notesSearchPlaceholder" placeholder="Search notes...">
+          </div>
+
+          <div id="notesList"></div>
+          <div class="placeholder-card hidden" id="notesEmptyState">
+            <div class="ph-icon-svg"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div>
+            <h3 data-i18n="notesEmptyTitle">No notes yet</h3>
+            <p data-i18n="notesEmptySub">Add your first note above.</p>
+          </div>
+        </section>
+
+        <!-- ═══════════ PAGE: Profile ═══════════ -->
+        <section class="app-page" id="page-profile" aria-labelledby="profileHeading">
+          <div class="profile-card">
+            <div class="profile-avatar-lg" id="profileAvatarLg">?</div>
+            <div class="profile-id">
+              <h2 id="profileHeading" class="visually-hidden" data-i18n="navProfile">Profile</h2>
+              <label class="field-label" for="profileNameInput" data-i18n="profileNameLabel">Display name</label>
+              <input type="text" id="profileNameInput" class="field-input" data-i18n-placeholder="profileNamePlaceholder" placeholder="Your name" maxlength="40">
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-title">
+              <span class="title-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06A2 2 0 116.83 4.2l.06.06A1.65 1.65 0 008.6 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09A1.65 1.65 0 0015 4.6a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
+              <span data-i18n="profilePrefsTitle">Preferences</span>
+            </h3>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="profileThemeLabel">Theme</span>
+                <span class="settings-row-sub" data-i18n="profileThemeSub">Switch between light and dark mode</span>
+              </div>
+              <button type="button" id="profileThemeBtn" class="btn-ghost"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="profileLangLabel">Language</span>
+                <span class="settings-row-sub" data-i18n="profileLangSub">Interface language</span>
+              </div>
+              <button type="button" id="profileLangBtn" class="btn-ghost"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <label for="currencySelect" data-i18n="profileCurrencyLabel">Display currency</label>
+                <span class="settings-row-sub" data-i18n="profileCurrencySub">Currency used across KPIs, charts, savings, and PDF export</span>
+              </div>
+              <select id="currencySelect" class="styled-select currency-select">
+                <option value="EGP">EGP (ج.م)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="SAR">SAR (ر.س)</option>
+                <option value="AED">AED (د.إ)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-title">
+              <span class="title-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+              <span data-i18n="profileAiTitle">AI Configuration</span>
+            </h3>
+            <p class="settings-desc" data-i18n="profileAiDesc">When hosted on Cloudflare Pages with OPENROUTER_API_KEY configured on the server, you don't need a key here. On static-only hosts, paste your own OpenRouter key below (stored only in this browser).</p>
+            <div class="settings-row ai-key-row">
+              <input type="password" id="profileApiKeyInput" class="field-input api-key-input" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
+              <div class="ai-key-actions">
+                <button type="button" id="saveApiKeyBtn" class="btn-ghost btn-ai" data-i18n="saveKey">Save key</button>
+                <button type="button" id="removeApiKeyBtn" class="btn-ghost btn-danger hidden" data-i18n="removeKey">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card" id="profileSummaryCard">
+            <h3 class="settings-title">
+              <span class="title-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></span>
+              <span data-i18n="profileSummaryTitle">Performance summary</span>
+            </h3>
+            <div class="profile-stats-grid" id="profileStatsGrid">
+              <div class="profile-stat">
+                <div class="profile-stat-label" data-i18n="profileTotalPnl">Total realized PNL</div>
+                <div class="profile-stat-value" id="profileTotalPnl">—</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-label" data-i18n="profileTotalTx">Completed cycles</div>
+                <div class="profile-stat-value" id="profileTotalTx">—</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-label" data-i18n="profileWinRate">Win rate</div>
+                <div class="profile-stat-value" id="profileWinRate">—</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-label" data-i18n="profileProfitFactor">Profit factor</div>
+                <div class="profile-stat-value" id="profileProfitFactor">—</div>
+              </div>
+            </div>
+            <div class="placeholder-card compact-empty" id="profileSummaryEmpty">
+              <h3 data-i18n="profileNoDataTitle">No portfolio data yet</h3>
+              <p data-i18n="profileNoDataSub">Upload a CSV statement from the Dashboard to see your performance summary here.</p>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-title">
+              <span class="title-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+              <span data-i18n="profileDataTitle">Data management</span>
+            </h3>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="profileExportBackupLabel">Export workspace backup</span>
+                <span class="settings-row-sub" data-i18n="profileExportBackupSub">Download journal entries, notes, and preferences as JSON</span>
+              </div>
+              <button type="button" id="exportBackupBtn" class="btn-ghost" data-i18n="exportBackupBtn">Download JSON</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="profileClearLabel">Clear statement data</span>
+                <span class="settings-row-sub" data-i18n="profileClearSub">Remove your uploaded CSV statement (keeps notes &amp; habits)</span>
+              </div>
+              <button type="button" id="profileClearBtn" class="btn-ghost btn-danger" data-i18n="clearData">Clear Data</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="profileResetAllLabel">Reset entire app</span>
+                <span class="settings-row-sub" data-i18n="profileResetAllSub">Delete statement, notes, habits, saved keys, and preferences</span>
+              </div>
+              <button type="button" id="resetAllBtn" class="btn-ghost btn-danger" data-i18n="resetAllBtn">Reset Everything</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-box">
+      <h3 id="confirmTitle">Confirm</h3>
+      <p id="confirmMessage"></p>
+      <div class="confirm-actions">
+        <button type="button" id="confirmCancelBtn" class="confirm-btn confirm-btn-cancel" data-i18n="cancel">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="confirm-btn confirm-btn-danger" data-i18n="confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV Column Mapping Modal -->
+  <div id="colMapOverlay" class="cm-overlay" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+    <div class="cm-box">
+      <h3 id="cmTitle" data-i18n="cmTitle">Map your CSV columns</h3>
+      <p class="cm-sub" data-i18n="cmSub">We couldn't auto-match all required fields. Match each field to a column from your CSV file.</p>
+      <div class="cm-preview" id="cmPreview"></div>
+      <div id="cmRows"></div>
+      <div class="cm-actions">
+        <button type="button" id="cmCancelBtn" class="confirm-btn confirm-btn-cancel" data-i18n="cancel">Cancel</button>
+        <button type="button" id="cmConfirmBtn" class="confirm-btn confirm-btn-primary" data-i18n="cmConfirm">Confirm mapping</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/* ── Design Tokens (Dark default & Light override) ── */
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-ar: 'Cairo', 'Inter', system-ui, sans-serif;
+
+  --bg-color: #0a0b0d;
+  --bg-color-rgb: 10, 11, 13;
+  --shell-bg: #0a0b0d;
+  --sidebar-bg: #0e1014;
+  --sidebar-active-bg: #181c23;
+  --sidebar-border: #1b2029;
+  --card-bg: #12151b;
+  --card-bg-rgb: 18, 21, 27;
+  --card-hover: #1a1f27;
+  --input-bg: #171b22;
+
+  --text-main: #f4f6fa;
+  --text-sub: #9aa3b2;
+  --text-muted: #768092;
+  --greeting-muted: #768092;
+
+  --border-color: #222834;
+  --chart-grid: rgba(255, 255, 255, 0.05);
+  --btn-ghost-bg: #1b2029;
+  --btn-ghost-hover: #262d39;
+  --btn-ghost-text: #f4f6fa;
+  --ticker-bg: #1c222d;
+
+  --up-color: #00d97e;
+  --up-soft: rgba(0, 217, 126, 0.12);
+  --down-color: #ff5457;
+  --down-soft: rgba(255, 84, 87, 0.12);
+  --accent-color: #00d97e;
+  --accent-hover: #00c471;
+  --warn-color: #ffb800;
+  --warn-soft: rgba(255, 184, 0, 0.12);
+  --info-color: #3b82f6;
+  --ai-color: #a855f7;
+  --ai-soft: rgba(168, 85, 247, 0.12);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+}
+
+html[data-theme="light"] {
+  --bg-color: #f4f6f9;
+  --bg-color-rgb: 244, 246, 249;
+  --shell-bg: #f4f6f9;
+  --sidebar-bg: #ffffff;
+  --sidebar-active-bg: #eef2f6;
+  --sidebar-border: #e5e8ee;
+  --card-bg: #ffffff;
+  --card-bg-rgb: 255, 255, 255;
+  --card-hover: #f2f5f8;
+  --input-bg: #f6f8fb;
+
+  --text-main: #11161f;
+  --text-sub: #4f5968;
+  --text-muted: #6c7686;
+  --greeting-muted: #7a8596;
+
+  --border-color: #e1e6ee;
+  --chart-grid: rgba(17, 22, 31, 0.06);
+  --btn-ghost-bg: #eef1f5;
+  --btn-ghost-hover: #e1e6ee;
+  --btn-ghost-text: #11161f;
+  --ticker-bg: #eef1f5;
+
+  --up-color: #059669;
+  --up-soft: rgba(5, 150, 105, 0.1);
+  --down-color: #dc2626;
+  --down-soft: rgba(220, 38, 38, 0.1);
+  --accent-color: #059669;
+  --accent-hover: #047857;
+  --warn-color: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.12);
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.18);
+}
