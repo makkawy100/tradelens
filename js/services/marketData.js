@@ -4,7 +4,7 @@
  * - Gold spot/history + USD FX rates for the Savings benchmark.
  */
 
-import { PRICE_CACHE_MS, SAVINGS_CACHE_MS, STORAGE_KEYS } from '../config.js';
+import { API_BASE, PRICE_CACHE_MS, SAVINGS_CACHE_MS, STORAGE_KEYS } from '../config.js';
 import { storage } from '../utils.js';
 
 const priceCache = new Map();
@@ -45,19 +45,25 @@ export async function fetchLivePrice(symbol, { force = false } = {}) {
     return cached.price;
   }
 
-  // 1) Prefer server-side proxy (/api/price) — avoids CORS and keeps traffic clean
+  // 1) Prefer Cloudflare Worker proxy (live EGX JSON + zero CORS issues)
   if (location.protocol.startsWith('http')) {
-    try {
-      const res = await fetchWithTimeout(`/api/price?symbol=${encodeURIComponent(key)}`, 6000);
-      if (res.ok) {
-        const data = await res.json();
-        if (Number.isFinite(data?.price) && data.price > 0) {
-          priceCache.set(key, { price: data.price, fetchedAt: Date.now() });
-          return data.price;
+    const endpoints = [`${API_BASE}/api/price?symbol=${encodeURIComponent(key)}`];
+    if (location.hostname !== 'makkawy100.github.io') {
+      endpoints.unshift(`/api/price?symbol=${encodeURIComponent(key)}`);
+    }
+    for (const ep of endpoints) {
+      try {
+        const res = await fetchWithTimeout(ep, 6500);
+        if (res.ok) {
+          const data = await res.json();
+          if (Number.isFinite(data?.price) && data.price > 0) {
+            priceCache.set(key, { price: data.price, fetchedAt: Date.now() });
+            return data.price;
+          }
         }
+      } catch {
+        // Try next endpoint / fallback
       }
-    } catch {
-      // Static-only host or offline; fall back below
     }
   }
 

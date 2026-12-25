@@ -5,7 +5,7 @@
  *   2. Optional user-supplied OpenRouter API key stored locally in browser (static-host fallback).
  */
 
-import { FREE_MODELS, STORAGE_KEYS } from '../config.js';
+import { API_BASE, FREE_MODELS, STORAGE_KEYS } from '../config.js';
 import { fmt, storage } from '../utils.js';
 
 export class AiNotConfiguredError extends Error {
@@ -28,30 +28,38 @@ export function setUserApiKey(key) {
 async function callProxy(modelIds, messages) {
   if (!location.protocol.startsWith('http')) return { unavailable: true };
 
-  try {
-    const res = await fetch('/api/ai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ models: modelIds, messages }),
-    });
-    if (res.status === 404 || res.status === 405 || res.status === 501) {
-      return { unavailable: true };
-    }
-    const data = await res.json().catch(() => null);
-    if (res.status === 503 && data?.code === 'NOT_CONFIGURED') {
-      return { unavailable: true };
-    }
-    if (!res.ok) {
-      throw new Error(data?.error || `HTTP ${res.status}`);
-    }
-    if (!data?.content) throw new Error('Empty response from AI proxy');
-    return { content: data.content };
-  } catch (err) {
-    if (err instanceof TypeError) {
-      return { unavailable: true };
-    }
-    throw err;
+  const endpoints = [`${API_BASE}/api/ai`];
+  if (location.hostname !== 'makkawy100.github.io') {
+    endpoints.unshift('/api/ai');
   }
+
+  for (const ep of endpoints) {
+    try {
+      const res = await fetch(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ models: modelIds, messages }),
+      });
+      if (res.status === 404 || res.status === 405 || res.status === 501) {
+        continue;
+      }
+      const data = await res.json().catch(() => null);
+      if (res.status === 503 && data?.code === 'NOT_CONFIGURED') {
+        continue;
+      }
+      if (!res.ok) {
+        throw new Error(data?.error || `HTTP ${res.status}`);
+      }
+      if (!data?.content) throw new Error('Empty response from AI proxy');
+      return { content: data.content };
+    } catch (err) {
+      if (err instanceof TypeError) {
+        continue;
+      }
+      throw err;
+    }
+  }
+  return { unavailable: true };
 }
 
 async function callOpenRouterDirect(apiKey, modelIds, messages) {

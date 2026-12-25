@@ -20,6 +20,8 @@ export const STORAGE_KEYS = {
   userApiKey: 'tradelens_user_openrouter_key',
 };
 
+export const API_BASE = 'https://tradelens-api.makkawy100.workers.dev';
+
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'SAR', 'AED'];
 export const DEFAULT_CURRENCY = 'EGP';
 

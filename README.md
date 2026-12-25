@@ -54,7 +54,19 @@ tradelens/
 
 ---
 
-## Deploy for Free on Cloudflare Pages (Recommended)
+## Live Deployment (Free Tier)
+
+- **Frontend (GitHub Pages):** https://makkawy100.github.io/tradelens/
+- **API Proxy (Cloudflare Workers):** https://tradelens-api.makkawy100.workers.dev
+  - `GET /health` — service status & whether `OPENROUTER_API_KEY` is configured
+  - `GET /api/price?symbol=COMI` — live EGX stock price proxy (Yahoo Finance `.CA` JSON with TradingView fallback)
+  - `POST /api/ai` — OpenRouter free-model proxy reading `OPENROUTER_API_KEY` from Cloudflare Worker Secrets
+
+To activate server-side AI insights, open **Cloudflare Dashboard → Workers & Pages → `tradelens-api` → Settings → Variables and Secrets** and add a **Secret** named `OPENROUTER_API_KEY` with your fresh key from [openrouter.ai/keys](https://openrouter.ai/keys).
+
+---
+
+## Deploy for Free on Cloudflare Pages (Alternative Single-Origin Setup)
 
 Cloudflare Pages gives you **free unlimited static bandwidth**, HTTPS on `*.pages.dev`, zero cold-start sleep, AND **free serverless Functions** (`functions/api/ai.js` + `functions/api/price.js`) so your OpenRouter API key stays completely secret.
 
