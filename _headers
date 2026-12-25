@@ -6,7 +6,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://tradelens-api.makkawy100.workers.dev https://openrouter.ai https://xaus.com https://open.er-api.com https://api.allorigins.win https://corsproxy.io https://r.jina.ai; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://openrouter.ai https://xaus.com https://open.er-api.com https://api.allorigins.win https://corsproxy.io https://r.jina.ai; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /css/*
   Cache-Control: public, max-age=3600, must-revalidate

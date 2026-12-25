@@ -697,13 +697,14 @@
               <span data-i18n="profileAiTitle">AI Configuration</span>
             </h3>
             <p class="settings-desc" data-i18n="profileAiDesc">When hosted on Cloudflare Pages with OPENROUTER_API_KEY configured on the server, you don't need a key here. On static-only hosts, paste your own OpenRouter key below (stored only in this browser).</p>
-            <div class="settings-row ai-key-row">
-              <input type="password" id="profileApiKeyInput" class="field-input api-key-input" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
+            <form class="settings-row ai-key-row" id="aiKeyForm" autocomplete="off">
+              <input type="text" name="username" value="openrouter" autocomplete="username" class="visually-hidden" aria-hidden="true" tabindex="-1">
+              <input type="password" id="profileApiKeyInput" class="field-input api-key-input" placeholder="sk-or-v1-..." autocomplete="new-password" spellcheck="false">
               <div class="ai-key-actions">
                 <button type="button" id="saveApiKeyBtn" class="btn-ghost btn-ai" data-i18n="saveKey">Save key</button>
                 <button type="button" id="removeApiKeyBtn" class="btn-ghost btn-danger hidden" data-i18n="removeKey">Remove</button>
               </div>
-            </div>
+            </form>
           </div>
 
           <div class="settings-card" id="profileSummaryCard">

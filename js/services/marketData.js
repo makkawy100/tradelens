@@ -45,25 +45,19 @@ export async function fetchLivePrice(symbol, { force = false } = {}) {
     return cached.price;
   }
 
-  // 1) Prefer Cloudflare Worker proxy (live EGX JSON + zero CORS issues)
+  // 1) Prefer same-origin serverless proxy (`/api/price`) — zero CORS & zero third-party leaks
   if (location.protocol.startsWith('http')) {
-    const endpoints = [`${API_BASE}/api/price?symbol=${encodeURIComponent(key)}`];
-    if (location.hostname !== 'makkawy100.github.io') {
-      endpoints.unshift(`/api/price?symbol=${encodeURIComponent(key)}`);
-    }
-    for (const ep of endpoints) {
-      try {
-        const res = await fetchWithTimeout(ep, 6500);
-        if (res.ok) {
-          const data = await res.json();
-          if (Number.isFinite(data?.price) && data.price > 0) {
-            priceCache.set(key, { price: data.price, fetchedAt: Date.now() });
-            return data.price;
-          }
+    try {
+      const res = await fetchWithTimeout(`${API_BASE}/api/price?symbol=${encodeURIComponent(key)}`, 6500);
+      if (res.ok) {
+        const data = await res.json();
+        if (Number.isFinite(data?.price) && data.price > 0) {
+          priceCache.set(key, { price: data.price, fetchedAt: Date.now() });
+          return data.price;
         }
-      } catch {
-        // Try next endpoint / fallback
       }
+    } catch {
+      // Static-only host or offline; fall back below
     }
   }
 

@@ -297,13 +297,13 @@ async function ingestCsvText(csvText, { persist = true, silentToast = false, suc
   const { headers, rows, rawHeaderLabels } = parseCSV(csvText);
   let mapping = autoMapHeaders(headers);
 
-  if (!hasRequiredMapping(mapping)) {
+  if (!hasRequiredMapping(mapping, rows)) {
     mapping = await openColumnMappingModal({ headers, rawHeaderLabels, autoMap: mapping });
     if (!mapping) return false;
     storage.setJson(STORAGE_KEYS.mapping, mapping);
   }
 
-  const { transactions, hasBalanceColumn } = buildTransactions(rows, mapping);
+  const { transactions, hasBalanceColumn } = buildTransactions(rows, mapping, headers);
   if (!transactions.length) {
     throw new Error(t('importNoValidTx'));
   }

@@ -20,7 +20,8 @@ export const STORAGE_KEYS = {
   userApiKey: 'tradelens_user_openrouter_key',
 };
 
-export const API_BASE = 'https://tradelens-api.makkawy100.workers.dev';
+// Same-origin API routes (`/api/ai`, `/api/price`) on Cloudflare Pages — zero personal domains exposed.
+export const API_BASE = '';
 
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'SAR', 'AED'];
 export const DEFAULT_CURRENCY = 'EGP';
@@ -51,12 +52,12 @@ export const PAGE_TITLES = {
 };
 
 export const REQUIRED_FIELDS = [
-  { key: 'date', required: true, label: 'cmDate', candidates: ['date', 'time', 'transactiondate', 'tradedate', 'valuedate', 'executiondate', 'timestamp', 'التاريخ'] },
-  { key: 'action', required: true, label: 'cmAction', candidates: ['action', 'type', 'transactiontype', 'side', 'operation', 'activity', 'description', 'نوع', 'العملية', 'الاجراء'] },
-  { key: 'symbol', required: true, label: 'cmSymbol', candidates: ['symbol', 'ticker', 'asset', 'stock', 'security', 'instrument', 'stockname', 'stockcode', 'code', 'الرمز', 'السهم'] },
-  { key: 'qty', required: true, label: 'cmQty', candidates: ['quantity', 'qty', 'shares', 'units', 'volume', 'noofshares', 'الكمية'] },
-  { key: 'price', required: true, label: 'cmPrice', candidates: ['price', 'unitprice', 'executionprice', 'rate', 'avgprice', 'السعر'] },
-  { key: 'fees', required: false, label: 'cmFees', candidates: ['fees', 'fee', 'commission', 'commissions', 'charges', 'taxes', 'tax', 'totalcharges', 'الرسوم', 'العمولة'] },
-  { key: 'total', required: true, label: 'cmTotal', candidates: ['total', 'amount', 'net', 'netamount', 'value', 'totalvalue', 'consideration', 'grossamount', 'الاجمالي', 'القيمة'] },
-  { key: 'balance', required: false, label: 'cmBalance', candidates: ['balance', 'cash', 'cashbalance', 'runningbalance', 'closingbalance', 'الرصيد'] },
+  { key: 'date', required: true, label: 'cmDate', candidates: ['date', 'tradedate', 'valuedate', 'executiondate', 'activitydate', 'rundate', 'orderdate', 'filledtime', 'placedtime', 'datetime', 'time', 'timestamp', 'transactiondate', 'تاريخالتنفيذ', 'التاريخ', 'تاريخ'] },
+  { key: 'action', required: true, label: 'cmAction', candidates: ['action', 'type', 'transactiontype', 'transcode', 'side', 'operation', 'activity', 'description', 'buysell', 'نوعالعملية', 'العملية', 'الاجراء', 'نوع'] },
+  { key: 'symbol', required: true, label: 'cmSymbol', candidates: ['symbol', 'ticker', 'asset', 'instrument', 'stockcode', 'stock', 'security', 'securityname', 'stockname', 'isin', 'code', 'details', 'كودالورقة', 'اسمالورقة', 'الرمز', 'السهم'] },
+  { key: 'qty', required: true, label: 'cmQty', candidates: ['quantity', 'qty', 'filledqty', 'executedqty', 'filled', 'shares', 'noofshares', 'units', 'volume', 'الكميةالمنفذة', 'الكمية'] },
+  { key: 'price', required: false, label: 'cmPrice', candidates: ['price', 'tprice', 'avgprice', 'unitprice', 'executionprice', 'priceshare', 'rate', 'سعرالتنفيذ', 'السعر'] },
+  { key: 'fees', required: false, label: 'cmFees', candidates: ['fees', 'fee', 'commission', 'commissions', 'commfee', 'feescomm', 'charges', 'taxes', 'tax', 'stamptax', 'totalcharges', 'العمولة', 'الرسوم'] },
+  { key: 'total', required: false, label: 'cmTotal', candidates: ['total', 'amount', 'netamount', 'netvalue', 'proceeds', 'net', 'value', 'totalvalue', 'consideration', 'grossamount', 'صافىالقيمة', 'صافيالقيمة', 'الاجمالي', 'القيمة'] },
+  { key: 'balance', required: false, label: 'cmBalance', candidates: ['balance', 'cashbalance', 'runningbalance', 'closingbalance', 'cash', 'الرصيد'] },
 ];

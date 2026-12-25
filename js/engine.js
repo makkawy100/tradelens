@@ -9,27 +9,26 @@
 import { EPS } from './config.js';
 
 function classifyAction(rawAction) {
-  const a = rawAction.toLowerCase();
-  if (a.includes('deposit') || a.includes('إيداع') || a.includes('ايداع')) return 'deposit';
-  if (a.includes('withdrawal') || a.includes('withdraw') || a.includes('سحب')) return 'withdrawal';
-  if (a.includes('dividend') || a.includes('كوبون') || a.includes('توزيع')) return 'dividend';
-  if (a.includes('buy') || a.includes('subscription') || a.includes('شراء') || a.includes('اكتتاب')) return 'buy';
-  if (a.includes('sell') || a.includes('redemption') || a.includes('بيع') || a.includes('استرداد')) return 'sell';
+  const a = rawAction.toLowerCase().trim();
+  if (/(deposit|top\s*up|cash\s*in|ach|wire|moneylink|transfer\s*in|credit\s*interest|إيداع|ايداع|تمويل)/.test(a)) return 'deposit';
+  if (/(withdraw|cash\s*out|transfer\s*out|سحب)/.test(a)) return 'withdrawal';
+  if (/(dividend|cdiv|coupon|distribution|كوبون|توزيع|أرباح موزعة|ارباح موزعة)/.test(a)) return 'dividend';
+  if (a === 'b' || a === 'bot' || /(buy|bought|subscription|subscribe|reinvest|open\s*position|شراء|اكتتاب)/.test(a)) return 'buy';
+  if (a === 's' || a === 'sld' || /(sell|sold|redemption|redeem|close\s*position|بيع|استرداد)/.test(a)) return 'sell';
   return 'other';
 }
 
 function resolveBuyAmounts(tx) {
   const notional = tx.price > 0 && tx.quantity > 0 ? tx.price * tx.quantity : 0;
-  const tol = Math.max(0.1, notional * 0.005);
 
   if (tx.total > 0 && notional > 0 && tx.fees > 0) {
-    if (Math.abs(tx.total - (notional + tx.fees)) <= tol) {
-      return { netCost: tx.total, grossCost: notional };
-    }
-    if (Math.abs(tx.total - notional) <= tol) {
+    const distIncl = Math.abs(tx.total - (notional + tx.fees));
+    const distExcl = Math.abs(tx.total - notional);
+    // Pick the closer convention so small fees (e.g. $1.50 on $800) are never mistakenly dropped!
+    if (distExcl < distIncl) {
       return { netCost: tx.total + tx.fees, grossCost: tx.total };
     }
-    return { netCost: tx.total, grossCost: Math.max(0, tx.total - tx.fees) };
+    return { netCost: tx.total, grossCost: notional };
   }
   if (tx.total > 0) {
     return { netCost: tx.total, grossCost: Math.max(0, tx.total - tx.fees) };
@@ -39,16 +38,14 @@ function resolveBuyAmounts(tx) {
 
 function resolveSellAmounts(tx) {
   const notional = tx.price > 0 && tx.quantity > 0 ? tx.price * tx.quantity : 0;
-  const tol = Math.max(0.1, notional * 0.005);
 
   if (tx.total > 0 && notional > 0 && tx.fees > 0) {
-    if (Math.abs(tx.total - (notional - tx.fees)) <= tol) {
-      return { netProceeds: tx.total, grossProceeds: notional };
-    }
-    if (Math.abs(tx.total - notional) <= tol) {
+    const distIncl = Math.abs(tx.total - (notional - tx.fees));
+    const distExcl = Math.abs(tx.total - notional);
+    if (distExcl < distIncl) {
       return { netProceeds: Math.max(0, tx.total - tx.fees), grossProceeds: tx.total };
     }
-    return { netProceeds: tx.total, grossProceeds: tx.total + tx.fees };
+    return { netProceeds: tx.total, grossProceeds: notional };
   }
   if (tx.total > 0) {
     return { netProceeds: tx.total, grossProceeds: tx.total + tx.fees };
