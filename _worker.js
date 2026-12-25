@@ -1,7 +1,7 @@
 /**
  * Cloudflare Pages Advanced Mode Worker (`_worker.js`).
- * Serves same-origin `/api/price`, `/api/ai`, and `/health` alongside static assets,
- * so the site runs entirely on `*.pages.dev` with zero personal domain references.
+ * Uses TradingView Scanner API for fresh EGX prices (Yahoo `.CA` is frozen since 2024!),
+ * with freshness-checked global fallback for US/international tickers.
  */
 
 const ALLOWED_MODELS = new Set([
@@ -23,63 +23,90 @@ function json(body, status = 200, maxAge = 0) {
   });
 }
 
-function extractTvPrice(html) {
-  const text = String(html || '').replace(/<[^>]+>/g, '\n');
-  const patterns = [
-    /current price of[^.]*?is\s+([\d,]+\.\d+)\s*EGP/i,
-    /current price of[^.]*?is\s+([\d,]+\.\d+)/i,
-  ];
-  for (const re of patterns) {
-    const m = text.match(re);
-    if (m) {
-      const p = parseFloat(m[1].replace(/,/g, ''));
-      if (Number.isFinite(p) && p > 0) return p;
-    }
-  }
-  return null;
+async function fetchTradingViewScanner(market, ticker) {
+  const res = await fetch(`https://scanner.tradingview.com/${market}/scan`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': 'Mozilla/5.0 (compatible; TradeLens/2.0)',
+      Origin: 'https://www.tradingview.com',
+      Referer: 'https://www.tradingview.com/',
+    },
+    body: JSON.stringify({
+      symbols: { tickers: [ticker], query: { types: [] } },
+      columns: ['name', 'close', 'change', 'currency', 'update_mode'],
+    }),
+  });
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  const row = data?.data?.[0]?.d;
+  const price = Number(row?.[1]);
+  if (!Number.isFinite(price) || price <= 0) return null;
+  return {
+    symbol: String(row[0] || ticker.split(':')[1] || ticker),
+    price,
+    changePct: Number.isFinite(Number(row[2])) ? Number(row[2]) : null,
+    currency: String(row[3] || 'EGP'),
+    updateMode: String(row[4] || 'unknown'),
+    source: `tradingview-${market}`,
+    fetchedAt: Date.now(),
+  };
 }
 
-async function fetchYahooEgx(symbol) {
-  const yahooSymbol = symbol.includes('.') ? symbol : `${symbol}.CA`;
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?range=1d&interval=1d`;
+async function fetchYahooFresh(symbol) {
+  // Only accept Yahoo quotes whose regularMarketTime is within the last 14 days
+  // (prevents stale frozen feeds such as Yahoo `.CA` stuck in July 2024).
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`;
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; TradeLens/2.0)', Accept: 'application/json' },
-    cf: { cacheTtl: 180, cacheEverything: true },
   });
   if (!res.ok) return null;
   const data = await res.json().catch(() => null);
   const meta = data?.chart?.result?.[0]?.meta;
   const price = Number(meta?.regularMarketPrice);
+  const marketTimeMs = Number(meta?.regularMarketTime) * 1000;
+  const maxStaleMs = 14 * 86400 * 1000;
   if (!Number.isFinite(price) || price <= 0) return null;
-  return { symbol, price, currency: meta.currency || 'EGP', source: 'yahoo', fetchedAt: Date.now() };
-}
-
-async function fetchTradingViewEgx(symbol) {
-  const target = `https://www.tradingview.com/symbols/EGX-${encodeURIComponent(symbol)}/`;
-  const res = await fetch(target, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; TradeLens/2.0)', Accept: 'text/html' },
-    cf: { cacheTtl: 180, cacheEverything: true },
-  });
-  if (!res.ok) return null;
-  const html = await res.text();
-  const price = extractTvPrice(html);
-  if (price === null) return null;
-  return { symbol, price, currency: 'EGP', source: 'tradingview', fetchedAt: Date.now() };
+  if (!Number.isFinite(marketTimeMs) || (Date.now() - marketTimeMs) > maxStaleMs) return null;
+  return {
+    symbol,
+    price,
+    currency: meta.currency || 'USD',
+    marketTime: new Date(marketTimeMs).toISOString(),
+    source: 'yahoo',
+    fetchedAt: Date.now(),
+  };
 }
 
 async function handlePrice(url) {
-  const symbol = (url.searchParams.get('symbol') || '').trim().toUpperCase();
-  if (!/^[A-Z0-9._-]{1,12}$/.test(symbol)) {
+  const raw = (url.searchParams.get('symbol') || '').trim().toUpperCase();
+  if (!/^[A-Z0-9._:-]{1,16}$/.test(raw)) {
     return json({ error: 'Invalid ticker symbol.' }, 400);
   }
+  const cleanSym = raw.replace(/^[A-Z]+:/, '').replace(/\.(CA|EGX)$/, '');
+  const marketHint = (url.searchParams.get('market') || 'auto').toLowerCase();
+
   try {
-    const y = await fetchYahooEgx(symbol);
-    if (y) return json(y, 200, 180);
-    const tv = await fetchTradingViewEgx(symbol);
-    if (tv) return json(tv, 200, 180);
-    return json({ error: 'Price not found for symbol.' }, 404);
+    // 1) Try EGX via TradingView Scanner API (fresh live JSON, ~15m delayed streaming)
+    if (marketHint === 'egx' || marketHint === 'auto') {
+      const egx = await fetchTradingViewScanner('egypt', `EGX:${cleanSym}`);
+      if (egx) return json(egx, 200, 60);
+    }
+
+    // 2) Try US exchanges (NASDAQ / NYSE / AMEX) via TradingView Scanner API
+    if (marketHint === 'us' || marketHint === 'auto') {
+      for (const ex of ['NASDAQ', 'NYSE', 'AMEX']) {
+        const us = await fetchTradingViewScanner('america', `${ex}:${cleanSym}`);
+        if (us) return json(us, 200, 60);
+      }
+      // 3) Fallback to Yahoo Finance ONLY if regularMarketTime is fresh (< 14 days old)
+      const yahoo = await fetchYahooFresh(cleanSym);
+      if (yahoo) return json(yahoo, 200, 60);
+    }
+
+    return json({ error: 'Live price not found for symbol.' }, 404);
   } catch (err) {
-    console.error(JSON.stringify({ event: 'price_error', symbol, message: err?.message }));
+    console.error(JSON.stringify({ event: 'price_error', symbol: raw, message: err?.message }));
     return json({ error: 'Price lookup failed.' }, 502);
   }
 }
@@ -93,16 +120,11 @@ async function handleAi(request, env, url) {
   if (len > 32768) return json({ error: 'Payload too large.' }, 413);
 
   let payload;
-  try {
-    payload = await request.json();
-  } catch {
-    return json({ error: 'Invalid JSON body.' }, 400);
-  }
+  try { payload = await request.json(); } catch { return json({ error: 'Invalid JSON body.' }, 400); }
 
   const messages = Array.isArray(payload?.messages) ? payload.messages : null;
-  if (!messages || !messages.length || messages.length > 10) {
-    return json({ error: 'Invalid messages array.' }, 400);
-  }
+  if (!messages || !messages.length || messages.length > 10) return json({ error: 'Invalid messages array.' }, 400);
+
   const clean = messages
     .filter((m) => m && ['user', 'system', 'assistant'].includes(m.role) && typeof m.content === 'string')
     .map((m) => ({ role: m.role, content: m.content.slice(0, 6000) }));
@@ -131,11 +153,8 @@ async function handleAi(request, env, url) {
         continue;
       }
       const content = data?.choices?.[0]?.message?.content?.trim();
-      if (!content) {
-        errors.push(`${model}: empty response`);
-        continue;
-      }
-      return json({ content, model });
+      if (content) return json({ content, model });
+      errors.push(`${model}: empty response`);
     } catch (err) {
       errors.push(`${model}: ${err?.message || 'network error'}`);
     }
