@@ -1,8 +1,7 @@
 /**
  * AI service — zero hardcoded secrets.
- * Priority:
- *   1. Server-side proxy at `/api/ai` (rate-limited, same-origin, AbortSignal timeouts).
- *   2. Optional user-supplied AI API key stored locally in browser (static-host fallback).
+ * All AI requests are routed strictly through the same-origin server proxy at `/api/ai`
+ * (rate-limited, same-origin, AbortSignal timeouts). Upstream provider details stay server-side only.
  */
 
 import { API_BASE, FREE_MODELS, MAX_CHAT_TURNS, STORAGE_KEYS } from '../config.js';
@@ -84,7 +83,7 @@ async function callProxy(modelIds, messages, { jsonMode = false } = {}) {
       return { unavailable: true };
     }
     const data = await res.json().catch(() => null);
-    if (res.status === 503 && data?.code === 'NOT_CONFIGURED') {
+    if (res.status === 503 && (data?.code === 'NOT_CONFIGURED' || data?.code === 'AI_NOT_CONFIGURED')) {
       return { unavailable: true };
     }
     if (!res.ok) {
@@ -100,46 +99,6 @@ async function callProxy(modelIds, messages, { jsonMode = false } = {}) {
   }
 }
 
-async function callAiDirect(apiKey, modelIds, messages, { jsonMode = false } = {}) {
-  const errors = [];
-  for (const rawModel of modelIds) {
-    const model = rawModel === 'auto' ? 'openrouter/free' : rawModel;
-    try {
-      const body = { model, messages, max_tokens: 2000 };
-      if (jsonMode) body.response_format = { type: 'json_object' };
-      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': window.location.origin || window.location.href,
-          'X-Title': 'TradeLens Portfolio Tracker',
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(15000),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        errors.push(`HTTP ${res.status}`);
-        if (res.status === 401 || res.status === 403) {
-          throw new Error('Invalid AI API key');
-        }
-        continue;
-      }
-      const content = data?.choices?.[0]?.message?.content?.trim();
-      if (!content) {
-        errors.push('empty response');
-        continue;
-      }
-      return content;
-    } catch (err) {
-      if (/Invalid AI API key/i.test(err.message)) throw err;
-      errors.push(err?.name === 'TimeoutError' ? 'timeout' : (err.message || 'network error'));
-    }
-  }
-  throw new Error(errors.join(' | ') || 'All AI models failed');
-}
-
 export async function requestAiCompletion(preferredModel, messages, options = {}) {
   const allIds = FREE_MODELS.map((m) => m.id);
   const ordered = preferredModel && allIds.includes(preferredModel)
@@ -148,12 +107,7 @@ export async function requestAiCompletion(preferredModel, messages, options = {}
 
   const proxyResult = await callProxy(ordered, messages, options);
   if (proxyResult.content) return proxyResult.content;
-
-  const userKey = getUserApiKey();
-  if (!userKey) {
-    throw new AiNotConfiguredError();
-  }
-  return callAiDirect(userKey, ordered, messages, options);
+  throw new AiNotConfiguredError();
 }
 
 function getJournalSummary() {

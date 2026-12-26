@@ -116,8 +116,13 @@ tradelens/
   - `css/layout.css`: added `text-decoration: none;` to `.side-item`.
   - `js/i18n.js`: added `navSignals` (`EGX Signals` / `إشارات البورصة`) with full EN/AR parity.
   - `sw.js`: bumped cache to `tradelens-shell-v4` and bypassed scoped `./signals/` so daily market rebuilds stay fresh.
-  - `_headers`: kept strict global CSP unchanged and added `Cache-Control: no-cache` for `/signals/`, `/signals/index.html`, `/signals/data.json`, `/signals/data.js`, and `public, max-age=3600, must-revalidate` for `/signals/static/*`.
+  - `_headers`: kept strict global CSP unchanged, removed `https://openrouter.ai` from `connect-src`, and added `Cache-Control: no-cache` for `/signals/`, `/signals/index.html`, `/signals/data.json`, `/signals/data.js`, and `public, max-age=3600, must-revalidate` for `/signals/static/*`.
   - `_routes.json`: unchanged (`include: ["/api/*", "/health"]`), so `/signals/*` never consumes Worker invocations.
+- QA fixes & privacy hardening:
+  - `js/services/ai.js`, `js/i18n.js`, `index.html`: removed client-side direct fallback (`openrouter/free` / `https://openrouter.ai/...`) so AI routes strictly through same-origin `/api/ai` (throwing `AiNotConfiguredError` on `NOT_CONFIGURED`/`AI_NOT_CONFIGURED`); zero `openrouter`/`sk-or-` strings remain in any web-exposed file.
+  - `js/i18n.js` (`dropText`) & `js/ui/render.js` (`pnlRoiStr`): added LTR BiDi isolation (`\u2066...\u2069` and `<bdi dir="ltr">`) so `Thndr`/`EFG Hermes` and `(+10.54%)` render accurately in Arabic RTL.
+  - `egx-signals/export_static.py`: `--from-json` now recomputes `quotes`, `signals`, `freshness`, and chart `ema20`/`ema50` from bars (fixing stale `ORAS` `rsi14: 100.0` / `trend: "هابط"` → `rsi14: 50.0` / `trend: "محايد"`).
+  - `egx-signals/static/static_app.js` & `signals/static/static_app.js`: responsive `timeScale.rightOffset` (`12` on `<= 640px`, `4` on desktop) eliminates mobile chart right-edge tick clipping.
 
 ### 2026-12-25 — v3.0 Full Upgrade Plan Implemented (P0–P3)
 - **CSV Fee Hardening (`js/csv.js`):** Replaced loose `.includes()` fee matching with exact allow-list + blocklist (fixes `Comment` = `"Order 12345"` parsed as fees `12,355`, `Account`, `Tax ID`), checked raw headers for `%` before normalization (fixes `Fee % = 0.5%` added as `0.5`), prevented summary `Total Fees` double-counting with `Commission`/`Tax`, added Windows-1256 (Arabic Excel) decoding fallback, and added `.csv`/10 MB upload guards (`js/app.js`).

@@ -15,13 +15,13 @@ import shutil
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from egxsignals import engine, market
-from egxsignals.config import BASE_DIR, CAIRO, DISCLAIMER_AR, INTRADAY_DELAY_MINUTES
+from egxsignals.config import BASE_DIR, CAIRO, DISCLAIMER_AR, INTRADAY_DELAY_MINUTES, MARKET_CLOSE
 from egxsignals.indicators import ema
-from egxsignals.models import _as_cairo
+from egxsignals.models import Bar, BarSeries, _as_cairo, _interval_minutes
 from egxsignals.providers import MarketData, ProviderError
 
 SITE_DIR = BASE_DIR / "site"
@@ -79,6 +79,73 @@ def _chart(series, now: datetime | None = None) -> dict:
         }
     )
     return payload
+
+
+def _series_from_chart(symbol: str, chart: dict, fallback_now: datetime) -> BarSeries:
+    interval = str(chart.get("interval") or "1d")
+    interval_mins = _interval_minutes(interval)
+    raw_fetched = chart.get("fetched_at")
+    fetched_at = _as_cairo(datetime.fromisoformat(raw_fetched)) if raw_fetched else fallback_now
+    bars: list[Bar] = []
+    for raw in chart.get("bars") or []:
+        start = datetime.fromtimestamp(float(raw["time"]), CAIRO)
+        if interval_mins >= 24 * 60:
+            end = datetime.combine(start.date(), MARKET_CLOSE, tzinfo=CAIRO)
+            if end < start:
+                end = start
+        else:
+            end = start + timedelta(minutes=interval_mins)
+        bars.append(
+            Bar(
+                start=start,
+                end=end,
+                open=float(raw["open"]),
+                high=float(raw["high"]),
+                low=float(raw["low"]),
+                close=float(raw["close"]),
+                volume=float(raw.get("volume") or 0.0),
+            )
+        )
+    return BarSeries(
+        symbol=symbol,
+        interval=interval,
+        source=str(chart.get("source") or "yahoo"),
+        delay_minutes=int(chart.get("delay_minutes") or 0),
+        bars=bars,
+        fetched_at=fetched_at,
+        note=str(chart.get("note") or ""),
+    )
+
+
+def recompute_from_payload(payload: dict) -> dict:
+    """Recompute quotes, signals, freshness, and chart EMAs from stored bars."""
+    charts_in = payload.get("charts") or {}
+    if not charts_in:
+        return payload
+    raw_gen = payload.get("generated_at")
+    now = _as_cairo(datetime.fromisoformat(raw_gen)) if raw_gen else _as_cairo(None)
+    ordered_symbols = [s for s in (payload.get("symbols") or list(charts_in.keys())) if s in charts_in]
+    series_list = [_series_from_chart(sym, charts_in[sym], now) for sym in ordered_symbols]
+    if not series_list:
+        return payload
+    quotes = [engine.describe(series, now=now) for series in series_list]
+    quotes.sort(key=lambda row: row["symbol"])
+    signals = engine.scan(series_list, now=now)
+    freshness = MarketData(symbols=[]).freshness_summary_from(series_list, now=now)
+    rebuilt = dict(payload)
+    rebuilt.update(
+        {
+            "generated_at": now.isoformat(),
+            "generated_at_label": now.strftime("%Y-%m-%d %H:%M"),
+            "market": market.status(now),
+            "freshness": freshness,
+            "symbols": [series.symbol for series in series_list],
+            "quotes": quotes,
+            "signals": [signal.to_dict() for signal in signals],
+            "charts": {series.symbol: _chart(series, now=now) for series in series_list},
+        }
+    )
+    return rebuilt
 
 
 def build(now: datetime | None = None) -> dict:
@@ -195,13 +262,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--from-json",
         default=None,
-        help="Rebuild HTML/data.js/static assets from an existing validated data.json instead of fetching live bars",
+        help="Rebuild HTML/data.js/static assets from an existing validated data.json, recomputing indicators and signals from stored bars",
     )
     args = parser.parse_args(argv)
 
     out_dir = Path(args.out)
     if args.from_json:
-        payload = json.loads(Path(args.from_json).read_text(encoding="utf-8"))
+        payload = recompute_from_payload(json.loads(Path(args.from_json).read_text(encoding="utf-8")))
     else:
         payload = build()
     out = write_site(payload, out_dir=out_dir)

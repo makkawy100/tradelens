@@ -485,10 +485,46 @@ class TestExportStatic(unittest.TestCase):
             self.assertTrue((out_dir / "static" / "static_app.js").is_file())
             self.assertTrue((out_dir / "static" / "style.css").is_file())
 
+    def test_recompute_from_payload_fixes_flat_rsi_and_trend(self) -> None:
+        base_ts = int(datetime(2026, 9, 1, 10, 0, tzinfo=CAIRO).timestamp())
+        bars = [
+            {"time": base_ts + i * 86400, "open": 71.05, "high": 71.05, "low": 71.05, "close": 71.05, "volume": 100.0}
+            for i in range(60)
+        ]
+        stale_payload = {
+            "generated_at": "2026-12-26T06:00:00+02:00",
+            "symbols": ["FLAT"],
+            "failed": [],
+            "quotes": [{"symbol": "FLAT", "rsi14": 100.0, "trend": "هابط", "last_close": 71.05}],
+            "signals": [],
+            "charts": {
+                "FLAT": {
+                    "symbol": "FLAT",
+                    "interval": "1d",
+                    "source": "yahoo",
+                    "delay_minutes": 0,
+                    "fetched_at": "2026-12-26T06:00:00+02:00",
+                    "note": "",
+                    "bars": bars,
+                    "ema20": [],
+                    "ema50": [],
+                }
+            },
+        }
+        rebuilt = export_static.recompute_from_payload(stale_payload)
+        q = rebuilt["quotes"][0]
+        self.assertAlmostEqual(q["rsi14"], 50.0)
+        self.assertEqual(q["trend"], "محايد")
+        self.assertGreater(len(rebuilt["charts"]["FLAT"]["ema20"]), 0)
+        self.assertGreater(len(rebuilt["charts"]["FLAT"]["ema50"]), 0)
+
     def test_existing_site_data_integrity(self) -> None:
         data_path = ROOT / "site" / "data.json"
         if not data_path.is_file():
-            self.skipTest("site/data.json not present")
+            alt = ROOT.parent / "signals" / "data.json"
+            data_path = alt if alt.is_file() else data_path
+        if not data_path.is_file():
+            self.skipTest("data.json not present")
         raw = data_path.read_text(encoding="utf-8")
         self.assertNotIn("openrouter", raw.lower())
         data = json.loads(raw)
@@ -498,9 +534,13 @@ class TestExportStatic(unittest.TestCase):
             self.assertIn(sym, data["charts"])
             self.assertGreater(quote["last_close"], 0)
             self.assertTrue(math.isfinite(quote["last_close"]))
-            times = [b["time"] for b in data["charts"][sym]["bars"]]
+            bars = data["charts"][sym]["bars"]
+            times = [b["time"] for b in bars]
             self.assertEqual(times, sorted(times))
             self.assertEqual(len(times), len(set(times)))
+            if len({b["close"] for b in bars}) == 1 and len(bars) >= 50:
+                self.assertAlmostEqual(quote["rsi14"], 50.0)
+                self.assertEqual(quote["trend"], "محايد")
 
 
 if __name__ == "__main__":

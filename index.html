@@ -848,7 +848,7 @@
               <span class="title-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
               <span data-i18n="profileAiTitle">AI Configuration</span>
             </h3>
-            <p class="settings-desc" data-i18n="profileAiDesc">When the AI service is configured on the server, no key is required here. For standalone static hosting, paste your personal AI API key below (stored only in this browser).</p>
+            <p class="settings-desc" data-i18n="profileAiDesc">AI requests are routed securely through the server endpoint (/api/ai). Direct browser API calls are disabled so provider details stay private.</p>
             <form class="settings-row ai-key-row" id="aiKeyForm" autocomplete="off">
               <input type="text" name="username" value="ai-service" autocomplete="username" class="visually-hidden" aria-hidden="true" tabindex="-1">
               <input type="password" id="profileApiKeyInput" class="field-input api-key-input" dir="auto" data-i18n-placeholder="apiKeyPlaceholder" placeholder="Paste your API key..." autocomplete="new-password" spellcheck="false">

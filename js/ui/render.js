@@ -187,7 +187,7 @@ export function renderKPIs(stats, hasOpenPositions) {
     <div class="kpi-card ${stats.totalRealizedPnl >= 0 ? 'accent-pos' : 'accent-neg'}">
       <div class="label">${escapeHtml(t('kpiPnl'))}</div>
       <div class="value ${pnlColorClass}" id="kpiPnlValue">—</div>
-      <div class="sub">${escapeHtml(t('kpiPnlSub'))} <strong class="${pnlColorClass}">(${escapeHtml(pnlRoiStr)})</strong></div>
+      <div class="sub">${escapeHtml(t('kpiPnlSub'))} <strong class="${pnlColorClass}">(<bdi dir="ltr">${escapeHtml(pnlRoiStr)}</bdi>)</strong></div>
     </div>
     ${kpiDiv}
     <div class="kpi-card">

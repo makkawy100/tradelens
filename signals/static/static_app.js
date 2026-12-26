@@ -754,7 +754,7 @@
         timeVisible: state.isIntraday,
         secondsVisible: false,
         fixLeftEdge: true,
-        rightOffset: 2,
+        rightOffset: window.innerWidth <= 640 ? 12 : 4,
         tickMarkFormatter: cairoFmt.formatTick,
       },
       localization: {
@@ -807,7 +807,13 @@
         if (!state.chart) return;
         const w = container.clientWidth;
         const h = window.innerWidth <= 640 ? 300 : 380;
-        if (w > 0) state.chart.applyOptions({ width: w, height: h });
+        if (w > 0) {
+          state.chart.applyOptions({
+            width: w,
+            height: h,
+            timeScale: { rightOffset: window.innerWidth <= 640 ? 12 : 4 },
+          });
+        }
       });
       state.resizeObserver.observe(container);
     }
@@ -854,7 +860,7 @@
       stats.appendChild(bidi(fmtPct(change), `stat-change ${cls}`));
     }
     if (trend) {
-      const tCls = trend === "صاعد" ? "up" : "down";
+      const tCls = trend === "صاعد" ? "up" : trend === "هابط" ? "down" : "neutral";
       stats.appendChild(el("span", `dir ${tCls} stat-trend`, trend));
     }
   }
