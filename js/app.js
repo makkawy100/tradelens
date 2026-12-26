@@ -34,6 +34,7 @@ import { openColumnMappingModal, showConfirm } from './ui/modal.js';
 import {
   applyLivePriceToUI,
   computeLiveUpnlTotal,
+  computePortfolioValuation,
   exportCyclesCsv,
   renderAggregated,
   renderCompletedCycles,
@@ -337,6 +338,16 @@ async function loadLivePricesForOpenPositions(openAssets, { force = false } = {}
     state.liveQuotes[sym] = batch[sym] ?? null;
   }
   applyLivePriceToUI(state.stats, state.liveQuotes, { pendingCount: 0, totalOpen: openAssets.length });
+  // Savings + Analytics must use the same cash + market-value total as the Dashboard.
+  if (state.stats.filterMode === 'ALL') {
+    const valuation = computePortfolioValuation(state.stats, state.liveQuotes);
+    renderSavingsPage({ ...state.stats, netWorth: valuation.total });
+    const today = new Date().toISOString().slice(0, 10);
+    renderWealthChart(
+      { ...state.stats, dailyWealth: { ...state.stats.dailyWealth, [today]: valuation.total } },
+      state.wealthRange, state.wealthMode,
+    );
+  }
 }
 
 function checkRiskAlerts(stats) {

@@ -227,7 +227,12 @@ const EXCLUDE_PATTERNS = {
   fees: /(comment|account|commodity|community|recommend|commit|taxid|pct|percent|rate|ratio)/i,
 };
 
-function detectDateOrder(rows, dateCol) {
+const US_DATE_HEADER_HINTS = ['transcode', 'activitydate', 'rundate', 'processdate', 'settledate', 'feescomm'];
+
+function detectDateOrder(rows, dateCol, headers = []) {
+  // US brokers (Robinhood/Schwab/Fidelity) write MM/DD/YYYY; when every date
+  // is ambiguous (both parts <= 12) the header signature is the only signal.
+  const usHint = headers.some((h) => US_DATE_HEADER_HINTS.includes(stripDupSuffix(h)));
   let sawFirstGt12 = false;
   let sawSecondGt12 = false;
   for (const r of rows) {
@@ -238,6 +243,7 @@ function detectDateOrder(rows, dateCol) {
     if (+m[2] > 12) sawSecondGt12 = true;
   }
   if (sawSecondGt12 && !sawFirstGt12) return 'mdy';
+  if (usHint && !sawFirstGt12) return 'mdy';
   return 'dmy';
 }
 
@@ -330,7 +336,7 @@ export function buildTransactions(rows, mapping, headers = [], rawHeaderLabels =
   const statusCol = findHeaderKey(effectiveHeaders, STATUS_KEYS);
   const debitCol = !mapping.total ? findHeaderKey(effectiveHeaders, DEBIT_KEYS) : null;
   const creditCol = !mapping.total ? findHeaderKey(effectiveHeaders, CREDIT_KEYS) : null;
-  const dateOrder = detectDateOrder(rows, mapping.date);
+  const dateOrder = detectDateOrder(rows, mapping.date, effectiveHeaders);
 
   const transactions = [];
   let skippedRows = 0;
@@ -363,8 +369,8 @@ export function buildTransactions(rows, mapping, headers = [], rawHeaderLabels =
     }
 
     const aNorm = action.toLowerCase();
-    if (aNorm === 'b' || aNorm === 'bot' || aNorm === 'you bought') action = 'Buy';
-    else if (aNorm === 's' || aNorm === 'sld' || aNorm === 'you sold') action = 'Sell';
+    if (['b', 'bot', 'bto', 'you bought', 'market buy', 'limit buy', 'open position', 'buy to open'].includes(aNorm)) action = 'Buy';
+    else if (['s', 'sld', 'stc', 'you sold', 'market sell', 'limit sell', 'close position', 'sell to close'].includes(aNorm)) action = 'Sell';
 
     let symbol = (mapping.symbol ? String(r[mapping.symbol] || '') : '').trim().toUpperCase();
     symbol = symbol.replace(/^[A-Z]+:/, '').replace(/\/(USD|EGP|EUR|GBP)$/, '').replace(/\.(CA|EGX)$/, '');

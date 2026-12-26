@@ -31,7 +31,13 @@ export function renderNotesList() {
 
   if (!notes.length) {
     listEl.innerHTML = '';
-    emptyEl?.classList.remove('hidden');
+    if (emptyEl) {
+      const titleEl = emptyEl.querySelector('h3, .empty-title');
+      const subEl = emptyEl.querySelector('p, .empty-sub');
+      if (titleEl) titleEl.textContent = t(query ? 'notesNoResultsTitle' : 'notesEmptyTitle');
+      if (subEl) subEl.textContent = t(query ? 'notesNoResultsSub' : 'notesEmptySub');
+      emptyEl.classList.remove('hidden');
+    }
     return;
   }
 

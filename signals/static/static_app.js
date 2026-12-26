@@ -306,7 +306,7 @@
     if (intraday.available) {
       segments.push(`إطار 15 دقيقة من ${intraday.provider || "مصدر خارجي"}`);
     } else if (intraday.reason) {
-      segments.push(`إطار 15 دقيقة غير متاح: ${intraday.reason}`);
+      segments.push("إطار 15 دقيقة غير متاح حالياً (لا يوجد مصدر بيانات مرخّص)");
     } else {
       segments.push("إطار 15 دقيقة غير متاح");
     }
@@ -343,6 +343,12 @@
       gen.id = "generated-at";
       footerNote.appendChild(gen);
       footerNote.appendChild(document.createTextNode("."));
+      const genMs = Date.parse(DATA.generated_at || "");
+      if (Number.isFinite(genMs) && Date.now() - genMs > 36 * 3600 * 1000) {
+        const stale = document.createElement("strong");
+        stale.textContent = " تنبيه: البيانات قديمة (أكثر من يوم ونصف) — لا تعتمد عليها قبل التحديث.";
+        footerNote.appendChild(stale);
+      }
     }
   }
 
