@@ -297,7 +297,7 @@
 
     const fresh = isObj(DATA.freshness) ? DATA.freshness : {};
     const delayTitle = document.getElementById("delay-title");
-    delayTitle.textContent = intraday.available ? "البيانات متأخرة." : "بيانات إغلاق يومي.";
+    delayTitle.textContent = !DATA.generated_at ? "حالة البيانات غير متاحة." : (intraday.available ? "البيانات متأخرة." : "بيانات إغلاق يومي.");
 
     const delayText = document.getElementById("delay-text");
     clearNode(delayText);
@@ -359,11 +359,13 @@
     const signals = Array.isArray(DATA.signals) ? DATA.signals : [];
     const timeframes = Array.isArray(DATA.timeframes) ? DATA.timeframes : [];
     const missing = timeframes.filter((t) => isObj(t) && !t.available);
-    meta.textContent = `${signals.length} إشارة · ${
-      missing.length
-        ? "إطار ناقص: " + missing.map((m) => TF_LABEL[m.timeframe] || m.timeframe || "—").join("، ")
-        : "كل الإطارات متاحة"
-    }`;
+    meta.textContent = !timeframes.length
+      ? "بيانات الإطارات غير متاحة"
+      : `${signals.length} إشارة · ${
+          missing.length
+            ? "إطار ناقص: " + missing.map((m) => TF_LABEL[m.timeframe] || m.timeframe || "—").join("، ")
+            : "كل الإطارات متاحة"
+        }`;
 
     if (!signals.length) {
       const box = el("div", "empty");
@@ -1077,7 +1079,34 @@
     drawChart();
   }
 
+  function applyAppPrefs() {
+    try {
+      const theme = window.localStorage.getItem("portfolio_theme");
+      if (theme === "light" || theme === "dark") {
+        document.documentElement.setAttribute("data-theme", theme);
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute("content", theme);
+      }
+      const lang = window.localStorage.getItem("tradelens_lang");
+      if (lang === "en") {
+        document.documentElement.lang = "en";
+        document.documentElement.dir = "ltr";
+        document.title = "EGX Signals";
+        const set = (sel, txt) => { const n = document.querySelector(sel); if (n) n.textContent = txt; };
+        set(".brand h1", "EGX Signals");
+        set(".brand .sub", "Technical signals on real candles, each number with its data age");
+        set("#signals-heading", "Signals");
+        set("#chart-heading", "Chart");
+        set("#quotes-heading", "Quotes");
+        set("#refresh", "Reload");
+        const back = document.querySelector("#back-to-tradelens span");
+        if (back) back.textContent = "Back to TradeLens";
+      }
+    } catch (e) { /* storage unavailable: keep defaults */ }
+  }
+
   function loadDataAndBoot() {
+    applyAppPrefs();
     maybeShowBackLink();
     bindControls();
 

@@ -48,7 +48,7 @@ export function renderLedgerPage(transactions = [], { onDeleteManual } = {}) {
     })
     .sort((a, b) => b.timestamp - a.timestamp || b.originalIndex - a.originalIndex);
 
-  if (countEl) countEl.textContent = t('showingCount', Math.min(filtered.length, 300), filtered.length);
+  if (countEl) countEl.textContent = t('showingCount', Math.min(filtered.length, 300), transactions.length);
   const visible = filtered.slice(0, 300);
 
   if (!visible.length) {

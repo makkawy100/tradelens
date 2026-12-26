@@ -24,7 +24,7 @@ const MAX_AI_BODY_BYTES = 32768;
 const MAX_SYMBOLS_BATCH = 25;
 const AI_RATE_LIMIT_MAX = 15;
 const AI_RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const AI_TOTAL_BUDGET_MS = 42000;
+const AI_TOTAL_BUDGET_MS = 25000;
 const SYMBOL_RE = /^[A-Z0-9._:-]{1,16}$/;
 
 // Best-effort per-isolate sliding window rate limiter (complement with Cloudflare WAF rules in prod)
@@ -450,7 +450,7 @@ async function handleAi(request, env, url) {
   let sawRateLimit = false;
   const errors = [];
 
-  for (const model of candidates) {
+  for (const model of candidates.slice(0, 4)) {
     const remainingMs = deadline - Date.now();
     if (remainingMs < 1500) break;
 
@@ -473,7 +473,7 @@ async function handleAi(request, env, url) {
           'X-Title': 'TradeLens',
         },
         body: JSON.stringify(reqBody),
-        signal: AbortSignal.timeout(Math.min(20000, remainingMs)),
+        signal: AbortSignal.timeout(Math.min(12000, remainingMs)),
       });
       if (upstream.status === 429) sawRateLimit = true;
       const data = await upstream.json().catch(() => null);
@@ -493,7 +493,7 @@ async function handleAi(request, env, url) {
                 'X-Title': 'TradeLens',
               },
               body: JSON.stringify(reqBody),
-              signal: AbortSignal.timeout(Math.max(1500, Math.min(20000, deadline - Date.now()))),
+              signal: AbortSignal.timeout(Math.max(1500, Math.min(12000, deadline - Date.now()))),
             });
             const retryData = await retry.json().catch(() => null);
             const retryContent = (typeof retryData?.choices?.[0]?.message?.content === 'string'

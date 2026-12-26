@@ -242,3 +242,50 @@ describe('QA fixes 2026-12-26', () => {
     assert.deepEqual(pts, [{ d: '2025-01-01', c: 2600 }, { d: '2025-01-06', c: 2650 }]);
   });
 });
+
+describe('Antigravity review fixes 2026-12-26', () => {
+  it('exports negative numbers as numbers, still guards formulas', () => {
+    assert.equal(escapeCsvCell('-1318.50'), '-1318.50');
+    assert.equal(escapeCsvCell('-8.01'), '-8.01');
+    assert.equal(escapeCsvCell('=SUM(A1:A2)'), "'=SUM(A1:A2)");
+    assert.equal(escapeCsvCell('-2+3'), "'-2+3");
+  });
+
+  it('strips markdown from AI chat replies', async () => {
+    const { stripMarkdown } = await import('../js/services/ai.js');
+    assert.equal(stripMarkdown('Best: **SWDY**\nTotal: `155,251.89`'), 'Best: SWDY\nTotal: 155,251.89');
+  });
+
+  it('AI equity context uses cash + market value, not total gain', async () => {
+    const { computeEquity, buildChatMessages } = await import('../js/services/ai.js');
+    const stats = {
+      filterMode: 'ALL', cash: 70713.39, netDeposits: 115000,
+      totalRealizedPnl: 12124.15, totalDividends: 0, totalFees: 1111.61,
+      winRate: 80, profitFactor: 10.2, expectancy: 2424.83,
+      maxDrawdown: 0, maxDrawdownPct: 0, avgHoldingDays: 30,
+      assets: { COMI: { sym: 'COMI', pnl: 0, dividends: 0, fees: 0, openQty: 100, openCost: 56410.76 } },
+    };
+    const quotes = { COMI: { price: 845.385, currency: 'EGP' } };
+    const eq = computeEquity(stats, quotes);
+    assert.ok(Math.abs(eq.total - 155251.89) < 0.01, String(eq.total));
+    assert.ok(Math.abs(eq.upnl - 28127.74) < 0.01);
+    const sys = buildChatMessages(stats, [], 'total equity?', { liveQuotes: quotes })[0].content;
+    assert.match(sys, /Total Equity \(cash \+ market value/);
+    assert.match(sys, /155,251\.89|EGP 155/);
+  });
+
+  it('filtered valuation includes unrealised and realised, closed-only not zero', async () => {
+    const { computePortfolioValuation } = await import('../js/ui/render.js');
+    const stats = {
+      filterMode: 'INCLUDE', cash: 0, totalRealizedPnl: 2826.75,
+      assets: { ETEL: { sym: 'ETEL', openQty: 0, openCost: 0 } },
+    };
+    assert.equal(computePortfolioValuation(stats, {}).total, 2826.75);
+    const open = {
+      filterMode: 'INCLUDE', cash: 0, totalRealizedPnl: 0,
+      assets: { COMI: { sym: 'COMI', openQty: 100, openCost: 23588.13 } },
+    };
+    const v = computePortfolioValuation(open, { COMI: { price: 319.375, currency: 'EGP' } });
+    assert.ok(Math.abs(v.total - 31937.5) < 0.01);
+  });
+});
