@@ -24,6 +24,13 @@ export function initSavingsPage() {
     }
   });
 
+  rateInput?.addEventListener('input', () => {
+    const rate = parseFloat(rateInput.value);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) return;
+    rateInput.setCustomValidity('');
+    storage.set(STORAGE_KEYS.certRate, rateInput.value);
+    if (lastContext) computeComparison(lastContext, false);
+  });
   rateInput?.addEventListener('change', () => {
     const rate = parseFloat(rateInput.value);
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) {

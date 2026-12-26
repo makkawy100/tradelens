@@ -29,7 +29,8 @@ export function safeRandomId() {
 
 export function escapeCsvCell(value) {
   const s = String(value ?? '');
-  const guarded = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  const isNumeric = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/.test(s.trim());
+  const guarded = !isNumeric && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   return /[",\r\n]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
 }
 

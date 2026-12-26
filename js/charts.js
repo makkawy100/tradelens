@@ -411,6 +411,7 @@ export function renderFeeRatioChart(stats, range) {
   }
 
   const wins = filtered.filter((c) => c.pnl > 0);
+  const allCycles = filtered;
   const badge = document.getElementById('feeRatioBadge');
 
   if (!wins.length) {
@@ -422,9 +423,9 @@ export function renderFeeRatioChart(stats, range) {
 
   let cumFees = 0;
   let cumPnl = 0;
-  const rows = wins.map((c) => {
+  const rows = allCycles.map((c) => {
     cumFees += c.fees;
-    cumPnl += c.pnl;
+    if (c.pnl > 0) cumPnl += c.pnl;
     return {
       label: `${c.endDate.slice(5)} ${c.symbol}`,
       ratio: cumPnl > 0 ? (cumFees / cumPnl) * 100 : 0,
@@ -543,7 +544,7 @@ export function renderOtherCharts(stats) {
         data: {
           labels: withActivity.map((s) => s.sym),
           datasets: [
-            { label: t('chartLGross'), data: withActivity.map((s) => Math.max(0, s.grossPnl) * scale), backgroundColor: '#3b82f6', borderRadius: 6 },
+            { label: t('chartLGross'), data: withActivity.map((s) => s.grossPnl * scale), backgroundColor: '#3b82f6', borderRadius: 6 },
             { label: t('chartLFees'), data: withActivity.map((s) => s.fees * scale), backgroundColor: '#ffb800', borderRadius: 6 },
           ],
         },
@@ -556,7 +557,7 @@ export function renderOtherCharts(stats) {
               callbacks: {
                 label: (c) => {
                   const s = withActivity[c.dataIndex];
-                  const raw = c.datasetIndex === 0 ? Math.max(0, s.grossPnl) : s.fees;
+                  const raw = c.datasetIndex === 0 ? s.grossPnl : s.fees;
                   return `${c.dataset.label}: ${fmt(raw)}`;
                 },
               },
