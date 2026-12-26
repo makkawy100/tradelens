@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-26T14:19:25.822938+02:00",
- "generated_at_label": "2026-12-26 14:19",
+ "generated_at": "2026-12-26T14:20:14.912173+02:00",
+ "generated_at_label": "2026-12-26 14:20",
  "market": {
   "is_open": false,
   "label": "السوق مقفول",
   "detail": "يفتح Sun 10:00 بتوقيت القاهرة",
-  "now": "2026-12-26T14:19:25.822938+02:00",
+  "now": "2026-12-26T14:20:14.912173+02:00",
   "timezone": "Africa/Cairo"
  },
  "sources": {
@@ -21,13 +21,13 @@
    "interval": "15m",
    "delay_minutes": 15,
    "available": false,
-   "reason": "مفيش مصدر مجاني لبيانات 15 دقيقة في البورصة المصرية بيسمح بالوصول الآلي. لازم فيد مرخّص في EGX_INTRADAY_FEED_URL أو ملفات CSV في data/intraday/."
+   "reason": "مفيش مصدر مجاني لبيانات 15 دقيقة في البورصة المصرية بيسمح بالوصول الآلي. لازم مصدر بيانات مرخّص لإطار 15 دقيقة."
   },
   "live_overlay": {
    "provider": "tradingview",
    "active": true,
-   "fetched_at": "2026-12-26T14:19:25.822938+02:00",
-   "fetched_at_label": "2026-12-26 14:19",
+   "fetched_at": "2026-12-26T14:20:14.912173+02:00",
+   "fetched_at_label": "2026-12-26 14:20",
    "matched_symbols": 41,
    "overlaid_symbols": [
     "BINV",
@@ -47,7 +47,7 @@
  "freshness": {
   "bar_time": "2026-12-24T14:30:00+02:00",
   "bar_time_label": "2026-12-24 14:30",
-  "bar_age_minutes": 2869.4,
+  "bar_age_minutes": 2870.2,
   "delay_minutes": 0
  },
  "symbols": [
@@ -102,9 +102,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.316686+02:00",
+   "fetched_at": "2026-12-26T14:20:16.243059+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 71.01,
@@ -124,9 +124,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.710017+02:00",
+   "fetched_at": "2026-12-26T14:20:17.077923+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 45.76,
@@ -146,9 +146,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.553994+02:00",
+   "fetched_at": "2026-12-26T14:20:16.776169+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 29.3,
@@ -168,9 +168,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.418019+02:00",
+   "fetched_at": "2026-12-26T14:20:16.429376+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 11.0,
@@ -190,9 +190,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.540398+02:00",
+   "fetched_at": "2026-12-26T14:20:16.763257+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 5.0,
@@ -212,9 +212,9 @@
    "delay_minutes": 15,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.607724+02:00",
+   "fetched_at": "2026-12-26T14:20:16.907774+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 49.3,
@@ -234,9 +234,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.484326+02:00",
+   "fetched_at": "2026-12-26T14:20:16.651228+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 5.78,
@@ -256,9 +256,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.568803+02:00",
+   "fetched_at": "2026-12-26T14:20:16.792396+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 22.99,
@@ -278,9 +278,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.442734+02:00",
+   "fetched_at": "2026-12-26T14:20:16.479663+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 12.89,
@@ -300,9 +300,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.340651+02:00",
+   "fetched_at": "2026-12-26T14:20:16.266413+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 127.75,
@@ -322,9 +322,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.564999+02:00",
+   "fetched_at": "2026-12-26T14:20:16.812335+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 21.97,
@@ -344,9 +344,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.308252+02:00",
+   "fetched_at": "2026-12-26T14:20:16.233494+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 33.0,
@@ -366,9 +366,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.413402+02:00",
+   "fetched_at": "2026-12-26T14:20:16.444999+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 24.04,
@@ -388,9 +388,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.544546+02:00",
+   "fetched_at": "2026-12-26T14:20:16.720267+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 10.75,
@@ -410,9 +410,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.270562+02:00",
+   "fetched_at": "2026-12-26T14:20:16.267800+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 144.85,
@@ -432,9 +432,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.731754+02:00",
+   "fetched_at": "2026-12-26T14:20:17.160454+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 48.0,
@@ -454,9 +454,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.334680+02:00",
+   "fetched_at": "2026-12-26T14:20:16.211998+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 25.51,
@@ -476,9 +476,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.612758+02:00",
+   "fetched_at": "2026-12-26T14:20:16.890675+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 23.29,
@@ -498,9 +498,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.456193+02:00",
+   "fetched_at": "2026-12-26T14:20:16.584775+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 9.49,
@@ -520,9 +520,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.429462+02:00",
+   "fetched_at": "2026-12-26T14:20:16.403574+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 20.21,
@@ -542,9 +542,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.529037+02:00",
+   "fetched_at": "2026-12-26T14:20:16.704454+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 9.7,
@@ -564,9 +564,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.669177+02:00",
+   "fetched_at": "2026-12-26T14:20:16.959343+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 302.49,
@@ -586,9 +586,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.490359+02:00",
+   "fetched_at": "2026-12-26T14:20:16.601828+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 6.49,
@@ -608,9 +608,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.679997+02:00",
+   "fetched_at": "2026-12-26T14:20:16.974457+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 5.45,
@@ -630,9 +630,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.408972+02:00",
+   "fetched_at": "2026-12-26T14:20:16.486860+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 23.21,
@@ -652,9 +652,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.760141+02:00",
+   "fetched_at": "2026-12-26T14:20:17.146793+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 1.5,
@@ -674,9 +674,9 @@
    "delay_minutes": 15,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.312259+02:00",
+   "fetched_at": "2026-12-26T14:20:16.281456+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 729.32,
@@ -698,9 +698,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.525227+02:00",
+   "fetched_at": "2026-12-26T14:20:16.638745+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 23.26,
@@ -720,9 +720,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.425012+02:00",
+   "fetched_at": "2026-12-26T14:20:16.478335+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 11.18,
@@ -742,9 +742,9 @@
    "delay_minutes": 15,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.676402+02:00",
+   "fetched_at": "2026-12-26T14:20:17.032306+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 6.3,
@@ -766,9 +766,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.513791+02:00",
+   "fetched_at": "2026-12-26T14:20:16.619841+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 5.94,
@@ -788,9 +788,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.657902+02:00",
+   "fetched_at": "2026-12-26T14:20:16.990941+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 4.95,
@@ -810,9 +810,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.578866+02:00",
+   "fetched_at": "2026-12-26T14:20:16.825512+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 81.6,
@@ -832,9 +832,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.370858+02:00",
+   "fetched_at": "2026-12-26T14:20:16.416157+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 14.5,
@@ -854,9 +854,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.447976+02:00",
+   "fetched_at": "2026-12-26T14:20:16.503614+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 58.5,
@@ -876,9 +876,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.664170+02:00",
+   "fetched_at": "2026-12-26T14:20:17.026268+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 8.48,
@@ -898,9 +898,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.304867+02:00",
+   "fetched_at": "2026-12-26T14:20:16.295849+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 110.99,
@@ -920,9 +920,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.694902+02:00",
+   "fetched_at": "2026-12-26T14:20:17.025209+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 19.79,
@@ -942,9 +942,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.322959+02:00",
+   "fetched_at": "2026-12-26T14:20:16.195134+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 85.05,
@@ -964,9 +964,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.645103+02:00",
+   "fetched_at": "2026-12-26T14:20:16.843564+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 413.05,
@@ -986,9 +986,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.699883+02:00",
+   "fetched_at": "2026-12-26T14:20:17.174387+02:00",
    "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 13.08,
@@ -1012,7 +1012,7 @@
   {
    "timeframe": "15m",
    "available": false,
-   "reason": "مفيش مصدر مجاني لبيانات 15 دقيقة في البورصة المصرية بيسمح بالوصول الآلي. لازم فيد مرخّص في EGX_INTRADAY_FEED_URL أو ملفات CSV في data/intraday/."
+   "reason": "مفيش مصدر مجاني لبيانات 15 دقيقة في البورصة المصرية بيسمح بالوصول الآلي. لازم مصدر بيانات مرخّص لإطار 15 دقيقة."
   }
  ],
  "charts": {
@@ -1023,9 +1023,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.340651+02:00",
+   "fetched_at": "2026-12-26T14:20:16.266413+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -2807,9 +2807,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.334680+02:00",
+   "fetched_at": "2026-12-26T14:20:16.211998+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -4591,9 +4591,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.270562+02:00",
+   "fetched_at": "2026-12-26T14:20:16.267800+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -5826,7 +5826,7 @@
     },
     {
      "time": 1791270000,
-     "value": 135.7896
+     "value": 135.7897
     },
     {
      "time": 1791356400,
@@ -6375,9 +6375,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.304867+02:00",
+   "fetched_at": "2026-12-26T14:20:16.295849+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -8159,9 +8159,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.322959+02:00",
+   "fetched_at": "2026-12-26T14:20:16.195134+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -9943,9 +9943,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.308252+02:00",
+   "fetched_at": "2026-12-26T14:20:16.233494+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -11727,9 +11727,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.316686+02:00",
+   "fetched_at": "2026-12-26T14:20:16.243059+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -13106,7 +13106,7 @@
     },
     {
      "time": 1795939200,
-     "value": 77.3522
+     "value": 77.3523
     },
     {
      "time": 1796025600,
@@ -13511,9 +13511,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.312259+02:00",
+   "fetched_at": "2026-12-26T14:20:16.281456+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -15307,9 +15307,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.370858+02:00",
+   "fetched_at": "2026-12-26T14:20:16.416157+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -17091,9 +17091,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.429462+02:00",
+   "fetched_at": "2026-12-26T14:20:16.403574+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -18875,9 +18875,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.418019+02:00",
+   "fetched_at": "2026-12-26T14:20:16.429376+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -20659,9 +20659,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.413402+02:00",
+   "fetched_at": "2026-12-26T14:20:16.444999+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -21806,7 +21806,7 @@
     },
     {
      "time": 1788678000,
-     "value": 23.5583
+     "value": 23.5582
     },
     {
      "time": 1788764400,
@@ -22443,9 +22443,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.425012+02:00",
+   "fetched_at": "2026-12-26T14:20:16.478335+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -24227,9 +24227,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.408972+02:00",
+   "fetched_at": "2026-12-26T14:20:16.486860+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -26011,9 +26011,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.447976+02:00",
+   "fetched_at": "2026-12-26T14:20:16.503614+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -27795,9 +27795,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.442734+02:00",
+   "fetched_at": "2026-12-26T14:20:16.479663+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -28918,7 +28918,7 @@
     },
     {
      "time": 1787727600,
-     "value": 17.3507
+     "value": 17.3506
     },
     {
      "time": 1788073200,
@@ -29579,9 +29579,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.456193+02:00",
+   "fetched_at": "2026-12-26T14:20:16.584775+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -31363,9 +31363,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.490359+02:00",
+   "fetched_at": "2026-12-26T14:20:16.601828+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -32462,7 +32462,7 @@
     },
     {
      "time": 1787036400,
-     "value": 9.3446
+     "value": 9.3445
     },
     {
      "time": 1787122800,
@@ -32498,7 +32498,7 @@
     },
     {
      "time": 1788246000,
-     "value": 8.8889
+     "value": 8.8888
     },
     {
      "time": 1788332400,
@@ -33147,9 +33147,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.513791+02:00",
+   "fetched_at": "2026-12-26T14:20:16.619841+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -34931,9 +34931,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.525227+02:00",
+   "fetched_at": "2026-12-26T14:20:16.638745+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -36715,9 +36715,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.484326+02:00",
+   "fetched_at": "2026-12-26T14:20:16.651228+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -38162,7 +38162,7 @@
     },
     {
      "time": 1797926400,
-     "value": 5.6643
+     "value": 5.6644
     },
     {
      "time": 1798012800,
@@ -38296,7 +38296,7 @@
     },
     {
      "time": 1792393200,
-     "value": 6.2012
+     "value": 6.2013
     },
     {
      "time": 1792479600,
@@ -38499,9 +38499,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.529037+02:00",
+   "fetched_at": "2026-12-26T14:20:16.704454+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -40283,9 +40283,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.544546+02:00",
+   "fetched_at": "2026-12-26T14:20:16.720267+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -42067,9 +42067,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.553994+02:00",
+   "fetched_at": "2026-12-26T14:20:16.776169+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -43851,9 +43851,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.540398+02:00",
+   "fetched_at": "2026-12-26T14:20:16.763257+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -45635,9 +45635,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.568803+02:00",
+   "fetched_at": "2026-12-26T14:20:16.792396+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -47419,9 +47419,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.564999+02:00",
+   "fetched_at": "2026-12-26T14:20:16.812335+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -48806,7 +48806,7 @@
     },
     {
      "time": 1796112000,
-     "value": 24.3875
+     "value": 24.3874
     },
     {
      "time": 1796198400,
@@ -49203,9 +49203,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.578866+02:00",
+   "fetched_at": "2026-12-26T14:20:16.825512+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -50987,9 +50987,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.645103+02:00",
+   "fetched_at": "2026-12-26T14:20:16.843564+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -52038,7 +52038,7 @@
     },
     {
      "time": 1785654000,
-     "value": 521.6612
+     "value": 521.6613
     },
     {
      "time": 1785740400,
@@ -52054,7 +52054,7 @@
     },
     {
      "time": 1785999600,
-     "value": 529.5419
+     "value": 529.542
     },
     {
      "time": 1786258800,
@@ -52660,7 +52660,7 @@
     },
     {
      "time": 1795334400,
-     "value": 489.34
+     "value": 489.3401
     },
     {
      "time": 1795420800,
@@ -52771,9 +52771,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.607724+02:00",
+   "fetched_at": "2026-12-26T14:20:16.907774+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -54565,9 +54565,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.612758+02:00",
+   "fetched_at": "2026-12-26T14:20:16.890675+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -56349,9 +56349,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.669177+02:00",
+   "fetched_at": "2026-12-26T14:20:16.959343+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -57432,7 +57432,7 @@
     },
     {
      "time": 1786518000,
-     "value": 307.1068
+     "value": 307.1067
     },
     {
      "time": 1786604400,
@@ -57732,7 +57732,7 @@
     },
     {
      "time": 1796025600,
-     "value": 331.1842
+     "value": 331.1841
     },
     {
      "time": 1796112000,
@@ -57744,7 +57744,7 @@
     },
     {
      "time": 1796284800,
-     "value": 328.3615
+     "value": 328.3614
     },
     {
      "time": 1796544000,
@@ -57934,7 +57934,7 @@
     },
     {
      "time": 1792479600,
-     "value": 341.7142
+     "value": 341.7143
     },
     {
      "time": 1792566000,
@@ -58133,9 +58133,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.679997+02:00",
+   "fetched_at": "2026-12-26T14:20:16.974457+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -59917,9 +59917,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.676402+02:00",
+   "fetched_at": "2026-12-26T14:20:17.032306+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -61719,9 +61719,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.657902+02:00",
+   "fetched_at": "2026-12-26T14:20:16.990941+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -63503,9 +63503,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.664170+02:00",
+   "fetched_at": "2026-12-26T14:20:17.026268+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -65287,9 +65287,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.694902+02:00",
+   "fetched_at": "2026-12-26T14:20:17.025209+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -67071,9 +67071,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.699883+02:00",
+   "fetched_at": "2026-12-26T14:20:17.174387+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -68855,9 +68855,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.710017+02:00",
+   "fetched_at": "2026-12-26T14:20:17.077923+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -70639,9 +70639,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.731754+02:00",
+   "fetched_at": "2026-12-26T14:20:17.160454+02:00",
    "bars": [
     {
      "time": 1782284400,
@@ -72423,9 +72423,9 @@
    "delay_minutes": 0,
    "bar_time": "2026-12-24T14:30:00+02:00",
    "bar_time_label": "2026-12-24 14:30",
-   "bar_age_minutes": 2869.4,
+   "bar_age_minutes": 2870.2,
    "is_stale": false,
-   "fetched_at": "2026-12-26T06:06:33.760141+02:00",
+   "fetched_at": "2026-12-26T14:20:17.146793+02:00",
    "bars": [
     {
      "time": 1782284400,
