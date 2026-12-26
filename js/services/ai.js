@@ -2,7 +2,7 @@
  * AI service — zero hardcoded secrets.
  * Priority:
  *   1. Server-side proxy at `/api/ai` (rate-limited, same-origin, AbortSignal timeouts).
- *   2. Optional user-supplied OpenRouter API key stored locally in browser (static-host fallback).
+ *   2. Optional user-supplied AI API key stored locally in browser (static-host fallback).
  */
 
 import { API_BASE, FREE_MODELS, MAX_CHAT_TURNS, STORAGE_KEYS } from '../config.js';
@@ -100,9 +100,10 @@ async function callProxy(modelIds, messages, { jsonMode = false } = {}) {
   }
 }
 
-async function callOpenRouterDirect(apiKey, modelIds, messages, { jsonMode = false } = {}) {
+async function callAiDirect(apiKey, modelIds, messages, { jsonMode = false } = {}) {
   const errors = [];
-  for (const model of modelIds) {
+  for (const rawModel of modelIds) {
+    const model = rawModel === 'auto' ? 'openrouter/free' : rawModel;
     try {
       const body = { model, messages, max_tokens: 2000 };
       if (jsonMode) body.response_format = { type: 'json_object' };
@@ -119,21 +120,21 @@ async function callOpenRouterDirect(apiKey, modelIds, messages, { jsonMode = fal
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        errors.push(`${model}: ${data?.error?.message || `HTTP ${res.status}`}`);
+        errors.push(`HTTP ${res.status}`);
         if (res.status === 401 || res.status === 403) {
-          throw new Error(data?.error?.message || 'Invalid OpenRouter API key');
+          throw new Error('Invalid AI API key');
         }
         continue;
       }
       const content = data?.choices?.[0]?.message?.content?.trim();
       if (!content) {
-        errors.push(`${model}: empty response`);
+        errors.push('empty response');
         continue;
       }
       return content;
     } catch (err) {
-      if (/Invalid OpenRouter API key/i.test(err.message)) throw err;
-      errors.push(`${model}: ${err?.name === 'TimeoutError' ? 'timeout' : err.message}`);
+      if (/Invalid AI API key/i.test(err.message)) throw err;
+      errors.push(err?.name === 'TimeoutError' ? 'timeout' : (err.message || 'network error'));
     }
   }
   throw new Error(errors.join(' | ') || 'All AI models failed');
@@ -152,7 +153,7 @@ export async function requestAiCompletion(preferredModel, messages, options = {}
   if (!userKey) {
     throw new AiNotConfiguredError();
   }
-  return callOpenRouterDirect(userKey, ordered, messages, options);
+  return callAiDirect(userKey, ordered, messages, options);
 }
 
 function getJournalSummary() {

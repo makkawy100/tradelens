@@ -335,18 +335,18 @@
             <div class="ledger-form-grid">
               <input type="date" id="ledgerDateInput" class="field-input" aria-label="Date" required>
               <select id="ledgerActionInput" class="styled-select" aria-label="Action">
-                <option value="Buy">Buy</option>
-                <option value="Sell">Sell</option>
-                <option value="Dividend">Dividend</option>
-                <option value="Deposit">Deposit</option>
-                <option value="Withdrawal">Withdrawal</option>
-                <option value="Bonus Share">Bonus Share / Split</option>
+                <option value="Buy" data-i18n="ledgerActionBuy">Buy</option>
+                <option value="Sell" data-i18n="ledgerActionSell">Sell</option>
+                <option value="Dividend" data-i18n="ledgerActionDividend">Dividend</option>
+                <option value="Deposit" data-i18n="ledgerActionDeposit">Deposit</option>
+                <option value="Withdrawal" data-i18n="ledgerActionWithdrawal">Withdrawal</option>
+                <option value="Bonus Share" data-i18n="ledgerActionSplit">Bonus Share / Split</option>
               </select>
-              <input type="text" id="ledgerSymbolInput" class="field-input" placeholder="Symbol (e.g. COMI)" maxlength="16" aria-label="Symbol">
-              <input type="number" id="ledgerQtyInput" class="field-input" placeholder="Qty" min="0" step="any" aria-label="Quantity">
-              <input type="number" id="ledgerPriceInput" class="field-input" placeholder="Price" min="0" step="any" aria-label="Price">
-              <input type="number" id="ledgerFeesInput" class="field-input" placeholder="Fees" min="0" step="any" aria-label="Fees">
-              <input type="number" id="ledgerTotalInput" class="field-input" placeholder="Total (optional)" min="0" step="any" aria-label="Total">
+              <input type="text" id="ledgerSymbolInput" class="field-input" data-i18n-placeholder="ledgerSymbolPh" placeholder="Symbol (e.g. COMI)" maxlength="16" aria-label="Symbol">
+              <input type="number" id="ledgerQtyInput" class="field-input" data-i18n-placeholder="ledgerQtyPh" placeholder="Qty" min="0" step="any" aria-label="Quantity">
+              <input type="number" id="ledgerPriceInput" class="field-input" data-i18n-placeholder="ledgerPricePh" placeholder="Price" min="0" step="any" aria-label="Price">
+              <input type="number" id="ledgerFeesInput" class="field-input" data-i18n-placeholder="ledgerFeesPh" placeholder="Fees" min="0" step="any" aria-label="Fees">
+              <input type="number" id="ledgerTotalInput" class="field-input" data-i18n-placeholder="ledgerTotalPh" placeholder="Total (optional)" min="0" step="any" aria-label="Total">
             </div>
             <div class="journal-entry-actions">
               <button type="submit" class="btn-ghost btn-ai" data-i18n="ledgerSaveBtn">Save transaction</button>
@@ -363,12 +363,12 @@
               <input type="search" id="ledgerSearchInput" class="field-input toolbar-search" data-i18n-placeholder="ledgerSearchPlaceholder" placeholder="Search symbol or action...">
               <select id="ledgerActionFilter" class="styled-select" aria-label="Filter action">
                 <option value="all" data-i18n="ledgerActionAll">All Actions</option>
-                <option value="buy">Buy</option>
-                <option value="sell">Sell</option>
-                <option value="dividend">Dividend</option>
-                <option value="deposit">Deposit</option>
-                <option value="withdrawal">Withdrawal</option>
-                <option value="split">Bonus / Split</option>
+                <option value="buy" data-i18n="ledgerActionBuy">Buy</option>
+                <option value="sell" data-i18n="ledgerActionSell">Sell</option>
+                <option value="dividend" data-i18n="ledgerActionDividend">Dividend</option>
+                <option value="deposit" data-i18n="ledgerActionDeposit">Deposit</option>
+                <option value="withdrawal" data-i18n="ledgerActionWithdrawal">Withdrawal</option>
+                <option value="split" data-i18n="ledgerActionSplit">Bonus / Split</option>
               </select>
               <button type="button" id="ledgerExportCsvBtn" class="btn-ghost" data-i18n="ledgerExportCsv">Export CSV</button>
               <span class="toolbar-count" id="ledgerCountLabel"></span>
@@ -844,10 +844,10 @@
               <span class="title-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
               <span data-i18n="profileAiTitle">AI Configuration</span>
             </h3>
-            <p class="settings-desc" data-i18n="profileAiDesc">When hosted on Cloudflare Pages with OPENROUTER_API_KEY configured on the server, you don't need a key here. On static-only hosts, paste your own OpenRouter key below (stored only in this browser).</p>
+            <p class="settings-desc" data-i18n="profileAiDesc">When the AI service is configured on the server, no key is required here. For standalone static hosting, paste your personal AI API key below (stored only in this browser).</p>
             <form class="settings-row ai-key-row" id="aiKeyForm" autocomplete="off">
-              <input type="text" name="username" value="openrouter" autocomplete="username" class="visually-hidden" aria-hidden="true" tabindex="-1">
-              <input type="password" id="profileApiKeyInput" class="field-input api-key-input" placeholder="sk-or-v1-..." autocomplete="new-password" spellcheck="false">
+              <input type="text" name="username" value="ai-service" autocomplete="username" class="visually-hidden" aria-hidden="true" tabindex="-1">
+              <input type="password" id="profileApiKeyInput" class="field-input api-key-input" dir="auto" data-i18n-placeholder="apiKeyPlaceholder" placeholder="Paste your API key..." autocomplete="new-password" spellcheck="false">
               <div class="ai-key-actions">
                 <button type="button" id="saveApiKeyBtn" class="btn-ghost btn-ai" data-i18n="saveKey">Save key</button>
                 <button type="button" id="removeApiKeyBtn" class="btn-ghost btn-danger hidden" data-i18n="removeKey">Remove</button>
@@ -908,7 +908,7 @@
             <div class="settings-row">
               <div class="settings-row-label">
                 <span data-i18n="printReport">Print / Arabic PDF</span>
-                <span class="settings-row-sub">RTL browser print view</span>
+                <span class="settings-row-sub" data-i18n="printReportSub">Formatted browser print &amp; PDF view</span>
               </div>
               <button type="button" id="printReportBtn" class="btn-ghost" data-i18n="printReport">Print / Arabic PDF</button>
             </div>

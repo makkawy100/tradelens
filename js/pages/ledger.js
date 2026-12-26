@@ -13,6 +13,16 @@ import { downloadBlob, escapeCsvCell, escapeHtml, fmt, getLocalIsoDate, safeRand
 let ledgerSearch = '';
 let ledgerActionFilter = 'all';
 
+function localizedAction(kind, raw) {
+  if (kind === 'buy') return t('ledgerActionBuy');
+  if (kind === 'sell') return t('ledgerActionSell');
+  if (kind === 'dividend') return t('ledgerActionDividend');
+  if (kind === 'deposit') return t('ledgerActionDeposit');
+  if (kind === 'withdrawal') return t('ledgerActionWithdrawal');
+  if (kind === 'split') return t('ledgerActionSplit');
+  return raw;
+}
+
 export function renderLedgerPage(transactions = [], { onDeleteManual } = {}) {
   const emptyEl = document.getElementById('ledgerEmpty');
   const contentEl = document.getElementById('ledgerContent');
@@ -51,13 +61,13 @@ export function renderLedgerPage(transactions = [], { onDeleteManual } = {}) {
     const kindCls = kind === 'buy' || kind === 'deposit' || kind === 'dividend' || kind === 'split'
       ? 'profit'
       : (kind === 'sell' || kind === 'withdrawal' ? 'loss' : '');
-    const srcBadge = tx.source === 'manual' ? `<span class="badge-partial">${escapeHtml('Manual')}</span>` : '<span class="roi-sub">CSV</span>';
+    const srcBadge = tx.source === 'manual' ? `<span class="badge-partial">${escapeHtml(t('sourceManual'))}</span>` : '<span class="roi-sub">CSV</span>';
     const delBtn = tx.source === 'manual'
       ? `<button type="button" class="item-action-btn delete" data-del-manual="${escapeHtml(tx.id)}">${escapeHtml(t('delete'))}</button>`
       : '';
     return `<tr>
-      <td>${escapeHtml(tx.date)}</td>
-      <td class="${kindCls}">${escapeHtml(tx.action)}</td>
+      <td dir="ltr">${escapeHtml(tx.date)}</td>
+      <td class="${kindCls}">${escapeHtml(localizedAction(kind, tx.action))}</td>
       <td>${tx.symbol ? `<span class="ticker">${escapeHtml(tx.symbol)}</span>` : '—'}</td>
       <td class="num">${tx.quantity > 0 ? tx.quantity.toLocaleString('en-US', { maximumFractionDigits: 4 }) : '—'}</td>
       <td class="num">${tx.price > 0 ? escapeHtml(fmt(tx.price)) : '—'}</td>

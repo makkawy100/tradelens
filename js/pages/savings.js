@@ -68,7 +68,7 @@ export function renderSavingsPage(stats) {
   const basisKey = lastContext.usedDca
     ? 'savingsSinceDca'
     : (usingDeposits ? 'savingsSince' : 'savingsSinceDeployed');
-  document.getElementById('savingsPortfolioSub').textContent = t(basisKey, stats.earliestDate);
+  document.getElementById('savingsPortfolioSub').textContent = t(basisKey, `\u2066${stats.earliestDate}\u2069`);
 
   computeComparison(lastContext, false);
 }
@@ -109,7 +109,7 @@ async function computeComparison(ctx, forceRefresh) {
 
   if (certValEl) certValEl.textContent = fmt(certValue);
   if (certSubEl) {
-    certSubEl.textContent = `${certRate.toFixed(1)}% p.a. · ${yearsSince.toFixed(2)}y${ctx.usedDca ? ' · DCA' : ''}`;
+    certSubEl.textContent = t(ctx.usedDca ? 'savingsCertMetaDca' : 'savingsCertMeta', certRate.toFixed(1), yearsSince.toFixed(2));
   }
 
   renderVerdict(ctx.netWorth, null, certValue, certRate);
@@ -140,7 +140,7 @@ async function computeComparison(ctx, forceRefresh) {
   const usdToBase = baseCurr === 'USD' ? 1 : Number(rates.rates?.[baseCurr] || 0);
   if (!usdToBase || !Number.isFinite(usdToBase)) {
     if (goldValEl) goldValEl.textContent = '—';
-    if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')} (no FX for ${baseCurr})`;
+    if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')} (${baseCurr})`;
     return;
   }
 
@@ -149,7 +149,6 @@ async function computeComparison(ctx, forceRefresh) {
     const points = hist.points || [];
     if (!points.length) throw new Error('Empty history');
 
-    // Compute troy ounces accumulated/sold across each dated cash flow in baseCurrency
     let totalOz = 0;
     for (const f of ctx.cashFlows) {
       const flowMs = Date.parse(`${f.date}T00:00:00Z`);
@@ -159,7 +158,6 @@ async function computeComparison(ctx, forceRefresh) {
       totalOz += flowUsd / histUsd;
     }
 
-    // Value today in baseCurrency (fmt() then converts baseCurrency -> display currency!)
     const goldValueBase = Math.max(0, totalOz * rates.goldUsdPerOz * usdToBase);
 
     if (goldValEl) goldValEl.textContent = fmt(goldValueBase);
@@ -169,12 +167,12 @@ async function computeComparison(ctx, forceRefresh) {
     const fxSuffix = activeCurr !== 'USD' && usdToActive > 0
       ? ` · ${t('savingsFxNote', `${activeCurr} ${usdToActive.toFixed(2)}`)}`
       : '';
-    const srcTag = rates.goldSource ? ` · ${rates.goldSource}` : '';
+    const goldMeta = usedApprox
+      ? `\u2066$${rates.goldUsdPerOz.toFixed(2)}\u2069 · ${t('savingsApproxSince', `\u2066${oldest}\u2069`)}`
+      : t(ctx.usedDca ? 'savingsGoldMetaDca' : 'savingsGoldMeta', rates.goldUsdPerOz.toFixed(2), yearsSince.toFixed(2));
 
     if (goldSubEl) {
-      goldSubEl.textContent = usedApprox
-        ? `$${rates.goldUsdPerOz.toFixed(2)}/oz · ${t('savingsApproxSince', oldest)}${fxSuffix}${srcTag}`
-        : `$${rates.goldUsdPerOz.toFixed(2)}/oz · ${yearsSince.toFixed(2)}y${ctx.usedDca ? ' · DCA' : ''}${fxSuffix}${srcTag}`;
+      goldSubEl.textContent = `${goldMeta}${fxSuffix}`;
     }
     renderVerdict(ctx.netWorth, goldValueBase, certValue, certRate);
   } catch (err) {

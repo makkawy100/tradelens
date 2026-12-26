@@ -285,8 +285,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 28px;
+  gap: 10px;
+  padding: 12px 22px;
   border-bottom: 1px solid var(--sidebar-border);
   position: sticky;
   top: 0;

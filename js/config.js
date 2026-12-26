@@ -22,22 +22,22 @@ export const STORAGE_KEYS = {
   goldHistoryCache: 'tradelens_gold_history_cache',
   certRate: 'tradelens_cert_rate',
   manualTx: 'tradelens_manual_tx',
-  userApiKey: 'tradelens_user_openrouter_key',
+  userApiKey: 'tradelens_user_ai_key',
 };
 
-// Same-origin API routes (`/api/ai`, `/api/price`, `/api/prices`, `/api/rates`) on Cloudflare Pages — zero personal domains exposed.
+// Same-origin API routes (`/api/ai`, `/api/price`, `/api/prices`, `/api/rates`) — zero third-party domains exposed.
 export const API_BASE = '';
 
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'SAR', 'AED'];
 export const DEFAULT_CURRENCY = 'EGP';
 
 export const FREE_MODELS = [
-  { id: 'openrouter/free', label: 'Auto Free Router (Recommended)' },
-  { id: 'google/gemma-4-26b-a4b-it:free', label: 'Gemma 4 26B' },
-  { id: 'google/gemma-4-31b-it:free', label: 'Gemma 4 31B' },
-  { id: 'nvidia/nemotron-3.5-lightning:free', label: 'Nemotron 3.5 Lightning' },
-  { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nemotron 3 Ultra 550B' },
-  { id: 'nvidia/nemotron-3.5-super-vl:free', label: 'Nemotron 3.5 Super VL' },
+  { id: 'auto', label: 'Auto (Recommended)', labelAr: 'تلقائي (موصى به)' },
+  { id: 'google/gemma-4-26b-a4b-it:free', label: 'Gemma 4 26B', labelAr: 'Gemma 4 26B' },
+  { id: 'google/gemma-4-31b-it:free', label: 'Gemma 4 31B', labelAr: 'Gemma 4 31B' },
+  { id: 'nvidia/nemotron-3.5-lightning:free', label: 'Nemotron 3.5 Lightning', labelAr: 'Nemotron 3.5 Lightning' },
+  { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nemotron 3 Ultra 550B', labelAr: 'Nemotron 3 Ultra 550B' },
+  { id: 'nvidia/nemotron-3.5-super-vl:free', label: 'Nemotron 3.5 Super VL', labelAr: 'Nemotron 3.5 Super VL' },
 ];
 
 export const SAVINGS_CACHE_MS = 15 * 60 * 1000;

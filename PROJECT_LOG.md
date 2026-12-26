@@ -112,6 +112,18 @@ tradelens/
 ### 2026-12-25 — `PROJECT_LOG.md` created
 - Added this living documentation file in the project root to track architecture, config, tests, deployments, open items, and every future change.
 
+### 2026-12-26 — AI Provider Privacy & Arabic RTL Fixes (Local `main`, pending push & deploy)
+- Removed all visible `OpenRouter`, `OPENROUTER_API_KEY`, and `sk-or-` references from the web UI (`index.html`, `js/config.js`, `js/i18n.js`, `js/pages/profile.js`, `js/services/ai.js`), keeping the upstream provider strictly server-side inside `_worker.js`.
+- Renamed client auto model ID from `'openrouter/free'` to `'auto'` (`تلقائي (موصى به)` / `Auto (Recommended)`) and mapped `'auto'` → `'openrouter/free'` inside `_worker.js` and `js/services/ai.js`.
+- Renamed `STORAGE_KEYS.userApiKey` to `'tradelens_user_ai_key'` and updated `#profileApiKeyInput` to use localized placeholder `apiKeyPlaceholder` and `dir="auto"`.
+- Fixed Arabic RTL bugs across Dashboard, Ledger, Positions, Savings, Profile, and Mobile:
+  - Added 19 matching EN/AR translation keys (`apiKeyPlaceholder`, Ledger action/placeholder/source keys, `printReportSub`, `savingsCertMeta*`, `savingsGoldMeta*`, `daysShort`) and removed raw `p.a.`/`y`/`DCA`/`xaus.com`/`RTL browser print view` leaks.
+  - Wrapped numeric deltas, hero pills (`-1.1%`), and `td.num` cells in explicit LTR BiDi isolation (`dir="ltr"` / `unicode-bidi: isolate`).
+  - Fixed `#profileLangBtn` showing the wrong language in AR mode by ordering `applyTheme()` after updating `#langToggleLabel` in `js/app.js`.
+  - Added `refreshModelSelectLabels()` and dynamic re-translation for `[data-ai-err="not-configured"]` cards on language switch.
+  - Tightened desktop `.topbar` padding/gap (`61px` single row at `1366px`, `0px` horizontal overflow at `390px` mobile AR RTL).
+- Verified: `rg` shows zero `OpenRouter`/`OPENROUTER_API_KEY`/`sk-or-` strings in UI/i18n/config/HTML; `node --test tests/tradelens.test.js` 16/16 pass; Playwright AR RTL check across 6 pages reported `leaks: []`, `overflowDiff: 0`, and mobile `diff: 0`.
+
 ### 2026-12-25 — Active OpenRouter Free Models & Reasoning Fix (Commit `4416b77` · Pages deploy `5f388484`)
 - Replaced 4 retired `:free` model IDs with OpenRouter's live free roster in `js/config.js`, `functions/api/ai.js`, and `_worker.js`.
 - Guaranteed automatic fallback + retry on `openrouter/free` even if a stale model is saved in `localStorage`.

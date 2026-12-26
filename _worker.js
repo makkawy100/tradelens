@@ -435,12 +435,13 @@ async function handleAi(request, env, url) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 6000) }));
   if (!clean.length) return json({ error: 'No valid messages.' }, 400);
 
-  const requested = Array.isArray(payload?.models) ? payload.models : [];
+  const requestedRaw = Array.isArray(payload?.models) ? payload.models : [];
+  const requested = requestedRaw.map((id) => (id === 'auto' ? 'openrouter/free' : id));
   const candidates = [];
   for (const id of [...requested, ...ALLOWED_MODELS]) {
     if (typeof id === 'string' && ALLOWED_SET.has(id) && !candidates.includes(id)) candidates.push(id);
   }
-  // Ensure openrouter/free is tried at least once without duplicating back-to-back calls
+  // Ensure auto router is tried at least once without duplicating back-to-back calls
   if (candidates[0] !== 'openrouter/free' && candidates[candidates.length - 1] !== 'openrouter/free') {
     candidates.push('openrouter/free');
   }

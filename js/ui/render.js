@@ -84,11 +84,12 @@ export function renderGreetingHero(stats, liveUpnlTotal = 0) {
       const pct = (delta / stats.netDeposits) * 100;
       const spanVal = document.createElement('span');
       spanVal.className = delta >= 0 ? 'profit' : 'loss';
+      spanVal.setAttribute('dir', 'ltr');
       spanVal.textContent = `${delta >= 0 ? '+' : ''}${fmt(delta)} (${fmtPct(pct)})`;
       const spanBase = document.createElement('span');
       spanBase.style.color = 'var(--text-muted)';
       spanBase.style.fontWeight = '600';
-      spanBase.textContent = ` ${t('fromAmount', fmt(stats.netDeposits))}`;
+      spanBase.textContent = ` ${t('fromAmount', `\u2066${fmt(stats.netDeposits)}\u2069`)}`;
       deltaEl.append(spanVal, spanBase);
     }
   }
@@ -97,21 +98,28 @@ export function renderGreetingHero(stats, liveUpnlTotal = 0) {
     badgesEl.textContent = '';
     const pfStr = Number.isFinite(stats.profitFactor) ? stats.profitFactor.toFixed(2) : '∞';
     const avgHoldStr = stats.cycles.length
-      ? (Math.round(stats.avgHoldingDays) === 0 ? t('intradayTag') : `${Math.round(stats.avgHoldingDays)}d`)
+      ? (Math.round(stats.avgHoldingDays) === 0 ? t('intradayTag') : t('daysShort', Math.round(stats.avgHoldingDays)))
       : '—';
-    [
-      t('badgeWinRate', `${stats.winRate.toFixed(1)}%`),
-      t('badgeProfitFactor', pfStr),
-      t('badgeCycles', stats.cycles.length),
-      `${t('statExpectancy')}: ${fmt(stats.expectancy || 0)}`,
-      `${t('statMaxDd')}: ${(stats.maxDrawdownPct || 0).toFixed(1)}%`,
-      `${t('statAvgHold')}: ${avgHoldStr}`,
-    ].forEach((txt) => {
+    const makePill = (label, value) => {
       const pill = document.createElement('span');
       pill.className = 'hero-pill';
-      pill.textContent = txt;
-      badgesEl.appendChild(pill);
-    });
+      pill.append(document.createTextNode(`${label}: `));
+      const num = document.createElement('span');
+      num.dir = 'ltr';
+      num.style.unicodeBidi = 'isolate';
+      num.textContent = value;
+      pill.appendChild(num);
+      return pill;
+    };
+    const pills = [
+      (() => { const p = document.createElement('span'); p.className = 'hero-pill'; p.textContent = t('badgeWinRate', `${stats.winRate.toFixed(1)}%`); return p; })(),
+      (() => { const p = document.createElement('span'); p.className = 'hero-pill'; p.textContent = t('badgeProfitFactor', pfStr); return p; })(),
+      (() => { const p = document.createElement('span'); p.className = 'hero-pill'; p.textContent = t('badgeCycles', stats.cycles.length); return p; })(),
+      makePill(t('statExpectancy'), fmt(stats.expectancy || 0)),
+      makePill(t('statMaxDd'), `${(stats.maxDrawdownPct || 0).toFixed(1)}%`),
+      (() => { const p = document.createElement('span'); p.className = 'hero-pill'; p.textContent = `${t('statAvgHold')}: ${avgHoldStr}`; return p; })(),
+    ];
+    pills.forEach((p) => badgesEl.appendChild(p));
   }
 }
 

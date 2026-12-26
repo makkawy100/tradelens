@@ -475,6 +475,11 @@ th.num, td.num {
   font-variant-numeric: tabular-nums;
 }
 
+td.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 td {
   border-bottom: 1px solid var(--border-color);
   font-weight: 600;

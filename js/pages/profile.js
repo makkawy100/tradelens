@@ -58,7 +58,7 @@ export function initProfilePage({ onCurrencyChange, onBaseCurrencyChange, onRest
     });
   }
 
-  // Optional local-only OpenRouter key for static-only hosting (rejects malformed keys instead of double-toasting)
+  // Optional local-only AI API key for static-only hosting
   const apiKeyInput = document.getElementById('profileApiKeyInput');
   const saveKeyBtn = document.getElementById('saveApiKeyBtn');
   const removeKeyBtn = document.getElementById('removeApiKeyBtn');
@@ -78,7 +78,7 @@ export function initProfilePage({ onCurrencyChange, onBaseCurrencyChange, onRest
       showToast(t('keyRemoved'), 'success');
       return;
     }
-    if (!val.startsWith('sk-or-')) {
+    if (!val.startsWith('sk-') || val.length < 12) {
       showToast(t('keyRejected'), 'error');
       return;
     }

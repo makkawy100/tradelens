@@ -98,12 +98,26 @@ function applyTheme(next) {
   syncProfileButtons();
 }
 
+function refreshModelSelectLabels() {
+  const modelSelect = document.getElementById('modelSelect');
+  if (!modelSelect) return;
+  const isAr = getLang() === 'ar';
+  Array.from(modelSelect.options).forEach((opt) => {
+    const meta = FREE_MODELS.find((m) => m.id === opt.value);
+    if (meta) opt.textContent = isAr && meta.labelAr ? meta.labelAr : meta.label;
+  });
+  modelSelect._cdController?.sync?.();
+}
+
 function refreshAllLabels() {
   applyTranslations();
-  applyTheme(document.documentElement.getAttribute('data-theme'));
 
   const langLabel = document.getElementById('langToggleLabel');
   if (langLabel) langLabel.textContent = getLang() === 'en' ? 'العربية' : 'English';
+
+  // Must run AFTER updating langToggleLabel so #profileLangBtn stays in sync!
+  applyTheme(document.documentElement.getAttribute('data-theme'));
+  refreshModelSelectLabels();
 
   const crumb = document.getElementById('pageCrumb');
   if (crumb && PAGE_TITLES[state.activePage]) crumb.textContent = t(PAGE_TITLES[state.activePage]);
@@ -115,6 +129,15 @@ function refreshAllLabels() {
   if (aiBtn && !state.aiBusy) {
     const hasAiResult = !document.getElementById('aiResponseContainer')?.classList.contains('hidden');
     aiBtn.textContent = t(hasAiResult ? 'aiReanalyze' : 'aiBtnText');
+  }
+
+  // Re-translate "AI not configured" card if currently visible
+  const aiErrCard = document.querySelector('#aiResponseContainer [data-ai-err="not-configured"]');
+  if (aiErrCard) {
+    const h4 = aiErrCard.querySelector('h4');
+    const p = aiErrCard.querySelector('p');
+    if (h4) h4.textContent = t('aiNoKeyTitle');
+    if (p) p.textContent = t('aiNoKeyMsg');
   }
 
   renderJournalHistory();
@@ -470,11 +493,13 @@ function appendChatMessage(role, text) {
 function renderAiError(container, err) {
   container.textContent = '';
   const card = document.createElement('div');
-  card.className = `insight-card ${err instanceof AiNotConfiguredError ? 'warn' : 'bad'}`;
+  const isNotConfigured = err instanceof AiNotConfiguredError;
+  card.className = `insight-card ${isNotConfigured ? 'warn' : 'bad'}`;
+  if (isNotConfigured) card.dataset.aiErr = 'not-configured';
   const title = document.createElement('h4');
-  title.textContent = err instanceof AiNotConfiguredError ? t('aiNoKeyTitle') : t('aiFailed');
+  title.textContent = isNotConfigured ? t('aiNoKeyTitle') : t('aiFailed');
   const p = document.createElement('p');
-  p.textContent = err instanceof AiNotConfiguredError ? t('aiNoKeyMsg') : (err?.message || 'Unknown error');
+  p.textContent = isNotConfigured ? t('aiNoKeyMsg') : (err?.message || 'Unknown error');
   card.append(title, p);
   container.appendChild(card);
 }

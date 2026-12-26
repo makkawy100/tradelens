@@ -1100,6 +1100,23 @@
   cursor: pointer;
 }
 
+/* ── RTL Numeric Bidi Isolation ── */
+.eq-value,
+.eq-delta,
+.kpi-card .value,
+.profile-stat-value,
+.savings-card-value,
+.period-badge,
+.day-chg {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.topbar .btn-ghost {
+  padding: 7px 11px;
+  font-size: 0.8rem;
+}
+
 /* ── Print / Arabic RTL PDF Support ── */
 @media print {
   body {
