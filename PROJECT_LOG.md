@@ -6,12 +6,14 @@
 
 ## Live Deployments
 
-- **Production (Cloudflare Pages):** https://tradelens-app.pages.dev *(no personal username in URL; same-origin `_worker.js`)*
-  - `GET /health` → service & AI configuration status
-  - `GET /api/price?symbol=<TICKER>` → live EGX & US stock quotes
-  - `POST /api/ai` → OpenRouter free-model proxy using encrypted `OPENROUTER_API_KEY` secret
-- **Source Repository (GitHub):** https://github.com/makkawy100/tradelens
-- **GitHub Pages Mirror:** https://makkawy100.github.io/tradelens/ *(static only; AI requires user-supplied key in Profile)*
+- **Production (Cloudflare Pages):** https://tradelens-app.pages.dev *(same-origin `_worker.js`; deploy `2ddd4c36` from commit `cf8418d`, `OPENROUTER_API_KEY` preserved)*
+  - `GET /health` → service & AI configuration status (`version: 3`, `aiConfigured: true`)
+  - `GET /api/price?symbol=<TICKER>` & `GET /api/prices?symbols=A,B` → live EGX & US stock quotes
+  - `GET /api/rates` → live gold spot & USD FX rates (plus `?history=1`)
+  - `POST /api/ai` → same-origin rate-limited AI proxy (server-only secret; zero provider name in web UI/headers)
+  - `GET /signals/` → integrated EGX Signals scanner (`data.js`, `data.json`, Lightweight Charts)
+- **Source Repository (GitHub):** https://github.com/makkawy100/tradelens *(pushed `cf8418d` on `main`, CI green)*
+- **GitHub Pages Mirror:** https://makkawy100.github.io/tradelens/ *(live `cf8418d`, incl. `/signals/`)*
 - **Legacy Standalone Worker:** `tradelens-api.makkawy100.workers.dev` *(superseded by same-origin `_worker.js` on `tradelens-app.pages.dev`; safe to delete from Cloudflare Dashboard when convenient)*
 
 ---
