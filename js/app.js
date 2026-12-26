@@ -671,7 +671,10 @@ function initApp() {
 
   // Sidebar navigation
   document.querySelectorAll('.side-item, #sideUserBtn').forEach((btn) => {
-    btn.addEventListener('click', () => switchPage(btn.dataset.page));
+    btn.addEventListener('click', () => {
+      if (!btn.dataset.page) return;
+      switchPage(btn.dataset.page);
+    });
   });
   document.querySelectorAll('.js-go-dashboard').forEach((btn) => {
     btn.addEventListener('click', () => switchPage('dashboard'));

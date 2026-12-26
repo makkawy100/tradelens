@@ -46,8 +46,12 @@ tradelens/
 │   └── pages/                    # savings.js, habits.js, notes.js, profile.js
 ├── functions/api/                # Cloudflare Pages Functions source (ai.js, price.js)
 ├── _worker.js                    # Production Pages Advanced Mode Worker (/health, /api/price, /api/ai)
-├── _headers                      # CSP & security headers
-├── wrangler.toml
+├── _routes.json                  # Bypass Worker invocations for static assets (including /signals/*)
+├── _headers                      # CSP & security headers (+ no-cache for /signals/ daily data)
+├── signals/                      # Built EGX Signals static app (index.html, data.js, data.json, static/)
+├── egx-signals/                  # EGX Signals Python generator, scripts, templates, static & unit tests
+├── wrangler.jsonc
+├── sw.js                         # Offline shell SW (v4; bypasses /signals/ for fresh daily data)
 ├── sample-statement.csv          # 1-click demo statement (EGX realistic trades)
 ├── README.md
 └── PROJECT_LOG.md                # This file — updated on every change
@@ -100,6 +104,20 @@ tradelens/
 ---
 
 ## Changelog
+
+### 2026-12-26 — EGX Signals Integration (`/signals/` + `egx-signals/`) (Local `main`, pending push & deploy)
+- Integrated the audited & hardened EGX Signals static scanner into TradeLens:
+  - Added cleaned source tree under `egx-signals/` (Python modules, providers, `export_static.py`, `scripts/daily_rebuild.sh`, `templates/`, `static/`, `config/`, `requirements.txt`, `README.md`, and `tests/test_egxsignals.py` — excluding duplicate `site/` and `__pycache__`).
+  - Mounted rebuilt static site at `signals/` (`index.html`, `data.js`, `data.json`, `static/style.css`, `static/static_app.js`, self-hosted Lightweight Charts v4.2.0).
+  - Replaced inline `window.__DATA__` script with external `./data.js` (`fetch('./data.json')` fallback) and converted all `/static/...` URLs to relative `./static/...` so TradeLens's strict `script-src 'self'` CSP remains untouched and both Cloudflare Pages (`/signals/`) and GitHub Pages (`/tradelens/signals/`) resolve cleanly.
+- Wired TradeLens navigation & platform config:
+  - `index.html`: added `<a href="./signals/" class="side-item" id="navSignalsLink">` inside `#sideNav`.
+  - `js/app.js`: guarded `.side-item` click handler with `if (!btn.dataset.page) return;` so anchor navigation doesn't overwrite `activePage`.
+  - `css/layout.css`: added `text-decoration: none;` to `.side-item`.
+  - `js/i18n.js`: added `navSignals` (`EGX Signals` / `إشارات البورصة`) with full EN/AR parity.
+  - `sw.js`: bumped cache to `tradelens-shell-v4` and bypassed scoped `./signals/` so daily market rebuilds stay fresh.
+  - `_headers`: kept strict global CSP unchanged and added `Cache-Control: no-cache` for `/signals/`, `/signals/index.html`, `/signals/data.json`, `/signals/data.js`, and `public, max-age=3600, must-revalidate` for `/signals/static/*`.
+  - `_routes.json`: unchanged (`include: ["/api/*", "/health"]`), so `/signals/*` never consumes Worker invocations.
 
 ### 2026-12-25 — v3.0 Full Upgrade Plan Implemented (P0–P3)
 - **CSV Fee Hardening (`js/csv.js`):** Replaced loose `.includes()` fee matching with exact allow-list + blocklist (fixes `Comment` = `"Order 12345"` parsed as fees `12,355`, `Account`, `Tax ID`), checked raw headers for `%` before normalization (fixes `Fee % = 0.5%` added as `0.5`), prevented summary `Total Fees` double-counting with `Commission`/`Tax`, added Windows-1256 (Arabic Excel) decoding fallback, and added `.csv`/10 MB upload guards (`js/app.js`).

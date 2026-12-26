@@ -1,0 +1,1106 @@
+/* Static EGX signals page: renders external data.js (or data.json fallback) safely under strict CSP. */
+(function () {
+  "use strict";
+
+  const TF_LABEL = { "1d": "يومي", "15m": "15 دقيقة", "1h": "ساعة" };
+  const CAIRO_TZ = "Africa/Cairo";
+  const MIXED_LTR_RE = /([A-Za-z][A-Za-z0-9._:/+-]*(?:\s+\d{1,2}:\d{2})?|[+-]?\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?|[+-]?\d+(?:[.,]\d+)?%?(?:×)?)/g;
+
+  let DATA = {};
+  const state = {
+    symbol: null,
+    chart: null,
+    candle: null,
+    volume: null,
+    ema20: null,
+    ema50: null,
+    priceLines: [],
+    resizeObserver: null,
+    isIntraday: false,
+    search: "",
+    trend: "all",
+    sortKey: "symbol",
+    sortDir: "asc",
+  };
+
+  function isObj(v) {
+    return v !== null && typeof v === "object" && !Array.isArray(v);
+  }
+
+  function isFiniteNum(v) {
+    if (v === null || v === undefined || v === "" || typeof v === "boolean") return false;
+    return Number.isFinite(Number(v));
+  }
+
+  function fmt(n, minFrac, maxFrac) {
+    if (!isFiniteNum(n)) return "—";
+    const opts = {
+      minimumFractionDigits: minFrac === undefined ? 2 : minFrac,
+      maximumFractionDigits: maxFrac === undefined ? 4 : maxFrac,
+    };
+    return Number(n).toLocaleString("en-US", opts);
+  }
+
+  function fmtPct(n) {
+    if (!isFiniteNum(n)) return "—";
+    const num = Number(n);
+    const sign = num > 0 ? "+" : "";
+    return `${sign}${fmt(num, 2, 2)}%`;
+  }
+
+  function fmtVol(n) {
+    if (!isFiniteNum(n)) return "—";
+    const num = Number(n);
+    if (num >= 1e6) return `${(num / 1e6).toFixed(2)}M`;
+    if (num >= 1e3) return `${(num / 1e3).toFixed(1)}K`;
+    return Math.round(num).toLocaleString("en-US");
+  }
+
+  function humanizeAge(minutes) {
+    if (!isFiniteNum(minutes)) return "غير معروف";
+    const m = Math.max(0, Math.round(Number(minutes)));
+    if (m < 60) return `${m} دقيقة`;
+    const h = Math.floor(m / 60);
+    const rm = m % 60;
+    if (h < 24) return `${h} ساعة` + (rm ? ` و${rm} دقيقة` : "");
+    const d = Math.floor(h / 24);
+    const rh = h % 24;
+    return `${d} يوم` + (rh ? ` و${rh} ساعة` : "");
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function bidi(text, cls) {
+    const node = document.createElement("bdi");
+    node.dir = "ltr";
+    if (cls) node.className = cls;
+    node.textContent = text === undefined || text === null ? "—" : String(text);
+    return node;
+  }
+
+  function appendMixedText(parent, text) {
+    const s = text === undefined || text === null ? "" : String(text);
+    if (!s) return;
+    let last = 0;
+    MIXED_LTR_RE.lastIndex = 0;
+    let m;
+    while ((m = MIXED_LTR_RE.exec(s)) !== null) {
+      if (m.index > last) {
+        parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+      }
+      parent.appendChild(bidi(m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) {
+      parent.appendChild(document.createTextNode(s.slice(last)));
+    }
+  }
+
+  function clearNode(node) {
+    while (node && node.firstChild) {
+      node.removeChild(node.firstChild);
+    }
+  }
+
+  function safeDecodeHash() {
+    try {
+      const raw = window.location.hash || "";
+      return decodeURIComponent(raw.startsWith("#") ? raw.slice(1) : raw).trim().toUpperCase();
+    } catch (_err) {
+      return "";
+    }
+  }
+
+  function maybeShowBackLink() {
+    const link = document.getElementById("back-to-tradelens");
+    if (!link) return;
+    const path = window.location.pathname || "";
+    link.hidden = !/\/signals(\/|$)/.test(path);
+  }
+
+  function showError(message) {
+    const panel = document.getElementById("error-panel");
+    if (!panel) return;
+    clearNode(panel);
+    panel.appendChild(el("strong", null, "تنبيه: "));
+    panel.appendChild(document.createTextNode(message));
+    panel.hidden = false;
+  }
+
+  function hideError() {
+    const panel = document.getElementById("error-panel");
+    if (!panel) return;
+    panel.hidden = true;
+    clearNode(panel);
+  }
+
+  function createCairoFormatters() {
+    let fullFmt = null;
+    let dateFmt = null;
+    let monthFmt = null;
+    let timeFmt = null;
+    try {
+      fullFmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: CAIRO_TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
+      dateFmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: CAIRO_TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      monthFmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: CAIRO_TZ,
+        year: "numeric",
+        month: "2-digit",
+      });
+      timeFmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: CAIRO_TZ,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
+    } catch (_err) {
+      // Fallback handled below via UTC ISO slices.
+    }
+
+    function toDate(time) {
+      if (isFiniteNum(time)) return new Date(Number(time) * 1000);
+      if (isObj(time) && isFiniteNum(time.year) && isFiniteNum(time.month) && isFiniteNum(time.day)) {
+        return new Date(Date.UTC(Number(time.year), Number(time.month) - 1, Number(time.day)));
+      }
+      if (typeof time === "string") {
+        const parsed = new Date(time);
+        if (!Number.isNaN(parsed.getTime())) return parsed;
+      }
+      return null;
+    }
+
+    function formatDate(d) {
+      if (!d) return "";
+      if (dateFmt) {
+        const parts = dateFmt.formatToParts(d);
+        const y = (parts.find((p) => p.type === "year") || {}).value;
+        const m = (parts.find((p) => p.type === "month") || {}).value;
+        const day = (parts.find((p) => p.type === "day") || {}).value;
+        if (y && m && day) return `${y}-${m}-${day}`;
+      }
+      return d.toISOString().slice(0, 10);
+    }
+
+    function formatDateTime(d) {
+      if (!d) return "";
+      if (fullFmt) {
+        const parts = fullFmt.formatToParts(d);
+        const y = (parts.find((p) => p.type === "year") || {}).value;
+        const m = (parts.find((p) => p.type === "month") || {}).value;
+        const day = (parts.find((p) => p.type === "day") || {}).value;
+        let hr = (parts.find((p) => p.type === "hour") || {}).value;
+        const min = (parts.find((p) => p.type === "minute") || {}).value;
+        if (hr === "24") hr = "00";
+        if (y && m && day && hr && min) return `${y}-${m}-${day} ${hr}:${min}`;
+      }
+      return d.toISOString().slice(0, 16).replace("T", " ");
+    }
+
+    function formatTime(d) {
+      if (!d) return "";
+      if (timeFmt) {
+        const s = timeFmt.format(d);
+        return s.startsWith("24:") ? `00:${s.slice(3)}` : s;
+      }
+      return d.toISOString().slice(11, 16);
+    }
+
+    function formatTick(time, tickMarkType) {
+      const d = toDate(time);
+      if (!d) return "";
+      // LightweightCharts TickMarkType: 0=Year, 1=Month, 2=DayOfMonth, 3=Time, 4=TimeWithSeconds
+      if (tickMarkType === 0) {
+        return formatDate(d).slice(0, 4);
+      }
+      if (tickMarkType === 1) {
+        if (monthFmt) {
+          const parts = monthFmt.formatToParts(d);
+          const y = (parts.find((p) => p.type === "year") || {}).value;
+          const m = (parts.find((p) => p.type === "month") || {}).value;
+          if (y && m) return `${y}-${m}`;
+        }
+        return formatDate(d).slice(0, 7);
+      }
+      if (state.isIntraday && (tickMarkType === 3 || tickMarkType === 4)) {
+        return formatTime(d);
+      }
+      return formatDate(d).slice(5);
+    }
+
+    function formatCrosshair(time) {
+      const d = toDate(time);
+      if (!d) return "";
+      return state.isIntraday ? formatDateTime(d) : formatDate(d);
+    }
+
+    return { formatTick, formatCrosshair };
+  }
+
+  const cairoFmt = createCairoFormatters();
+
+  function renderStatus() {
+    const pills = document.getElementById("status-pills");
+    clearNode(pills);
+    const market = isObj(DATA.market) ? DATA.market : {};
+    const sources = isObj(DATA.sources) ? DATA.sources : {};
+    const daily = isObj(sources.daily) ? sources.daily : {};
+    const intraday = isObj(sources.intraday) ? sources.intraday : {};
+    const symbols = Array.isArray(DATA.symbols) ? DATA.symbols : [];
+    const failed = Array.isArray(DATA.failed) ? DATA.failed : [];
+
+    const marketPill = el("span", `pill ${market.is_open ? "open" : "closed"}`);
+    const marketLabel = market.label || "حالة السوق غير متاحة";
+    if (market.detail) {
+      appendMixedText(marketPill, `${marketLabel} · ${market.detail}`);
+    } else {
+      marketPill.textContent = marketLabel;
+    }
+    pills.appendChild(marketPill);
+
+    const dailyPill = el("span", "pill");
+    appendMixedText(dailyPill, `يومي: ${daily.provider || "—"} · إغلاق`);
+    pills.appendChild(dailyPill);
+
+    if (intraday.available) {
+      const intraPill = el("span", "pill delay");
+      appendMixedText(
+        intraPill,
+        `15 دقيقة: ${intraday.provider || "—"} · متأخر ${isFiniteNum(intraday.delay_minutes) ? intraday.delay_minutes : "—"} دقيقة`
+      );
+      pills.appendChild(intraPill);
+    } else {
+      pills.appendChild(el("span", "pill muted", "15 دقيقة: مش متاح"));
+    }
+
+    pills.appendChild(el("span", "pill muted", `${symbols.length} سهم`));
+    if (failed.length) {
+      pills.appendChild(el("span", "pill delay", `تعذّر تحديث ${failed.length} سهم`));
+    }
+
+    const fresh = isObj(DATA.freshness) ? DATA.freshness : {};
+    const delayTitle = document.getElementById("delay-title");
+    delayTitle.textContent = intraday.available ? "البيانات متأخرة." : "بيانات إغلاق يومي.";
+
+    const delayText = document.getElementById("delay-text");
+    clearNode(delayText);
+    const segments = [];
+    segments.push(`آخر شمعة يومية: ${fresh.bar_time_label || "—"} (عمرها ${humanizeAge(fresh.bar_age_minutes)})`);
+    if (intraday.available) {
+      segments.push(`إطار 15 دقيقة من ${intraday.provider || "مصدر خارجي"}`);
+    } else if (intraday.reason) {
+      segments.push(`إطار 15 دقيقة غير متاح: ${intraday.reason}`);
+    } else {
+      segments.push("إطار 15 دقيقة غير متاح");
+    }
+    appendMixedText(delayText, " " + segments.join(" · "));
+
+    const marketBar = document.getElementById("market-bar");
+    marketBar.textContent = fresh.bar_time_label || "—";
+    document.getElementById("market-age").textContent = `عمرها ${humanizeAge(fresh.bar_age_minutes)}`;
+
+    const disclaimerEl = document.getElementById("disclaimer-text");
+    if (disclaimerEl && DATA.disclaimer) {
+      disclaimerEl.textContent = String(DATA.disclaimer);
+    }
+
+    const footerNote = document.getElementById("footer-note");
+    if (footerNote && DATA.generated_at_label) {
+      clearNode(footerNote);
+      footerNote.appendChild(document.createTextNode("المصدر: "));
+      footerNote.appendChild(bidi(daily.provider === "yahoo" || !daily.provider ? "Yahoo Finance" : daily.provider));
+      footerNote.appendChild(document.createTextNode("، شموع إغلاق يومي. "));
+      if (intraday.available) {
+        footerNote.appendChild(document.createTextNode("إطار 15 دقيقة من "));
+        footerNote.appendChild(bidi(intraday.provider || "مصدر مرخّص"));
+        footerNote.appendChild(document.createTextNode(" متأخر "));
+        footerNote.appendChild(bidi(String(isFiniteNum(intraday.delay_minutes) ? intraday.delay_minutes : "—")));
+        footerNote.appendChild(document.createTextNode(" دقيقة. "));
+      } else {
+        footerNote.appendChild(
+          document.createTextNode("إطار 15 دقيقة غير متاح في النسخة الحالية لأن مفيش مصدر مجاني لبيانات 15 دقيقة بيسمح بالوصول الآلي. ")
+        );
+      }
+      footerNote.appendChild(document.createTextNode("آخر تحديث للبيانات: "));
+      const gen = bidi(String(DATA.generated_at_label));
+      gen.id = "generated-at";
+      footerNote.appendChild(gen);
+      footerNote.appendChild(document.createTextNode("."));
+    }
+  }
+
+  function renderSignals() {
+    const container = document.getElementById("signals");
+    clearNode(container);
+    const meta = document.getElementById("signals-meta");
+    const signals = Array.isArray(DATA.signals) ? DATA.signals : [];
+    const timeframes = Array.isArray(DATA.timeframes) ? DATA.timeframes : [];
+    const missing = timeframes.filter((t) => isObj(t) && !t.available);
+    meta.textContent = `${signals.length} إشارة · ${
+      missing.length
+        ? "إطار ناقص: " + missing.map((m) => TF_LABEL[m.timeframe] || m.timeframe || "—").join("، ")
+        : "كل الإطارات متاحة"
+    }`;
+
+    if (!signals.length) {
+      const box = el("div", "empty");
+      box.appendChild(el("div", null, "مفيش إشارة مكتملة الشروط على شمعة آخر جلسة."));
+      const explain = el("div", null);
+      appendMixedText(
+        explain,
+        "القاعدة: لازم قاعدتين فنيتين على الأقل (كسر نطاق بحجم، تقاطع EMA20/50، تقاطع MACD، خروج RSI من تشبع) يتفقوا على نفس الاتجاه. لو قاعدة واحدة بس اتطابقت، مفيش إشارة."
+      );
+      box.appendChild(explain);
+      container.appendChild(box);
+      return;
+    }
+
+    signals.forEach((signal) => {
+      if (!isObj(signal)) return;
+      const dir = signal.direction === "up" ? "up" : "down";
+      const sym = String(signal.symbol || "—");
+      const card = el("article", `card ${dir}`);
+      if (state.symbol && sym === state.symbol) card.classList.add("is-selected");
+      card.dataset.symbol = sym;
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", `عرض شارت ${sym} — إشارة ${dir === "up" ? "صعود" : "هبوط"}`);
+
+      const head = el("div", "card-head");
+      head.appendChild(bidi(sym, "sym"));
+      head.appendChild(el("span", `dir ${dir}`, dir === "up" ? "صعود" : "هبوط"));
+      card.appendChild(head);
+
+      const barLine = el("div", "bar-line");
+      appendMixedText(barLine, `${signal.timeframe || "—"} · الشمعة `);
+      const bTime = el("b", null);
+      bTime.appendChild(bidi(signal.bar_time_label || "—"));
+      barLine.appendChild(bTime);
+      barLine.appendChild(el("span", "age", ` · عمرها ${humanizeAge(signal.bar_age_minutes)}`));
+      if (isFiniteNum(signal.delay_minutes)) {
+        barLine.appendChild(el("span", null, ` · تأخير المصدر ${signal.delay_minutes} دقيقة`));
+      }
+      card.appendChild(barLine);
+
+      const levels = el("div", "levels");
+      [
+        ["السعر", fmt(signal.price)],
+        ["دخول", fmt(signal.entry)],
+        ["وقف", fmt(signal.stop)],
+        ["هدف 1", fmt(signal.target1)],
+        ["هدف 2", fmt(signal.target2)],
+        ["R:R", isFiniteNum(signal.risk_reward) ? fmt(signal.risk_reward, 2, 2) : "—"],
+      ].forEach(([label, value]) => {
+        const row = el("div");
+        const labelEl = el("span", null);
+        if (label === "R:R") {
+          labelEl.appendChild(bidi(label));
+        } else {
+          labelEl.textContent = label;
+        }
+        row.appendChild(labelEl);
+        row.appendChild(bidi(value));
+        levels.appendChild(row);
+      });
+      card.appendChild(levels);
+
+      const ruleList = Array.isArray(signal.rules) ? signal.rules : [];
+      if (ruleList.length) {
+        const rules = el("ul", "rules");
+        ruleList.forEach((rule) => {
+          const li = el("li", null);
+          li.appendChild(document.createTextNode("• "));
+          appendMixedText(li, isObj(rule) ? rule.detail || rule.name || "" : String(rule));
+          rules.appendChild(li);
+        });
+        card.appendChild(rules);
+      }
+
+      const chips = el("div", "chips");
+      const ind = isObj(signal.indicators) ? signal.indicators : {};
+      if (isFiniteNum(ind.rsi14)) {
+        const c = el("span", "chip");
+        c.appendChild(bidi(`RSI ${Math.round(Number(ind.rsi14))}`));
+        chips.appendChild(c);
+      }
+      if (isFiniteNum(ind.atr14)) {
+        const c = el("span", "chip");
+        c.appendChild(bidi(`ATR ${fmt(ind.atr14)}`));
+        chips.appendChild(c);
+      }
+      if (isFiniteNum(ind.resistance_20)) {
+        const c = el("span", "chip");
+        c.appendChild(document.createTextNode("مقاومة "));
+        c.appendChild(bidi(fmt(ind.resistance_20)));
+        chips.appendChild(c);
+      }
+      if (isFiniteNum(ind.support_20)) {
+        const c = el("span", "chip");
+        c.appendChild(document.createTextNode("دعم "));
+        c.appendChild(bidi(fmt(ind.support_20)));
+        chips.appendChild(c);
+      }
+      if (isFiniteNum(signal.confirmations)) {
+        chips.appendChild(el("span", "chip", `${signal.confirmations} تأكيد`));
+      }
+      if (signal.is_stale) {
+        chips.appendChild(el("span", "chip warn", "شمعة قديمة"));
+      }
+      card.appendChild(chips);
+
+      const activate = () => selectSymbol(sym, true);
+      card.addEventListener("click", activate);
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          activate();
+        }
+      });
+      container.appendChild(card);
+    });
+  }
+
+  function getSortValue(row, key) {
+    if (!isObj(row)) return null;
+    const val = row[key];
+    if (key === "symbol" || key === "trend" || key === "bar_time_label") {
+      return val === null || val === undefined || val === "" ? null : String(val);
+    }
+    return isFiniteNum(val) ? Number(val) : null;
+  }
+
+  function getFilteredQuotes() {
+    const quotes = Array.isArray(DATA.quotes) ? DATA.quotes.filter(isObj) : [];
+    const q = state.search.trim().toLowerCase();
+    const filtered = quotes.filter((row) => {
+      if (state.trend !== "all" && row.trend !== state.trend) return false;
+      if (q) {
+        const sym = String(row.symbol || "").toLowerCase();
+        const trend = String(row.trend || "").toLowerCase();
+        if (!sym.includes(q) && !trend.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const dir = state.sortDir === "desc" ? -1 : 1;
+    const key = state.sortKey;
+    filtered.sort((a, b) => {
+      const va = getSortValue(a, key);
+      const vb = getSortValue(b, key);
+      if (va === null && vb === null) {
+        return String(a.symbol || "").localeCompare(String(b.symbol || ""), "en");
+      }
+      if (va === null) return 1; // Always push nulls last
+      if (vb === null) return -1;
+      if (typeof va === "string" && typeof vb === "string") {
+        const cmp = va.localeCompare(vb, key === "trend" ? "ar" : "en");
+        return cmp !== 0 ? cmp * dir : String(a.symbol || "").localeCompare(String(b.symbol || ""), "en");
+      }
+      const cmp = va - vb;
+      return cmp !== 0 ? cmp * dir : String(a.symbol || "").localeCompare(String(b.symbol || ""), "en");
+    });
+    return filtered;
+  }
+
+  function updateSortHeaders() {
+    document.querySelectorAll("#quotes thead th").forEach((th) => {
+      const btn = th.querySelector(".sort-btn");
+      if (!btn) return;
+      const key = btn.dataset.sort;
+      const ind = btn.querySelector(".sort-indicator");
+      if (key === state.sortKey) {
+        th.setAttribute("aria-sort", state.sortDir === "asc" ? "ascending" : "descending");
+        if (ind) ind.textContent = state.sortDir === "asc" ? "▲" : "▼";
+      } else {
+        th.setAttribute("aria-sort", "none");
+        if (ind) ind.textContent = "";
+      }
+    });
+  }
+
+  function renderQuotes() {
+    const tbody = document.querySelector("#quotes tbody");
+    clearNode(tbody);
+    const totalQuotes = Array.isArray(DATA.quotes) ? DATA.quotes.length : 0;
+    const rows = getFilteredQuotes();
+    const meta = document.getElementById("quotes-meta");
+    if (rows.length !== totalQuotes) {
+      meta.textContent = `${rows.length} من ${totalQuotes} سهم · مصدر يومي`;
+    } else {
+      meta.textContent = `${totalQuotes} سهم · مصدر يومي`;
+    }
+    updateSortHeaders();
+
+    if (!rows.length) {
+      const tr = document.createElement("tr");
+      const td = el(
+        "td",
+        "empty-cell",
+        totalQuotes === 0 ? "لا توجد أسعار متاحة حاليًا." : "لا توجد أسهم مطابقة لخيارات البحث أو التصفية."
+      );
+      td.colSpan = 8;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    rows.forEach((row) => {
+      const sym = String(row.symbol || "—");
+      const tr = document.createElement("tr");
+      tr.className = "row";
+      if (state.symbol && sym === state.symbol) {
+        tr.classList.add("is-selected");
+        tr.setAttribute("aria-current", "true");
+      }
+      tr.dataset.symbol = sym;
+      tr.tabIndex = 0;
+
+      const symCell = el("td", "sym-cell");
+      symCell.appendChild(bidi(sym));
+      tr.appendChild(symCell);
+
+      const closeCell = el("td", "num");
+      closeCell.appendChild(bidi(fmt(row.last_close)));
+      tr.appendChild(closeCell);
+
+      const change = row.change_pct;
+      const changeCls = !isFiniteNum(change)
+        ? "muted-text"
+        : Number(change) > 0
+          ? "up-text"
+          : Number(change) < 0
+            ? "down-text"
+            : "muted-text";
+      const changeCell = el("td", `num ${changeCls}`);
+      changeCell.appendChild(bidi(fmtPct(change)));
+      tr.appendChild(changeCell);
+
+      const trendCls = row.trend === "صاعد" ? "up-text" : row.trend === "هابط" ? "down-text" : "muted-text";
+      tr.appendChild(el("td", trendCls, row.trend || "—"));
+
+      const rsiCell = el("td", "num");
+      rsiCell.appendChild(bidi(isFiniteNum(row.rsi14) ? String(Math.round(Number(row.rsi14))) : "—"));
+      tr.appendChild(rsiCell);
+
+      const timeCell = el("td", "date-cell");
+      timeCell.appendChild(bidi(row.bar_time_label || "—"));
+      tr.appendChild(timeCell);
+
+      tr.appendChild(el("td", "age-cell", humanizeAge(row.bar_age_minutes)));
+
+      const delayCell = el("td", null);
+      const delayLabel = row.interval === "1d"
+        ? "إغلاق يومي"
+        : isFiniteNum(row.delay_minutes)
+          ? `${row.delay_minutes} دقيقة`
+          : "—";
+      delayCell.appendChild(el("span", `badge ${row.is_stale ? "stale" : ""}`, delayLabel));
+      tr.appendChild(delayCell);
+
+      const activate = () => selectSymbol(sym, true);
+      tr.addEventListener("click", activate);
+      tr.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          activate();
+        }
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateSelectionHighlights() {
+    document.querySelectorAll("#signals .card").forEach((card) => {
+      card.classList.toggle("is-selected", Boolean(state.symbol && card.dataset.symbol === state.symbol));
+    });
+    document.querySelectorAll("#quotes tbody tr.row").forEach((tr) => {
+      const selected = Boolean(state.symbol && tr.dataset.symbol === state.symbol);
+      tr.classList.toggle("is-selected", selected);
+      if (selected) tr.setAttribute("aria-current", "true");
+      else tr.removeAttribute("aria-current");
+    });
+  }
+
+  function getAvailableSymbols() {
+    const syms = Array.isArray(DATA.symbols) ? DATA.symbols : [];
+    const charts = isObj(DATA.charts) ? DATA.charts : {};
+    const out = syms.slice();
+    Object.keys(charts).forEach((k) => {
+      if (!out.includes(k)) out.push(k);
+    });
+    return out;
+  }
+
+  function renderOptions() {
+    const select = document.getElementById("symbol-select");
+    clearNode(select);
+    const symbols = getAvailableSymbols();
+    if (!symbols.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "لا توجد أسهم";
+      select.appendChild(opt);
+      select.disabled = true;
+      state.symbol = null;
+      return;
+    }
+    select.disabled = false;
+    symbols.forEach((symbol) => {
+      const option = document.createElement("option");
+      option.value = symbol;
+      option.textContent = symbol;
+      select.appendChild(option);
+    });
+    const hash = safeDecodeHash();
+    state.symbol = symbols.includes(hash) ? hash : symbols[0];
+    select.value = state.symbol;
+  }
+
+  function showChartMessage(msg) {
+    const box = document.getElementById("chart-empty");
+    if (!box) return;
+    box.textContent = msg;
+    box.hidden = false;
+  }
+
+  function hideChartMessage() {
+    const box = document.getElementById("chart-empty");
+    if (!box) return;
+    box.hidden = true;
+    box.textContent = "";
+  }
+
+  function sanitizeBars(rawBars) {
+    if (!Array.isArray(rawBars)) return [];
+    const byTime = new Map();
+    for (let i = 0; i < rawBars.length; i += 1) {
+      const b = rawBars[i];
+      if (!isObj(b)) continue;
+      if (!isFiniteNum(b.time) || !isFiniteNum(b.open) || !isFiniteNum(b.high) || !isFiniteNum(b.low) || !isFiniteNum(b.close)) {
+        continue;
+      }
+      const time = Number(b.time);
+      const open = Number(b.open);
+      const high = Number(b.high);
+      const low = Number(b.low);
+      const close = Number(b.close);
+      if (high < low || close <= 0) continue;
+      const volume = isFiniteNum(b.volume) && Number(b.volume) >= 0 ? Number(b.volume) : null;
+      byTime.set(time, { time, open, high, low, close, volume });
+    }
+    return Array.from(byTime.values()).sort((a, b) => a.time - b.time);
+  }
+
+  function sanitizeLine(rawPoints) {
+    if (!Array.isArray(rawPoints)) return [];
+    const byTime = new Map();
+    for (let i = 0; i < rawPoints.length; i += 1) {
+      const p = rawPoints[i];
+      if (!isObj(p) || !isFiniteNum(p.time) || !isFiniteNum(p.value)) continue;
+      const time = Number(p.time);
+      byTime.set(time, { time, value: Number(p.value) });
+    }
+    return Array.from(byTime.values()).sort((a, b) => a.time - b.time);
+  }
+
+  function clearPriceLines() {
+    if (!state.candle || !state.priceLines.length) {
+      state.priceLines = [];
+      return;
+    }
+    state.priceLines.forEach((pl) => {
+      try {
+        state.candle.removePriceLine(pl);
+      } catch (_err) {
+        // Ignore already-removed lines.
+      }
+    });
+    state.priceLines = [];
+  }
+
+  function buildChart() {
+    if (state.chart) return true;
+    if (!window.LightweightCharts || typeof window.LightweightCharts.createChart !== "function") {
+      showChartMessage("تعذّر تحميل مكتبة الشارت. يمكنك متابعة جدول الأسعار والإشارات أعلاه.");
+      return false;
+    }
+    const container = document.getElementById("chart");
+    clearNode(container);
+    const width = container.clientWidth || container.parentElement.clientWidth || 320;
+    const height = window.innerWidth <= 640 ? 300 : 380;
+    const chart = window.LightweightCharts.createChart(container, {
+      layout: { background: { color: "#121a24" }, textColor: "#8fa3b8" },
+      grid: { vertLines: { color: "#1b2733" }, horzLines: { color: "#1b2733" } },
+      rightPriceScale: { borderColor: "#22303f" },
+      timeScale: {
+        borderColor: "#22303f",
+        timeVisible: state.isIntraday,
+        secondsVisible: false,
+        fixLeftEdge: true,
+        rightOffset: 2,
+        tickMarkFormatter: cairoFmt.formatTick,
+      },
+      localization: {
+        timeFormatter: cairoFmt.formatCrosshair,
+      },
+      crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
+      height,
+      width,
+    });
+
+    state.volume = chart.addHistogramSeries({
+      priceFormat: { type: "volume" },
+      priceScaleId: "volume",
+      lastValueVisible: false,
+      priceLineVisible: false,
+    });
+    chart.priceScale("volume").applyOptions({
+      scaleMargins: { top: 0.8, bottom: 0 },
+    });
+
+    state.candle = chart.addCandlestickSeries({
+      upColor: "#2fbf71",
+      downColor: "#e5484d",
+      borderUpColor: "#2fbf71",
+      borderDownColor: "#e5484d",
+      wickUpColor: "#2fbf71",
+      wickDownColor: "#e5484d",
+    });
+    state.candle.priceScale().applyOptions({
+      scaleMargins: { top: 0.08, bottom: 0.24 },
+    });
+
+    state.ema20 = chart.addLineSeries({
+      color: "#4a9eff",
+      lineWidth: 2,
+      priceLineVisible: false,
+      lastValueVisible: false,
+    });
+    state.ema50 = chart.addLineSeries({
+      color: "#f5a524",
+      lineWidth: 2,
+      priceLineVisible: false,
+      lastValueVisible: false,
+    });
+    state.chart = chart;
+
+    if (typeof ResizeObserver === "function") {
+      if (state.resizeObserver) state.resizeObserver.disconnect();
+      state.resizeObserver = new ResizeObserver(() => {
+        if (!state.chart) return;
+        const w = container.clientWidth;
+        const h = window.innerWidth <= 640 ? 300 : 380;
+        if (w > 0) state.chart.applyOptions({ width: w, height: h });
+      });
+      state.resizeObserver.observe(container);
+    }
+    return true;
+  }
+
+  function destroyChart() {
+    clearPriceLines();
+    if (state.resizeObserver) {
+      state.resizeObserver.disconnect();
+      state.resizeObserver = null;
+    }
+    if (state.chart) {
+      try {
+        state.chart.remove();
+      } catch (_err) {
+        // Ignore teardown errors.
+      }
+      state.chart = null;
+      state.candle = null;
+      state.volume = null;
+      state.ema20 = null;
+      state.ema50 = null;
+    }
+  }
+
+  function renderChartStats(symbol, chartData) {
+    const stats = document.getElementById("chart-stats");
+    if (!stats) return;
+    clearNode(stats);
+    if (!symbol) return;
+
+    const quote = (Array.isArray(DATA.quotes) ? DATA.quotes : []).find((q) => isObj(q) && q.symbol === symbol) || {};
+    const close = isFiniteNum(chartData.last_close) ? chartData.last_close : quote.last_close;
+    const change = isFiniteNum(chartData.change_pct) ? chartData.change_pct : quote.change_pct;
+    const trend = quote.trend || null;
+
+    stats.appendChild(bidi(symbol, "stat-sym"));
+    if (isFiniteNum(close)) {
+      stats.appendChild(bidi(fmt(close), "stat-price"));
+    }
+    if (isFiniteNum(change)) {
+      const cls = Number(change) > 0 ? "up-text" : Number(change) < 0 ? "down-text" : "muted-text";
+      stats.appendChild(bidi(fmtPct(change), `stat-change ${cls}`));
+    }
+    if (trend) {
+      const tCls = trend === "صاعد" ? "up" : "down";
+      stats.appendChild(el("span", `dir ${tCls} stat-trend`, trend));
+    }
+  }
+
+  function drawChart() {
+    const symbol = state.symbol;
+    const charts = isObj(DATA.charts) ? DATA.charts : {};
+    const chartData = symbol && isObj(charts[symbol]) ? charts[symbol] : null;
+    const ageEl = document.getElementById("chart-age");
+    const noteEl = document.getElementById("chart-note");
+
+    if (!symbol || !chartData) {
+      if (state.chart) {
+        clearPriceLines();
+        state.candle.setData([]);
+        state.volume.setData([]);
+        state.ema20.setData([]);
+        state.ema50.setData([]);
+      }
+      renderChartStats(null, {});
+      ageEl.textContent = "—";
+      noteEl.textContent = symbol ? `لا توجد بيانات شارت متاحة للسهم ${symbol}.` : "لا توجد بيانات شارت متاحة حاليًا.";
+      showChartMessage(noteEl.textContent);
+      return;
+    }
+
+    const interval = String(chartData.interval || "1d");
+    state.isIntraday = interval.endsWith("m") || interval.endsWith("h");
+    renderChartStats(symbol, chartData);
+
+    const bars = sanitizeBars(chartData.bars);
+    const ema20 = sanitizeLine(chartData.ema20);
+    const ema50 = sanitizeLine(chartData.ema50);
+
+    ageEl.textContent = "";
+    ageEl.appendChild(document.createTextNode("آخر شمعة "));
+    ageEl.appendChild(bidi(chartData.bar_time_label || "—"));
+    ageEl.appendChild(document.createTextNode(` · عمرها ${humanizeAge(chartData.bar_age_minutes)}`));
+
+    clearNode(noteEl);
+    noteEl.appendChild(bidi(symbol));
+    noteEl.appendChild(document.createTextNode(` · ${TF_LABEL[interval] || interval} · `));
+    noteEl.appendChild(bidi(chartData.source || "—"));
+    noteEl.appendChild(document.createTextNode(` · ${bars.length} شمعة · `));
+    const d20 = el("span", "legend-item");
+    d20.appendChild(el("span", "legend-dot ema20"));
+    d20.appendChild(bidi("EMA20"));
+    noteEl.appendChild(d20);
+    noteEl.appendChild(document.createTextNode(" · "));
+    const d50 = el("span", "legend-item");
+    d50.appendChild(el("span", "legend-dot ema50"));
+    d50.appendChild(bidi("EMA50"));
+    noteEl.appendChild(d50);
+    noteEl.appendChild(document.createTextNode(" · "));
+    const dv = el("span", "legend-item");
+    dv.appendChild(el("span", "legend-dot vol"));
+    const lastVol = bars.length && bars[bars.length - 1].volume !== null ? bars[bars.length - 1].volume : null;
+    dv.appendChild(document.createTextNode("الحجم"));
+    if (lastVol !== null) {
+      dv.appendChild(document.createTextNode(" "));
+      dv.appendChild(bidi(fmtVol(lastVol)));
+    }
+    noteEl.appendChild(dv);
+
+    if (!buildChart()) return;
+
+    state.chart.applyOptions({
+      timeScale: { timeVisible: state.isIntraday },
+    });
+
+    if (!bars.length) {
+      clearPriceLines();
+      state.candle.setData([]);
+      state.volume.setData([]);
+      state.ema20.setData([]);
+      state.ema50.setData([]);
+      showChartMessage(`لا توجد شموع صالحة لعرض السهم ${symbol}.`);
+      return;
+    }
+
+    hideChartMessage();
+    state.candle.setData(
+      bars.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }))
+    );
+    const volumeBars = bars
+      .filter((b) => b.volume !== null)
+      .map((b) => ({
+        time: b.time,
+        value: b.volume,
+        color: b.close >= b.open ? "rgba(47, 191, 113, 0.28)" : "rgba(229, 72, 77, 0.28)",
+      }));
+    state.volume.setData(volumeBars);
+    state.ema20.setData(ema20);
+    state.ema50.setData(ema50);
+
+    clearPriceLines();
+    const signal = (Array.isArray(DATA.signals) ? DATA.signals : []).find(
+      (s) => isObj(s) && s.symbol === symbol
+    );
+    if (signal) {
+      const lineDefs = [
+        [signal.entry, "#4a9eff", "دخول"],
+        [signal.stop, "#e5484d", "وقف"],
+        [signal.target1, "#2fbf71", "هدف 1"],
+      ];
+      lineDefs.forEach(([price, color, title]) => {
+        if (!isFiniteNum(price)) return;
+        const pl = state.candle.createPriceLine({
+          price: Number(price),
+          color,
+          lineWidth: 1,
+          lineStyle: window.LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          title,
+        });
+        state.priceLines.push(pl);
+      });
+    }
+
+    try {
+      state.chart.timeScale().fitContent();
+    } catch (_err) {
+      // Single-bar or zero-width edge cases.
+    }
+  }
+
+  function selectSymbol(symbol, scrollToChart) {
+    if (!symbol) return;
+    const symbols = getAvailableSymbols();
+    if (!symbols.includes(symbol)) return;
+    state.symbol = symbol;
+    const select = document.getElementById("symbol-select");
+    if (select) select.value = symbol;
+    if (window.history && window.history.replaceState) {
+      try {
+        window.history.replaceState(null, "", `#${encodeURIComponent(symbol)}`);
+      } catch (_err) {
+        // Ignore on restricted history origins.
+      }
+    }
+    updateSelectionHighlights();
+    drawChart();
+    if (scrollToChart) {
+      const panel = document.getElementById("chart-panel");
+      if (panel && typeof panel.scrollIntoView === "function") {
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }
+
+  function bindControls() {
+    document.getElementById("symbol-select").addEventListener("change", (event) => {
+      selectSymbol(event.target.value, false);
+    });
+
+    document.getElementById("refresh").addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    const searchInput = document.getElementById("quotes-search");
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value || "";
+      renderQuotes();
+    });
+
+    document.querySelectorAll("#trend-filters .filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const trend = btn.dataset.trend || "all";
+        state.trend = trend;
+        document.querySelectorAll("#trend-filters .filter-btn").forEach((other) => {
+          const active = other === btn;
+          other.classList.toggle("active", active);
+          other.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        renderQuotes();
+      });
+    });
+
+    document.querySelectorAll("#quotes thead .sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.sort;
+        if (!key) return;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.sortKey = key;
+          state.sortDir = key === "symbol" || key === "trend" ? "asc" : "desc";
+        }
+        renderQuotes();
+      });
+    });
+
+    window.addEventListener("hashchange", () => {
+      const hash = safeDecodeHash();
+      if (hash && getAvailableSymbols().includes(hash) && hash !== state.symbol) {
+        selectSymbol(hash, false);
+      }
+    });
+
+    window.addEventListener("pagehide", destroyChart);
+  }
+
+  function renderAll() {
+    renderStatus();
+    renderOptions();
+    renderSignals();
+    renderQuotes();
+    drawChart();
+  }
+
+  function loadDataAndBoot() {
+    maybeShowBackLink();
+    bindControls();
+
+    if (isObj(window.__DATA__) && Object.keys(window.__DATA__).length > 0) {
+      DATA = window.__DATA__;
+      hideError();
+      renderAll();
+      return;
+    }
+
+    if (typeof window.fetch !== "function") {
+      showError("تعذّر تحميل بيانات السوق (data.js مفقود).");
+      renderAll();
+      return;
+    }
+
+    showChartMessage("جارٍ تحميل البيانات...");
+    window
+      .fetch("./data.json", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) => {
+        if (!isObj(json)) throw new Error("invalid payload");
+        DATA = json;
+        hideError();
+        renderAll();
+      })
+      .catch(() => {
+        DATA = {};
+        showError("تعذّر تحميل بيانات السوق من data.js أو data.json. جرّب إعادة التحميل لاحقًا.");
+        renderAll();
+      });
+  }
+
+  loadDataAndBoot();
+})();

@@ -4,7 +4,7 @@
  * - Static app shell: stale-while-revalidate for fast offline-resilient loads
  */
 
-const CACHE_NAME = 'tradelens-shell-v3';
+const CACHE_NAME = 'tradelens-shell-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -57,6 +57,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname === '/health') return;
+  const signalsBase = new URL('./signals/', self.registration.scope).pathname;
+  const signalsNoSlash = signalsBase.slice(0, -1);
+  if (url.pathname === signalsNoSlash || url.pathname.startsWith(signalsBase)) return;
 
   event.respondWith(
     caches.match(req).then((cached) => {

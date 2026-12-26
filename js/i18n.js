@@ -29,6 +29,7 @@ export const translations = {
     navAnalytics: 'Analytics',
     navHabits: 'Habits',
     navNotes: 'Notes',
+    navSignals: 'EGX Signals',
     navProfile: 'Profile',
 
     dropTitle: 'Import your brokerage statement',
@@ -419,6 +420,7 @@ export const translations = {
     navAnalytics: 'التحليلات',
     navHabits: 'الانضباط',
     navNotes: 'الملاحظات',
+    navSignals: 'إشارات البورصة',
     navProfile: 'الملف الشخصي',
 
     dropTitle: 'استورد كشف حساب الوسيط',

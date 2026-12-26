@@ -16,7 +16,8 @@ Zero build step required — pure HTML5, CSS3, and native ES Modules.
 - **Sortable & Searchable Tables:** Filter completed round trips by symbol or status (`All / Closed / Partial`), sort columns, and toggle full history.
 - **Open Positions Live Sync:** Allocation weight bars, live prices, and Unrealized PNL synced across Open Positions, Transactions, KPIs, and Greeting Hero.
 - **Trading Discipline & Notes:** Daily habit tracker with streak/adherence stats and freeform notes with search & inline edit.
-- **Security First:** Zero hardcoded API keys, strict XSS protection across all dynamic rendering, Content Security Policy (`_headers`), and server-side proxy functions (`functions/api/`).
+- **Security First:** Zero hardcoded API keys, strict XSS protection across all dynamic rendering, Content Security Policy (`_headers`), and server-side proxy functions (`_worker.js`).
+- **Integrated EGX Signals (`/signals/`):** Static Arabic RTL technical signals scanner for EGX daily bars (41 symbols, Lightweight Charts v4.2.0, EMA20/50, RSI, volume overlay, entry/stop/target levels, search/filter/sort, Cairo timezone & staleness indicators), powered by external `data.js` / `data.json` so TradeLens's strict `script-src 'self'` CSP remains untouched.
 
 ---
 
@@ -26,6 +27,8 @@ Zero build step required — pure HTML5, CSS3, and native ES Modules.
 tradelens/
 ├── index.html
 ├── favicon.svg
+├── manifest.webmanifest
+├── sw.js           # Offline shell SW (bypasses /signals/ so daily data stays fresh)
 ├── assets/logo.svg
 ├── css/
 │   ├── variables.css
@@ -43,13 +46,27 @@ tradelens/
 │   ├── app.js
 │   ├── services/ (ai.js, marketData.js)
 │   ├── ui/       (dropdown.js, modal.js, render.js, toast.js)
-│   └── pages/    (habits.js, notes.js, profile.js, savings.js)
-├── functions/api/
-│   ├── ai.js       # Cloudflare Pages proxy for OpenRouter (secret env var)
-│   └── price.js    # Cloudflare Pages proxy for live EGX prices
-├── _headers        # CSP & security headers
-├── wrangler.toml   # Cloudflare Pages config
+│   └── pages/    (habits.js, ledger.js, notes.js, profile.js, savings.js)
+├── signals/        # Built static EGX Signals app (mounted at ./signals/)
+│   ├── index.html
+│   ├── data.js     # External window.__DATA__ script (strict CSP compatible)
+│   ├── data.json   # Raw JSON dataset (41 EGX tickers)
+│   └── static/     # CSS, JS, and self-hosted Lightweight Charts v4.2.0
+├── egx-signals/    # EGX Signals Python generator, scripts, templates & unittest suite
+├── _worker.js      # Cloudflare Pages Advanced Mode Worker (/health, /api/price, /api/ai)
+├── _routes.json    # Static-asset bypass rules (excludes /signals/* from Worker billing)
+├── _headers        # Strict CSP & caching headers (+ no-cache for /signals/ data)
+├── wrangler.jsonc  # Cloudflare Pages config
 └── sample-statement.csv
+```
+
+To rebuild `/signals/` after running a fresh fetch or modifying `egx-signals/`:
+```bash
+python3 egx-signals/export_static.py --out signals
+# Or rebuild from existing data.json without network/yfinance:
+python3 egx-signals/export_static.py --from-json signals/data.json --out signals
+# Run EGX Signals Python unit tests:
+python3 -m unittest discover -s egx-signals/tests -v
 ```
 
 ---

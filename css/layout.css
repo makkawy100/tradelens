@@ -187,6 +187,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   background: transparent;
   width: 100%;
   text-align: start;
+  text-decoration: none;
   font-family: inherit;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
