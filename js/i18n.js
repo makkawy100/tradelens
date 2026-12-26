@@ -425,7 +425,7 @@ export const translations = {
 
     dropTitle: 'استورد كشف حساب الوسيط',
     dropAccent: 'اضغط هنا',
-    dropText: 'أو اسحب ملف \u2066CSV\u2069 (يدعم \u2066Thndr\u2069 و\u2066EFG Hermes\u2069 ومعظم الوسطاء)',
+    dropText: 'أو اسحب ملف \u2066CSV\u2069 (يدعم \u2066Thndr\u2069، \u2066EFG\u00a0Hermes\u2069 ومعظم الوسطاء)',
     dropPrivacy: 'تتم المعالجة محلياً بالكامل داخل متصفحك — بياناتك لا تغادر جهازك إلا عند سؤال الذكاء الاصطناعي.',
     tryDemoBtn: 'جرّب كشفاً تجريبياً',
     downloadSampleBtn: 'تحميل ملف CSV تجريبي',

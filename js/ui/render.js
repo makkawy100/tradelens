@@ -104,8 +104,9 @@ export function renderGreetingHero(stats, liveUpnlTotal = 0) {
       const pill = document.createElement('span');
       pill.className = 'hero-pill';
       pill.append(document.createTextNode(`${label}: `));
-      const num = document.createElement('span');
+      const num = document.createElement('bdi');
       num.dir = 'ltr';
+      num.style.direction = 'ltr';
       num.style.unicodeBidi = 'isolate';
       num.textContent = value;
       pill.appendChild(num);
@@ -187,7 +188,7 @@ export function renderKPIs(stats, hasOpenPositions) {
     <div class="kpi-card ${stats.totalRealizedPnl >= 0 ? 'accent-pos' : 'accent-neg'}">
       <div class="label">${escapeHtml(t('kpiPnl'))}</div>
       <div class="value ${pnlColorClass}" id="kpiPnlValue">—</div>
-      <div class="sub">${escapeHtml(t('kpiPnlSub'))} <strong class="${pnlColorClass}">(<bdi dir="ltr">${escapeHtml(pnlRoiStr)}</bdi>)</strong></div>
+      <div class="sub">${escapeHtml(t('kpiPnlSub'))} <strong class="${pnlColorClass}"><bdi dir="ltr">(${escapeHtml(pnlRoiStr)})</bdi></strong></div>
     </div>
     ${kpiDiv}
     <div class="kpi-card">

@@ -137,6 +137,13 @@ tradelens/
 ### 2026-12-25 — `PROJECT_LOG.md` created
 - Added this living documentation file in the project root to track architecture, config, tests, deployments, open items, and every future change.
 
+### 2026-12-26 — Automated Daily EGX Signals Workflow, TradingView Live Overlay & Data-Quality Checks
+- Added `egx-signals/egxsignals/providers/tradingview.py` (pure stdlib `urllib.request`) querying TradingView Egypt Scanner for `EGX:<SYM>` live close, change%, volume, `RSI`, `EMA20`, `EMA50`.
+- Added `stale_feed` (`ORAS` frozen Yahoo feed at `71.05` → live TradingView `729.32` `+2.72%`), `possible_split` (`POUL` unadjusted `-74.6%` split cliff on `2026-09-28` → live TradingView `EMA50 ~7.67` / `RSI ~32.2`), and `ohlc_anomalies` (`912` Yahoo OHLC quirks) detection in `egx-signals/egxsignals/engine.py` & `export_static.py` — suppressing false signals on frozen/corrupted series without faking historical bars.
+- Surfaced `data_quality` warning badges (`بيانات مجمّدة — سعر حي`, `انقسام محتمل`, `TV`), `#chart-warning` banners, and live overlay source metadata in `egx-signals/templates/static_index.html`, `static/static_app.js`, and `static/style.css`; fixed responsive desktop→mobile chart resize tick handling.
+- Added automated daily GitHub Actions workflow `.github/workflows/egx-signals-daily.yml` (Sun–Thu `13:30 UTC` / after EGX close + `workflow_dispatch`), with live Yahoo + TradingView build, `--from-json --refresh-live-quotes` fallback, strict JSON/CSP/OpenRouter hygiene validation, unit tests, and auto-commit to `main` (updating both GitHub Pages and Cloudflare Pages automatically).
+- Polished TradeLens Arabic RTL BiDi: wrapped full `(+10.54%)` in `<bdi dir="ltr">` (`js/ui/render.js`), switched hero pill number to `<bdi dir="ltr">`, and tightened `EFG\u00a0Hermes` mobile spacing (`js/i18n.js`).
+
 ### 2026-12-26 — AI Provider Privacy & Arabic RTL Fixes (Local `main`, pending push & deploy)
 - Removed all visible `OpenRouter`, `OPENROUTER_API_KEY`, and `sk-or-` references from the web UI (`index.html`, `js/config.js`, `js/i18n.js`, `js/pages/profile.js`, `js/services/ai.js`), keeping the upstream provider strictly server-side inside `_worker.js`.
 - Renamed client auto model ID from `'openrouter/free'` to `'auto'` (`تلقائي (موصى به)` / `Auto (Recommended)`) and mapped `'auto'` → `'openrouter/free'` inside `_worker.js` and `js/services/ai.js`.

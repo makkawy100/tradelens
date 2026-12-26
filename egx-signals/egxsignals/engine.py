@@ -18,6 +18,59 @@ ATR_STOP_MULTIPLE = 1.5
 ATR_TARGET1_MULTIPLE = 2.0
 ATR_TARGET2_MULTIPLE = 3.0
 CROSS_LOOKBACK = 3
+SPLIT_THRESHOLD = 0.40
+
+
+def ema_trend(ema20_val: float | None, ema50_val: float | None) -> str | None:
+    if ema20_val is None or ema50_val is None:
+        return None
+    if ema20_val > ema50_val:
+        return "صاعد"
+    if ema20_val < ema50_val:
+        return "هابط"
+    return "محايد"
+
+
+def inspect_quality(series: BarSeries) -> dict:
+    """Inspect a bar series for frozen feeds, unadjusted splits, and OHLC quirks."""
+    bars = series.bars
+    flags: list[str] = []
+    split_event: dict | None = None
+    ohlc_anomalies = 0
+
+    if bars:
+        unique_closes = {b.close for b in bars}
+        recent_vol = sum(b.volume for b in bars[-20:])
+        if len(unique_closes) <= 1 or recent_vol == 0:
+            flags.append("stale_feed")
+
+        for idx in range(1, len(bars)):
+            prev_c, cur_c = bars[idx - 1].close, bars[idx].close
+            if prev_c > 0:
+                move = cur_c / prev_c - 1.0
+                if abs(move) >= SPLIT_THRESHOLD:
+                    pct = round(move * 100.0, 1)
+                    if split_event is None or abs(pct) > abs(split_event["change_pct"]):
+                        split_event = {
+                            "date": _as_cairo(bars[idx].start).date().isoformat(),
+                            "prev_close": round(prev_c, 4),
+                            "close": round(cur_c, 4),
+                            "change_pct": pct,
+                        }
+        if split_event is not None:
+            flags.append("possible_split")
+
+        for b in bars:
+            if b.high < max(b.open, b.close) or b.low > min(b.open, b.close):
+                ohlc_anomalies += 1
+
+    return {
+        "flags": flags,
+        "stale_feed": "stale_feed" in flags,
+        "possible_split": "possible_split" in flags,
+        "split_event": split_event,
+        "ohlc_anomalies": ohlc_anomalies,
+    }
 
 
 def _cross_state(fast: list, slow: list, i: int, lookback: int = CROSS_LOOKBACK) -> str | None:
@@ -45,6 +98,10 @@ def _round(value: float | None) -> float | None:
 def evaluate(series: BarSeries, now: datetime | None = None) -> Signal | None:
     bars = series.bars
     if len(bars) < MIN_BARS:
+        return None
+
+    quality = inspect_quality(series)
+    if quality["stale_feed"]:
         return None
 
     now = _as_cairo(now)
@@ -103,7 +160,7 @@ def evaluate(series: BarSeries, now: datetime | None = None) -> Signal | None:
         arrow = "فوق" if macd_cross == "up" else "تحت"
         rules.append(Rule("macd_cross", macd_cross, f"خط MACD تقاطع {arrow} خط الإشارة"))
 
-    if rsi14[i] is not None and rsi14[i - 1] is not None:
+    if not quality["possible_split"] and rsi14[i] is not None and rsi14[i - 1] is not None:
         if rsi14[i - 1] < 30 <= rsi14[i]:
             rules.append(Rule("rsi_reversal", "up", f"RSI خرج من التشبع البيعي ({rsi14[i]:.0f})"))
         elif rsi14[i - 1] > 70 >= rsi14[i]:
@@ -176,7 +233,15 @@ def scan(series_list: list[BarSeries], now: datetime | None = None) -> list[Sign
 def describe(series: BarSeries, now: datetime | None = None) -> dict:
     now = _as_cairo(now)
     bars = series.bars
+    quality = inspect_quality(series)
     row = series.to_dict(now)
+    row.update(
+        {
+            "price_source": series.source,
+            "data_quality": quality["flags"],
+            "warning": None,
+        }
+    )
     if len(bars) < 20:
         row.update({"rsi14": None, "ema20": None, "ema50": None, "trend": None})
         return row
@@ -185,21 +250,12 @@ def describe(series: BarSeries, now: datetime | None = None) -> dict:
     ema50 = ema(closes, 50) if len(closes) >= 50 else [None] * len(closes)
     rsi14 = rsi(closes, 14)
     e20, e50 = ema20[-1], ema50[-1]
-    if e20 is not None and e50 is not None:
-        if e20 > e50:
-            trend = "صاعد"
-        elif e20 < e50:
-            trend = "هابط"
-        else:
-            trend = "محايد"
-    else:
-        trend = None
     row.update(
         {
             "rsi14": _round(rsi14[-1]),
             "ema20": _round(e20),
             "ema50": _round(e50),
-            "trend": trend,
+            "trend": ema_trend(e20, e50),
         }
     )
     return row

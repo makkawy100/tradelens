@@ -18,7 +18,7 @@ import export_static
 from egxsignals import engine, indicators, market
 from egxsignals.config import CAIRO, MARKET_CLOSE, MARKET_OPEN
 from egxsignals.models import Bar, BarSeries, Rule, Signal
-from egxsignals.providers import MarketData, ProviderError, UnsupportedInterval, load_watchlist
+from egxsignals.providers import MarketData, ProviderError, UnsupportedInterval, load_watchlist, tradingview
 from egxsignals.providers.csvdrop import CsvDropProvider, _parse_time
 from egxsignals.providers.http_json import HttpJsonProvider
 from egxsignals.providers.yahoo import YahooProvider
@@ -534,13 +534,165 @@ class TestExportStatic(unittest.TestCase):
             self.assertIn(sym, data["charts"])
             self.assertGreater(quote["last_close"], 0)
             self.assertTrue(math.isfinite(quote["last_close"]))
+            self.assertIsInstance(quote.get("data_quality", []), list)
+            self.assertIn(quote.get("price_source", "yahoo"), ("yahoo", "tradingview", "csv-drop"))
             bars = data["charts"][sym]["bars"]
             times = [b["time"] for b in bars]
             self.assertEqual(times, sorted(times))
             self.assertEqual(len(times), len(set(times)))
-            if len({b["close"] for b in bars}) == 1 and len(bars) >= 50:
+            if (
+                len({b["close"] for b in bars}) == 1
+                and len(bars) >= 50
+                and quote.get("price_source", "yahoo") != "tradingview"
+            ):
                 self.assertAlmostEqual(quote["rsi14"], 50.0)
                 self.assertEqual(quote["trend"], "محايد")
+
+
+class TestTradingViewAndQuality(unittest.TestCase):
+    def test_parse_scan_response_and_filters(self) -> None:
+        payload = {
+            "totalCount": 4,
+            "data": [
+                {
+                    "s": "EGX:ORAS",
+                    "d": ["ORAS", 729.32, 710.01, 730, 710.01, 448833, 2.7197, "EGP", "delayed_streaming_900", 45.1954, 733.7002, 764.4712],
+                },
+                {
+                    "s": "NASDAQ:AAPL",
+                    "d": ["AAPL", 200.0, 199.0, 201.0, 198.0, 1000, 0.5, "USD", "streaming", 55.0, 198.0, 195.0],
+                },
+                {
+                    "s": "EGX:BAD",
+                    "d": ["BAD", float("nan"), 1.0, 1.0, 1.0, -5, 0.0, "EGP", "delayed_streaming_900", 50.0, 1.0, 1.0],
+                },
+                {"s": "EGX:SHORT", "d": ["SHORT", 10.0]},
+            ],
+        }
+        parsed = tradingview.parse_scan_response(payload)
+        self.assertEqual(list(parsed.keys()), ["ORAS"])
+        oras = parsed["ORAS"]
+        self.assertAlmostEqual(oras["close"], 729.32)
+        self.assertAlmostEqual(oras["change_pct"], 2.72)
+        self.assertEqual(oras["delay_minutes"], 15)
+        self.assertEqual(oras["currency"], "EGP")
+        self.assertAlmostEqual(oras["rsi14"], 45.195)
+        self.assertAlmostEqual(oras["ema20"], 733.7)
+        self.assertAlmostEqual(oras["ema50"], 764.471)
+        self.assertEqual(tradingview.parse_scan_response([]), {})
+        self.assertEqual(tradingview.parse_scan_response({"data": "bad"}), {})
+
+    def test_fetch_quotes_graceful_on_network_error(self) -> None:
+        with mock.patch("urllib.request.urlopen", side_effect=OSError("network down")):
+            self.assertEqual(tradingview.fetch_quotes(["ORAS"]), {})
+        self.assertEqual(tradingview.fetch_quotes([]), {})
+
+    def test_stale_feed_detection_and_signal_suppression(self) -> None:
+        # Frozen closes (ORAS pattern) -> flagged stale_feed, no signal
+        frozen = make_series([71.05] * 70, volumes=[0.0] * 70, spread=0.0, symbol="ORAS")
+        q = engine.inspect_quality(frozen)
+        self.assertTrue(q["stale_feed"])
+        self.assertIn("stale_feed", q["flags"])
+        self.assertIsNone(engine.evaluate(frozen))
+
+        # Moving closes but zero volume in last 20 bars -> flagged stale_feed, signal suppressed
+        closes = [40.0 - i * 0.01 for i in range(55)] + [39.5, 39.6, 39.7, 39.9, 40.3, 41.2]
+        vols = [1000.0] * 41 + [0.0] * 20
+        zero_vol_series = make_series(closes, volumes=vols, spread=0.2, symbol="ZVOL")
+        self.assertTrue(engine.inspect_quality(zero_vol_series)["stale_feed"])
+        self.assertIsNone(engine.evaluate(zero_vol_series))
+
+    def test_possible_split_detection_and_rsi_suppression(self) -> None:
+        # Simulate POUL unadjusted -74.6% cliff followed by recovery from oversold RSI
+        closes = [38.2] * 30 + [9.71] * 20 + [9.0, 8.5, 8.0, 7.5, 7.0, 6.5, 6.2, 6.0, 6.1, 6.3]
+        series = make_series(closes, volumes=[5000.0] * len(closes), spread=0.1, symbol="POUL")
+        q = engine.inspect_quality(series)
+        self.assertTrue(q["possible_split"])
+        self.assertIn("possible_split", q["flags"])
+        self.assertIsNotNone(q["split_event"])
+        self.assertAlmostEqual(q["split_event"]["change_pct"], -74.6, places=1)
+        sig = engine.evaluate(series, now=series.newest.end)
+        if sig is not None:
+            self.assertNotIn("rsi_reversal", {r.name for r in sig.rules})
+
+    def test_recompute_with_mocked_tradingview_overlay(self) -> None:
+        base_ts = int(datetime(2026, 9, 1, 10, 0, tzinfo=CAIRO).timestamp())
+
+        def make_chart(sym: str, closes: list[float], volumes: list[float], bad_ohlc: bool = False) -> dict:
+            bars = []
+            for i, (c, v) in enumerate(zip(closes, volumes)):
+                hi = c - 0.1 if (bad_ohlc and i == 0) else c + 0.2
+                bars.append({"time": base_ts + i * 86400, "open": c, "high": hi, "low": max(0.01, c - 0.2), "close": c, "volume": v})
+            return {
+                "symbol": sym,
+                "interval": "1d",
+                "source": "yahoo",
+                "delay_minutes": 0,
+                "fetched_at": "2026-12-26T06:00:00+02:00",
+                "note": "End-of-day bars",
+                "bars": bars,
+                "ema20": [],
+                "ema50": [],
+            }
+
+        payload = {
+            "generated_at": "2026-12-26T06:00:00+02:00",
+            "symbols": ["ORAS", "POUL", "BINV", "COMI"],
+            "failed": [],
+            "quotes": [],
+            "signals": [],
+            "sources": {"daily": {"provider": "yahoo", "interval": "1d", "delay_minutes": 0}},
+            "charts": {
+                "ORAS": make_chart("ORAS", [71.05] * 60, [0.0] * 60),
+                "POUL": make_chart("POUL", [38.2] * 30 + [9.71] * 29 + [6.3], [1000.0] * 60),
+                "BINV": make_chart("BINV", [49.0 + i * (0.82 / 59) for i in range(60)], [1000.0] * 60),
+                "COMI": make_chart("COMI", [125.0 + i * (2.75 / 59) for i in range(60)], [1000.0] * 60, bad_ohlc=True),
+            },
+        }
+        tv_mock = {
+            "ORAS": {"symbol": "ORAS", "close": 729.32, "change_pct": 2.72, "currency": "EGP", "delay_minutes": 15, "rsi14": 45.2, "ema20": 733.7, "ema50": 764.47},
+            "POUL": {"symbol": "POUL", "close": 6.3, "change_pct": 0.8, "currency": "EGP", "delay_minutes": 15, "rsi14": 32.18, "ema20": 6.61, "ema50": 7.67},
+            "BINV": {"symbol": "BINV", "close": 49.3, "change_pct": -1.1, "currency": "EGP", "delay_minutes": 15, "rsi14": 41.52, "ema20": 50.34, "ema50": 51.81},
+            "COMI": {"symbol": "COMI", "close": 127.75, "change_pct": -1.71, "currency": "EGP", "delay_minutes": 15, "rsi14": 54.5, "ema20": 126.3, "ema50": 126.7},
+        }
+        rebuilt = export_static.recompute_from_payload(payload, tv_quotes=tv_mock)
+        qmap = {q["symbol"]: q for q in rebuilt["quotes"]}
+
+        # ORAS frozen -> overlaid from TV
+        self.assertEqual(qmap["ORAS"]["last_close"], 729.32)
+        self.assertEqual(qmap["ORAS"]["price_source"], "tradingview")
+        self.assertEqual(qmap["ORAS"]["trend"], "هابط")
+        self.assertIn("stale_feed", qmap["ORAS"]["data_quality"])
+        self.assertIn("729.32", qmap["ORAS"]["warning"])
+        self.assertIn("71.05", rebuilt["charts"]["ORAS"]["chart_warning"])
+        self.assertEqual(rebuilt["charts"]["ORAS"]["bars"][-1]["close"], 71.05)  # raw bar untouched!
+
+        # POUL split -> overlaid from TV, raw bars preserved
+        self.assertIn("possible_split", qmap["POUL"]["data_quality"])
+        self.assertEqual(qmap["POUL"]["ema50"], 7.67)
+        self.assertEqual(qmap["POUL"]["rsi14"], 32.18)
+        self.assertEqual(qmap["POUL"]["price_source"], "tradingview")
+        self.assertIsNotNone(rebuilt["charts"]["POUL"]["split_event"])
+        self.assertIn("live_quote", rebuilt["charts"]["POUL"])
+
+        # BINV >0.2% diff -> overlaid from TV
+        self.assertEqual(qmap["BINV"]["last_close"], 49.3)
+        self.assertEqual(qmap["BINV"]["price_source"], "tradingview")
+        self.assertIsNotNone(qmap["BINV"]["warning"])
+
+        # COMI matches Yahoo exactly -> stays yahoo, OHLC anomaly counted
+        self.assertEqual(qmap["COMI"]["price_source"], "yahoo")
+        self.assertIsNone(qmap["COMI"]["warning"])
+        self.assertEqual(rebuilt["charts"]["COMI"]["ohlc_anomalies"], 1)
+        self.assertEqual(rebuilt["sources"]["daily"]["ohlc_anomalies"], 1)
+
+        # Live overlay metadata accurate
+        overlay = rebuilt["sources"]["live_overlay"]
+        self.assertTrue(overlay["active"])
+        self.assertEqual(overlay["provider"], "tradingview")
+        self.assertEqual(overlay["overlaid_symbols"], ["BINV", "ORAS", "POUL"])
+        self.assertEqual(overlay["stale_symbols"], ["ORAS"])
+        self.assertEqual(overlay["split_symbols"], ["POUL"])
 
 
 if __name__ == "__main__":

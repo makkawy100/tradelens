@@ -22,10 +22,11 @@ from egxsignals import engine, market
 from egxsignals.config import BASE_DIR, CAIRO, DISCLAIMER_AR, INTRADAY_DELAY_MINUTES, MARKET_CLOSE
 from egxsignals.indicators import ema
 from egxsignals.models import Bar, BarSeries, _as_cairo, _interval_minutes
-from egxsignals.providers import MarketData, ProviderError
+from egxsignals.providers import MarketData, ProviderError, tradingview
 
 SITE_DIR = BASE_DIR / "site"
 CHART_BARS = 130
+PRICE_DIFF_THRESHOLD = 0.002
 _PLACEHOLDER_RE = re.compile(r"__DATA_JSON__|__DISCLAIMER__|__GENERATED_AT__")
 
 
@@ -117,13 +118,188 @@ def _series_from_chart(symbol: str, chart: dict, fallback_now: datetime) -> BarS
     )
 
 
-def recompute_from_payload(payload: dict) -> dict:
-    """Recompute quotes, signals, freshness, and chart EMAs from stored bars."""
+def apply_live_overlay(
+    payload: dict,
+    series_list: list[BarSeries],
+    tv_quotes: dict[str, dict] | None = None,
+    fetched_at: datetime | None = None,
+) -> dict:
+    """Attach data-quality flags and overlay TradingView Egypt quotes/indicators.
+
+    Historical bars in ``charts[sym]['bars']`` are preserved verbatim (never
+    fabricated). When a symbol is frozen (``stale_feed``), has an unadjusted
+    split cliff (``possible_split``), or differs from TradingView by > 0.2%,
+    the quote row and indicator summary are overlaid from TradingView with an
+    explicit Arabic warning and ``price_source='tradingview'``.
+    """
+    tv_map = tv_quotes or {}
+    now_c = _as_cairo(fetched_at)
+    quotes_by_sym = {q["symbol"]: q for q in payload.get("quotes") or [] if "symbol" in q}
+    charts = payload.get("charts") or {}
+
+    overlaid_symbols: list[str] = []
+    stale_symbols: list[str] = []
+    split_symbols: list[str] = []
+    ohlc_total = 0
+
+    for series in series_list:
+        sym = series.symbol
+        quality = engine.inspect_quality(series)
+        ohlc_total += quality["ohlc_anomalies"]
+        flags = list(quality["flags"])
+        split_event = quality["split_event"]
+        if quality["stale_feed"]:
+            stale_symbols.append(sym)
+        if quality["possible_split"]:
+            split_symbols.append(sym)
+
+        quote = quotes_by_sym.get(sym)
+        chart = charts.get(sym)
+        if quote is None:
+            continue
+
+        yh_close = quote.get("last_close")
+        tv = tv_map.get(sym)
+        tv_usable = (
+            isinstance(tv, dict)
+            and isinstance(tv.get("close"), (int, float))
+            and tv["close"] > 0
+            and (tv.get("currency") is None or tv.get("currency") == "EGP")
+        )
+        diff_ratio = (
+            abs(tv["close"] - yh_close) / yh_close
+            if (tv_usable and isinstance(yh_close, (int, float)) and yh_close > 0)
+            else 0.0
+        )
+        needs_overlay = tv_usable and (
+            quality["stale_feed"] or quality["possible_split"] or diff_ratio > PRICE_DIFF_THRESHOLD
+        )
+
+        if needs_overlay:
+            quote["last_close"] = tv["close"]
+            if tv.get("change_pct") is not None:
+                quote["change_pct"] = tv["change_pct"]
+            if tv.get("rsi14") is not None:
+                quote["rsi14"] = tv["rsi14"]
+            if tv.get("ema20") is not None:
+                quote["ema20"] = tv["ema20"]
+            if tv.get("ema50") is not None:
+                quote["ema50"] = tv["ema50"]
+            quote["trend"] = engine.ema_trend(quote.get("ema20"), quote.get("ema50"))
+            quote["price_source"] = "tradingview"
+            if tv.get("delay_minutes") is not None:
+                quote["delay_minutes"] = tv["delay_minutes"]
+            overlaid_symbols.append(sym)
+        else:
+            quote["price_source"] = series.source
+
+        yh_label = f"{yh_close:.2f}" if isinstance(yh_close, (int, float)) else "—"
+        warning: str | None = None
+        chart_warning: str | None = None
+        if quality["stale_feed"] and tv_usable:
+            warning = f"شموع Yahoo مجمّدة عند {yh_label}؛ السعر ({tv['close']:.2f}) والمؤشرات من TradingView مصر"
+            chart_warning = (
+                f"تنبيه: شموع Yahoo التاريخية مجمّدة عند {yh_label} بحجم صفر. "
+                f"السعر المعروض في الجدول ({tv['close']:.2f}) والمؤشرات (RSI/EMA) محدثة من TradingView مصر."
+            )
+        elif quality["stale_feed"]:
+            warning = f"شموع Yahoo مجمّدة عند {yh_label} بدون حركة أو حجم تداول"
+            chart_warning = (
+                f"تنبيه: شموع Yahoo التاريخية مجمّدة عند {yh_label} بدون حركة أو حجم تداول، "
+                "ومفيش سعر حي متاح حاليًا."
+            )
+        elif quality["possible_split"] and split_event is not None:
+            se = split_event
+            if tv_usable:
+                warning = (
+                    f"انقسام سهم محتمل يوم {se['date']} ({se['change_pct']:+.1f}%)؛ "
+                    "المؤشرات من TradingView مصر"
+                )
+                chart_warning = (
+                    f"تنبيه: شموع Yahoo فيها قفزة/هبوط غير معدّل ({se['prev_close']:.2f} → {se['close']:.2f}، "
+                    f"{se['change_pct']:+.1f}%) يوم {se['date']} (انقسام سهم محتمل). "
+                    "المؤشرات في الجدول (EMA/RSI) محدثة من TradingView مصر بينما الشموع التاريخية معروضة كما وردت."
+                )
+            else:
+                warning = f"انقسام سهم محتمل يوم {se['date']} ({se['change_pct']:+.1f}%) — قد تتأثر المؤشرات"
+                chart_warning = (
+                    f"تنبيه: شموع Yahoo فيها قفزة/هبوط غير معدّل ({se['prev_close']:.2f} → {se['close']:.2f}، "
+                    f"{se['change_pct']:+.1f}%) يوم {se['date']} (انقسام سهم محتمل)، وقد تتأثر مؤشرات EMA/RSI."
+                )
+        elif needs_overlay:
+            warning = f"فرق سعر عن Yahoo ({yh_label})؛ السعر والمؤشرات من TradingView مصر ({tv['close']:.2f})"
+            chart_warning = (
+                f"ملاحظة: إغلاق Yahoo ({yh_label}) يختلف عن TradingView مصر ({tv['close']:.2f})؛ "
+                "الأرقام في الجدول محدثة من TradingView مصر."
+            )
+
+        quote["data_quality"] = flags
+        quote["warning"] = warning
+
+        if isinstance(chart, dict):
+            chart["data_quality"] = flags
+            chart["chart_warning"] = chart_warning
+            chart["price_source"] = quote["price_source"]
+            chart["ohlc_anomalies"] = quality["ohlc_anomalies"]
+            if split_event is not None:
+                chart["split_event"] = split_event
+            else:
+                chart.pop("split_event", None)
+            if needs_overlay:
+                chart["live_quote"] = {
+                    "last_close": quote["last_close"],
+                    "change_pct": quote.get("change_pct"),
+                    "rsi14": quote.get("rsi14"),
+                    "ema20": quote.get("ema20"),
+                    "ema50": quote.get("ema50"),
+                    "trend": quote.get("trend"),
+                    "source": "tradingview",
+                    "delay_minutes": quote.get("delay_minutes"),
+                }
+            else:
+                chart.pop("live_quote", None)
+
+    sources = dict(payload.get("sources") or {})
+    daily_meta = dict(sources.get("daily") or {})
+    daily_meta["ohlc_anomalies"] = ohlc_total
+    sources["daily"] = daily_meta
+
+    active = bool(tv_map)
+    delays = [q.get("delay_minutes") for q in tv_map.values() if isinstance(q.get("delay_minutes"), int)]
+    sources["live_overlay"] = {
+        "provider": "tradingview" if active else None,
+        "active": active,
+        "fetched_at": now_c.isoformat() if active else None,
+        "fetched_at_label": now_c.strftime("%Y-%m-%d %H:%M") if active else None,
+        "matched_symbols": len(tv_map),
+        "overlaid_symbols": sorted(overlaid_symbols),
+        "stale_symbols": sorted(stale_symbols),
+        "split_symbols": sorted(split_symbols),
+        "delay_minutes": max(delays) if delays else (15 if active else None),
+        "note": (
+            "TradingView مصر (متأخر ~15 دقيقة) لتصحيح الأسهم المجمّدة أو الانقسامات أو الفروق > 0.2%"
+            if active
+            else "غير متاح"
+        ),
+    }
+    payload["sources"] = sources
+    return payload
+
+
+def recompute_from_payload(
+    payload: dict,
+    tv_quotes: dict[str, dict] | None = None,
+    refresh_live_quotes: bool = False,
+) -> dict:
+    """Recompute quotes, signals, freshness, chart EMAs, and optional live overlay."""
     charts_in = payload.get("charts") or {}
     if not charts_in:
         return payload
-    raw_gen = payload.get("generated_at")
-    now = _as_cairo(datetime.fromisoformat(raw_gen)) if raw_gen else _as_cairo(None)
+    if refresh_live_quotes:
+        now = _as_cairo(None)
+    else:
+        raw_gen = payload.get("generated_at")
+        now = _as_cairo(datetime.fromisoformat(raw_gen)) if raw_gen else _as_cairo(None)
     ordered_symbols = [s for s in (payload.get("symbols") or list(charts_in.keys())) if s in charts_in]
     series_list = [_series_from_chart(sym, charts_in[sym], now) for sym in ordered_symbols]
     if not series_list:
@@ -145,10 +321,13 @@ def recompute_from_payload(payload: dict) -> dict:
             "charts": {series.symbol: _chart(series, now=now) for series in series_list},
         }
     )
-    return rebuilt
+    resolved_tv = tv_quotes
+    if resolved_tv is None and refresh_live_quotes:
+        resolved_tv = tradingview.fetch_quotes([s.symbol for s in series_list])
+    return apply_live_overlay(rebuilt, series_list, tv_quotes=resolved_tv, fetched_at=now)
 
 
-def build(now: datetime | None = None) -> dict:
+def build(now: datetime | None = None, refresh_live_quotes: bool = True) -> dict:
     now = _as_cairo(now)
     data = MarketData()
     series_list = []
@@ -208,7 +387,8 @@ def build(now: datetime | None = None) -> dict:
         "charts": {series.symbol: _chart(series, now=now) for series in series_list},
         "disclaimer": DISCLAIMER_AR,
     }
-    return payload
+    tv_quotes = tradingview.fetch_quotes([s.symbol for s in series_list]) if refresh_live_quotes else {}
+    return apply_live_overlay(payload, series_list, tv_quotes=tv_quotes, fetched_at=now)
 
 
 def _freshness(series_list, now: datetime) -> dict:
@@ -264,20 +444,35 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Rebuild HTML/data.js/static assets from an existing validated data.json, recomputing indicators and signals from stored bars",
     )
+    parser.add_argument(
+        "--refresh-live-quotes",
+        action="store_true",
+        help="Overlay live/delayed TradingView Egypt quotes & indicators when rebuilding with --from-json (enabled by default for live builds)",
+    )
+    parser.add_argument(
+        "--no-live-overlay",
+        action="store_true",
+        help="Skip TradingView Egypt overlay on live builds",
+    )
     args = parser.parse_args(argv)
 
     out_dir = Path(args.out)
     if args.from_json:
-        payload = recompute_from_payload(json.loads(Path(args.from_json).read_text(encoding="utf-8")))
+        payload = recompute_from_payload(
+            json.loads(Path(args.from_json).read_text(encoding="utf-8")),
+            refresh_live_quotes=args.refresh_live_quotes and not args.no_live_overlay,
+        )
     else:
-        payload = build()
+        payload = build(refresh_live_quotes=not args.no_live_overlay)
     out = write_site(payload, out_dir=out_dir)
+    overlay = (payload.get("sources") or {}).get("live_overlay") or {}
     print(
         f"site written: {out}\n"
         f"  symbols: {len(payload.get('symbols', []))} (failed: {len(payload.get('failed', []))})\n"
         f"  newest bar: {payload.get('freshness', {}).get('bar_time_label')} "
         f"(age {payload.get('freshness', {}).get('bar_age_minutes')} min)\n"
         f"  signals: {len(payload.get('signals', []))}\n"
+        f"  live overlay: active={overlay.get('active')} overlaid={overlay.get('overlaid_symbols')}\n"
         f"  size: {sum(p.stat().st_size for p in out_dir.rglob('*') if p.is_file()) / 1024:.0f} KB"
     )
     return 0

@@ -1,0 +1,153 @@
+name: EGX Signals Daily Update
+
+on:
+  schedule:
+    # Sun-Thu 13:30 UTC (after EGX close at 14:30 Cairo; year-round safe across DST)
+    - cron: '30 13 * * 0-4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: egx-signals-daily
+  cancel-in-progress: false
+
+jobs:
+  update-signals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: egx-signals/requirements.txt
+
+      - name: Install EGX Signals dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r egx-signals/requirements.txt
+
+      - name: Rebuild signals/ (live Yahoo + TradingView overlay, with fallback)
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -uo pipefail
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+
+          LIVE_OK=0
+          if python3 egx-signals/export_static.py --out "$STAGE"; then
+            if python3 - "$STAGE/data.json" <<'PY'
+          import json, sys
+          data = json.loads(open(sys.argv[1], encoding="utf-8").read())
+          quotes = data.get("quotes") or []
+          assert len(quotes) >= 30, f"too few quotes: {len(quotes)}"
+          print(f"Live build produced {len(quotes)} quotes")
+          PY
+            then
+              LIVE_OK=1
+            else
+              echo "::warning::Live build produced fewer than 30 quotes; falling back to --from-json --refresh-live-quotes"
+            fi
+          else
+            echo "::warning::Live Yahoo build failed; falling back to --from-json --refresh-live-quotes"
+          fi
+
+          if [ "$LIVE_OK" -eq 0 ]; then
+            python3 egx-signals/export_static.py \
+              --from-json signals/data.json \
+              --refresh-live-quotes \
+              --out "$STAGE" || exit 1
+          fi
+
+          rm -rf signals && mkdir -p signals && cp -R "$STAGE"/. signals/ && chmod -R a+rX signals
+
+      - name: Validate generated signals/ payload and security hygiene
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 - <<'PY'
+          import json, math, re
+          from pathlib import Path
+
+          sig = Path("signals")
+          data_json = sig / "data.json"
+          data_js = sig / "data.js"
+          index_html = sig / "index.html"
+
+          raw_json = data_json.read_text(encoding="utf-8")
+          raw_js = data_js.read_text(encoding="utf-8")
+          html = index_html.read_text(encoding="utf-8")
+
+          # Strict JSON parse (reject NaN/Infinity)
+          def reject_const(val):
+              raise ValueError(f"Non-finite JSON constant: {val}")
+
+          payload = json.loads(raw_json, parse_constant=reject_const)
+          quotes = payload.get("quotes") or []
+          charts = payload.get("charts") or {}
+          assert len(quotes) >= 30, f"Expected >= 30 quotes, got {len(quotes)}"
+          for q in quotes:
+              px = q.get("last_close")
+              assert isinstance(px, (int, float)) and math.isfinite(px) and px > 0, (
+                  f"Invalid last_close for {q.get('symbol')}: {px}"
+              )
+          assert len(charts) >= 30, f"Expected >= 30 charts, got {len(charts)}"
+
+          # Ensure data.js parses as window.__DATA__ = <json>;
+          prefix = "window.__DATA__ = "
+          assert raw_js.startswith(prefix), "data.js missing window.__DATA__ prefix"
+          js_body = raw_js[len(prefix):].rstrip()
+          if js_body.endswith(";"):
+              js_body = js_body[:-1]
+          js_payload = json.loads(js_body, parse_constant=reject_const)
+          assert len(js_payload.get("quotes") or []) == len(quotes), "data.js/data.json quote count mismatch"
+
+          # Template placeholders & inline script guard
+          for marker in ("__DATA_JSON__", "__DISCLAIMER__", "__GENERATED_AT__"):
+              assert marker not in html, f"Unreplaced placeholder {marker} in signals/index.html"
+          scripts = re.findall(r"<script\b[^>]*>", html, flags=re.I)
+          inline = [s for s in scripts if not re.search(r"\bsrc\s*=", s, flags=re.I)]
+          assert not inline, f"Inline script found in signals/index.html: {inline}"
+          assert '"/static/' not in html and "'/static/" not in html, "Absolute /static/ URL found"
+
+          # Zero leaked provider/secret names in signals/
+          for p in sig.rglob("*"):
+              if not p.is_file() or "vendor" in p.parts:
+                  continue
+              txt = p.read_text(encoding="utf-8", errors="ignore").lower()
+              for bad in ("openrouter", "open router", "sk-or-"):
+                  assert bad not in txt, f"Forbidden string {bad!r} in {p}"
+
+          print(
+              f"Validated signals/: {len(quotes)} quotes, {len(charts)} charts, "
+              f"signals={len(payload.get('signals') or [])}, "
+              f"generated_at={payload.get('generated_at_label')}"
+          )
+          PY
+
+      - name: Run EGX Signals unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -m unittest discover -s egx-signals/tests -v
+
+      - name: Commit and push updated signals/ if changed
+        run: |
+          if git diff --quiet -- signals/ && [ -z "$(git ls-files --others --exclude-standard -- signals/)" ]; then
+            echo "No changes in signals/ — skipping commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add signals/
+          STAMP="$(date -u +%Y-%m-%d)"
+          git commit -m "chore(signals): daily EGX data refresh (${STAMP})"
+          git push origin HEAD:main

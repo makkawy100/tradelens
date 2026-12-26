@@ -4,7 +4,7 @@
 
   const TF_LABEL = { "1d": "يومي", "15m": "15 دقيقة", "1h": "ساعة" };
   const CAIRO_TZ = "Africa/Cairo";
-  const MIXED_LTR_RE = /([A-Za-z][A-Za-z0-9._:/+-]*(?:\s+\d{1,2}:\d{2})?|[+-]?\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?|[+-]?\d+(?:[.,]\d+)?%?(?:×)?)/g;
+  const MIXED_LTR_RE = /([A-Za-z][A-Za-z0-9._:/+-]*(?:\s+(?:[A-Za-z][A-Za-z0-9._:/+-]*|\d{1,2}:\d{2}))*|[+-]?\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?|\([+-]?\d+(?:[.,]\d+)?%?\)|[+-]?\d+(?:[.,]\d+)?%?(?:×)?)/g;
 
   let DATA = {};
   const state = {
@@ -16,6 +16,8 @@
     ema50: null,
     priceLines: [],
     resizeObserver: null,
+    lastRightOffset: 4,
+    lastChartWidth: 0,
     isIntraday: false,
     search: "",
     trend: "all",
@@ -263,6 +265,7 @@
     const sources = isObj(DATA.sources) ? DATA.sources : {};
     const daily = isObj(sources.daily) ? sources.daily : {};
     const intraday = isObj(sources.intraday) ? sources.intraday : {};
+    const liveOverlay = isObj(sources.live_overlay) ? sources.live_overlay : {};
     const symbols = Array.isArray(DATA.symbols) ? DATA.symbols : [];
     const failed = Array.isArray(DATA.failed) ? DATA.failed : [];
 
@@ -278,6 +281,17 @@
     const dailyPill = el("span", "pill");
     appendMixedText(dailyPill, `يومي: ${daily.provider || "—"} · إغلاق`);
     pills.appendChild(dailyPill);
+
+    if (liveOverlay.active) {
+      const livePill = el("span", "pill delay");
+      const liveProv = liveOverlay.provider === "tradingview" ? "TradingView Egypt" : (liveOverlay.provider || "TradingView Egypt");
+      const ovCount = Array.isArray(liveOverlay.overlaid_symbols)
+        ? liveOverlay.overlaid_symbols.length
+        : (isFiniteNum(liveOverlay.overlaid_count) ? Number(liveOverlay.overlaid_count) : null);
+      const countText = ovCount !== null ? ` · ${ovCount} سهم` : "";
+      appendMixedText(livePill, `تغطية حية: ${liveProv}${countText}`);
+      pills.appendChild(livePill);
+    }
 
     if (intraday.available) {
       const intraPill = el("span", "pill delay");
@@ -303,6 +317,10 @@
     clearNode(delayText);
     const segments = [];
     segments.push(`آخر شمعة يومية: ${fresh.bar_time_label || "—"} (عمرها ${humanizeAge(fresh.bar_age_minutes)})`);
+    if (liveOverlay.active) {
+      const ovLabel = liveOverlay.provider === "tradingview" ? "TradingView Egypt" : (liveOverlay.provider || "TradingView Egypt");
+      segments.push(`تغطية أسعار ومؤشرات حية لبعض الأسهم من ${ovLabel}`);
+    }
     if (intraday.available) {
       segments.push(`إطار 15 دقيقة من ${intraday.provider || "مصدر خارجي"}`);
     } else if (intraday.reason) {
@@ -327,6 +345,17 @@
       footerNote.appendChild(document.createTextNode("المصدر: "));
       footerNote.appendChild(bidi(daily.provider === "yahoo" || !daily.provider ? "Yahoo Finance" : daily.provider));
       footerNote.appendChild(document.createTextNode("، شموع إغلاق يومي. "));
+      if (liveOverlay.active) {
+        const ovLabel = liveOverlay.provider === "tradingview" ? "TradingView Egypt" : (liveOverlay.provider || "TradingView Egypt");
+        footerNote.appendChild(document.createTextNode("تغطية الأسعار والمؤشرات الحية للأسهم المجمّدة أو المنقسمة أو المتباينة: "));
+        footerNote.appendChild(bidi(ovLabel));
+        if (liveOverlay.fetched_at_label || liveOverlay.updated_at_label) {
+          footerNote.appendChild(document.createTextNode(" ("));
+          footerNote.appendChild(bidi(String(liveOverlay.fetched_at_label || liveOverlay.updated_at_label)));
+          footerNote.appendChild(document.createTextNode(")"));
+        }
+        footerNote.appendChild(document.createTextNode(". "));
+      }
       if (intraday.available) {
         footerNote.appendChild(document.createTextNode("إطار 15 دقيقة من "));
         footerNote.appendChild(bidi(intraday.provider || "مصدر مرخّص"));
@@ -573,7 +602,34 @@
       tr.tabIndex = 0;
 
       const symCell = el("td", "sym-cell");
-      symCell.appendChild(bidi(sym));
+      const symWrap = el("span", "sym-wrap");
+      symWrap.appendChild(bidi(sym));
+      const dq = Array.isArray(row.data_quality) ? row.data_quality : [];
+      const warnText = row.warning ? String(row.warning) : "";
+      const isTv = row.price_source === "tradingview";
+      if (dq.includes("stale_feed")) {
+        const label = isTv ? "بيانات مجمّدة — سعر حي" : "بيانات مجمّدة";
+        const b = el("span", "dq-badge dq-stale", label);
+        const tip = warnText || (isTv ? "شموع Yahoo مجمّدة؛ السعر والمؤشرات محدثة من TradingView Egypt" : "شموع هذا السهم مجمّدة بدون تغير");
+        b.title = tip;
+        b.setAttribute("aria-label", tip);
+        symWrap.appendChild(b);
+      }
+      if (dq.includes("possible_split")) {
+        const b = el("span", "dq-badge dq-split", "انقسام محتمل");
+        const tip = warnText || "قفزة سعرية كبيرة محتمل أن تكون انقسام أسهم غير معدّل";
+        b.title = tip;
+        b.setAttribute("aria-label", tip);
+        symWrap.appendChild(b);
+      }
+      if (isTv && !dq.includes("stale_feed")) {
+        const b = el("span", "dq-badge dq-live", "TV");
+        const tip = warnText || "السعر والمؤشرات محدّثة من TradingView Egypt";
+        b.title = tip;
+        b.setAttribute("aria-label", tip);
+        symWrap.appendChild(b);
+      }
+      symCell.appendChild(symWrap);
       tr.appendChild(symCell);
 
       const closeCell = el("td", "num");
@@ -606,11 +662,13 @@
       tr.appendChild(el("td", "age-cell", humanizeAge(row.bar_age_minutes)));
 
       const delayCell = el("td", null);
-      const delayLabel = row.interval === "1d"
-        ? "إغلاق يومي"
-        : isFiniteNum(row.delay_minutes)
-          ? `${row.delay_minutes} دقيقة`
-          : "—";
+      const delayLabel = isTv && isFiniteNum(row.delay_minutes) && Number(row.delay_minutes) > 0
+        ? `تغطية ${row.delay_minutes} دقيقة`
+        : row.interval === "1d"
+          ? "إغلاق يومي"
+          : isFiniteNum(row.delay_minutes)
+            ? `${row.delay_minutes} دقيقة`
+            : "—";
       delayCell.appendChild(el("span", `badge ${row.is_stale ? "stale" : ""}`, delayLabel));
       tr.appendChild(delayCell);
 
@@ -745,6 +803,9 @@
     clearNode(container);
     const width = container.clientWidth || container.parentElement.clientWidth || 320;
     const height = window.innerWidth <= 640 ? 300 : 380;
+    const initialRightOffset = window.innerWidth <= 640 ? 12 : 4;
+    state.lastRightOffset = initialRightOffset;
+    state.lastChartWidth = width;
     const chart = window.LightweightCharts.createChart(container, {
       layout: { background: { color: "#121a24" }, textColor: "#8fa3b8" },
       grid: { vertLines: { color: "#1b2733" }, horzLines: { color: "#1b2733" } },
@@ -754,7 +815,7 @@
         timeVisible: state.isIntraday,
         secondsVisible: false,
         fixLeftEdge: true,
-        rightOffset: window.innerWidth <= 640 ? 12 : 4,
+        rightOffset: initialRightOffset,
         tickMarkFormatter: cairoFmt.formatTick,
       },
       localization: {
@@ -806,13 +867,39 @@
       state.resizeObserver = new ResizeObserver(() => {
         if (!state.chart) return;
         const w = container.clientWidth;
+        if (w <= 0) return;
         const h = window.innerWidth <= 640 ? 300 : 380;
-        if (w > 0) {
-          state.chart.applyOptions({
-            width: w,
-            height: h,
-            timeScale: { rightOffset: window.innerWidth <= 640 ? 12 : 4 },
-          });
+        const prevOffset = state.lastRightOffset || 4;
+        const nextOffset = window.innerWidth <= 640 ? 12 : 4;
+        const prevWidth = state.lastChartWidth || w;
+        const crossedBreakpoint = (prevWidth <= 640) !== (w <= 640) || Math.abs(w - prevWidth) > prevWidth * 0.3;
+        const ts = state.chart.timeScale();
+        let nearEnd = true;
+        try {
+          if (typeof ts.scrollPosition === "function") {
+            const sp = ts.scrollPosition();
+            nearEnd = !Number.isFinite(sp) || sp <= prevOffset + 3;
+          }
+        } catch (_err) {
+          nearEnd = true;
+        }
+        state.chart.applyOptions({
+          width: w,
+          height: h,
+          timeScale: { rightOffset: nextOffset },
+        });
+        state.lastRightOffset = nextOffset;
+        state.lastChartWidth = w;
+        if (nearEnd) {
+          try {
+            if (crossedBreakpoint && typeof ts.fitContent === "function") {
+              ts.fitContent();
+            } else if (typeof ts.scrollToRealTime === "function") {
+              ts.scrollToRealTime();
+            }
+          } catch (_err) {
+            // Ignore resize edge cases.
+          }
         }
       });
       state.resizeObserver.observe(container);
@@ -847,9 +934,19 @@
     if (!symbol) return;
 
     const quote = (Array.isArray(DATA.quotes) ? DATA.quotes : []).find((q) => isObj(q) && q.symbol === symbol) || {};
-    const close = isFiniteNum(chartData.last_close) ? chartData.last_close : quote.last_close;
-    const change = isFiniteNum(chartData.change_pct) ? chartData.change_pct : quote.change_pct;
-    const trend = quote.trend || null;
+    const liveQ = isObj(chartData.live_quote) ? chartData.live_quote : null;
+    const isTv = quote.price_source === "tradingview" || Boolean(liveQ);
+    const close = isTv && isFiniteNum(liveQ && liveQ.last_close)
+      ? liveQ.last_close
+      : isTv && isFiniteNum(quote.last_close)
+        ? quote.last_close
+        : (isFiniteNum(chartData.last_close) ? chartData.last_close : quote.last_close);
+    const change = isTv && isFiniteNum(liveQ && liveQ.change_pct)
+      ? liveQ.change_pct
+      : isTv && isFiniteNum(quote.change_pct)
+        ? quote.change_pct
+        : (isFiniteNum(chartData.change_pct) ? chartData.change_pct : quote.change_pct);
+    const trend = (isTv && liveQ && liveQ.trend) || quote.trend || null;
 
     stats.appendChild(bidi(symbol, "stat-sym"));
     if (isFiniteNum(close)) {
@@ -863,6 +960,51 @@
       const tCls = trend === "صاعد" ? "up" : trend === "هابط" ? "down" : "neutral";
       stats.appendChild(el("span", `dir ${tCls} stat-trend`, trend));
     }
+    if (isTv) {
+      const srcPill = el("span", "source-pill");
+      srcPill.appendChild(bidi("TradingView"));
+      srcPill.title = "السعر والمؤشرات المعروضة أعلاه من TradingView Egypt";
+      stats.appendChild(srcPill);
+    }
+  }
+
+  function renderChartWarning(symbol, chartData) {
+    const box = document.getElementById("chart-warning");
+    if (!box) return;
+    clearNode(box);
+    box.classList.remove("is-stale", "is-info");
+    if (!symbol) {
+      box.hidden = true;
+      return;
+    }
+    const quote = (Array.isArray(DATA.quotes) ? DATA.quotes : []).find((q) => isObj(q) && q.symbol === symbol) || {};
+    const chartWarn = chartData && chartData.chart_warning ? String(chartData.chart_warning) : "";
+    const quoteWarn = quote.warning ? String(quote.warning) : "";
+    const dq = Array.isArray(chartData && chartData.data_quality)
+      ? chartData.data_quality
+      : (Array.isArray(quote.data_quality) ? quote.data_quality : []);
+    const message = chartWarn || quoteWarn;
+    if (!message) {
+      box.hidden = true;
+      return;
+    }
+    const isStale = dq.includes("stale_feed");
+    const isSplit = dq.includes("possible_split");
+    if (isStale) box.classList.add("is-stale");
+    else if (!isSplit) box.classList.add("is-info");
+
+    const hasPrefix = /^(تنبيه|ملاحظة)\s*[:：]/.test(message.trim());
+    if (hasPrefix) {
+      const parts = message.trim().split(/([:：])/);
+      const head = (parts[0] || "") + (parts[1] || "");
+      const body = parts.slice(2).join("");
+      box.appendChild(el("strong", null, head + " "));
+      appendMixedText(box, body.trim());
+    } else {
+      box.appendChild(el("strong", null, isStale ? "تنبيه بيانات مجمّدة: " : isSplit ? "تنبيه جودة البيانات: " : "ملاحظة: "));
+      appendMixedText(box, message);
+    }
+    box.hidden = false;
   }
 
   function drawChart() {
@@ -881,6 +1023,7 @@
         state.ema50.setData([]);
       }
       renderChartStats(null, {});
+      renderChartWarning(null, null);
       ageEl.textContent = "—";
       noteEl.textContent = symbol ? `لا توجد بيانات شارت متاحة للسهم ${symbol}.` : "لا توجد بيانات شارت متاحة حاليًا.";
       showChartMessage(noteEl.textContent);
@@ -890,6 +1033,7 @@
     const interval = String(chartData.interval || "1d");
     state.isIntraday = interval.endsWith("m") || interval.endsWith("h");
     renderChartStats(symbol, chartData);
+    renderChartWarning(symbol, chartData);
 
     const bars = sanitizeBars(chartData.bars);
     const ema20 = sanitizeLine(chartData.ema20);
