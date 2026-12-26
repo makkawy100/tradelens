@@ -373,15 +373,20 @@ export function renderInsights(stats) {
   const iconWarn = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
   const iconInfo = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
 
+  const formatInsightAmount = (key, amount) => {
+    const token = '__TL_AMOUNT__';
+    return escapeHtml(t(key, token)).replace(token, `<bdi dir="ltr" class="bidi-num">${escapeHtml(amount)}</bdi>`);
+  };
+
   const parts = [];
   const best = assets.reduce((m, s) => (s.pnl > m.pnl ? s : m), { pnl: -Infinity });
   if (best.pnl > 0) {
-    parts.push(`<div class="insight-card good"><h4>${iconTrophy}${escapeHtml(t('inBest', best.sym))}</h4><p>${escapeHtml(t('inBestSub', fmt(best.pnl)))}</p></div>`);
+    parts.push(`<div class="insight-card good"><h4>${iconTrophy}${escapeHtml(t('inBest', best.sym))}</h4><p>${formatInsightAmount('inBestSub', fmt(best.pnl))}</p></div>`);
   }
 
   const worst = assets.reduce((m, s) => (s.pnl < m.pnl ? s : m), { pnl: Infinity });
   if (worst.pnl < 0) {
-    parts.push(`<div class="insight-card bad"><h4>${iconDown}${escapeHtml(t('inWorst', worst.sym))}</h4><p>${escapeHtml(t('inWorstSub', fmt(worst.pnl)))}</p></div>`);
+    parts.push(`<div class="insight-card bad"><h4>${iconDown}${escapeHtml(t('inWorst', worst.sym))}</h4><p>${formatInsightAmount('inWorstSub', fmt(worst.pnl))}</p></div>`);
   }
 
   if (stats.totalRealizedPnl > 0 && (stats.totalFees / stats.totalRealizedPnl) > 0.15) {

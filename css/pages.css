@@ -976,9 +976,23 @@
 }
 
 .api-key-input {
-  max-width: 360px;
+  max-width: 440px;
+  flex: 1 1 300px;
+  min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.84rem;
+}
+
+.api-key-input::placeholder {
+  font-family: var(--font-sans);
+}
+
+html[lang="ar"] .api-key-input::placeholder {
+  font-family: var(--font-ar);
+}
+
+.bidi-num {
+  white-space: nowrap;
 }
 
 .ai-key-actions {
