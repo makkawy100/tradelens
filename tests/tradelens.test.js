@@ -205,3 +205,40 @@ describe('Cloudflare Worker security & routing', () => {
     assert.equal(res.status, 413);
   });
 });
+
+describe('QA fixes 2026-12-26', () => {
+  it('parses US broker dates as MDY and normalises action codes', () => {
+    const robinhood = [
+      'Activity Date,Process Date,Settle Date,Instrument,Description,Trans Code,Quantity,Price,Amount',
+      '01/08/2025,01/08/2025,01/09/2025,COMI,Buy,BTO,400,80.50,-32320.75',
+      '02/10/2025,02/10/2025,02/11/2025,COMI,Sell,STC,400,95.00,37886',
+    ].join('\n');
+    const { headers, rows, rawHeaderLabels } = parseCSV(robinhood);
+    const { transactions } = buildTransactions(rows, autoMapHeaders(headers), headers, rawHeaderLabels);
+    assert.equal(transactions[0].date, '2025-01-08');
+    assert.equal(transactions[0].action, 'Buy');
+    assert.equal(transactions[1].date, '2025-02-10');
+    assert.equal(transactions[1].action, 'Sell');
+  });
+
+  it('keeps Egyptian DMY dates and normalises Market/Open actions', () => {
+    const thndr = 'Date,Type,Symbol,Quantity,Price,Commission,Total Amount,Balance\n08/01/2025,Buy,COMI,400,80.50,120.75,32320.75,67679.25';
+    const a = parseCSV(thndr);
+    const t1 = buildTransactions(a.rows, autoMapHeaders(a.headers), a.headers, a.rawHeaderLabels).transactions;
+    assert.equal(t1[0].date, '2025-01-08');
+    const t212 = 'Action,Time,Ticker,No. of shares,Price / share,Total\nMarket buy,2025-01-08 10:00:00,COMI,400,80.50,32320.75\nMarket sell,2025-02-10 10:00:00,COMI,400,95.00,37886';
+    const b = parseCSV(t212);
+    const t2 = buildTransactions(b.rows, autoMapHeaders(b.headers), b.headers, b.rawHeaderLabels).transactions;
+    assert.deepEqual(t2.map((x) => x.action), ['Buy', 'Sell']);
+  });
+
+  it('normalises gold history points from both API shapes', async () => {
+    const { normalizeGoldPoints } = await import('../js/services/marketData.js');
+    const pts = normalizeGoldPoints([
+      { date: '2025-01-06', price: 2650 },
+      { d: '2025-01-01', c: 2600 },
+      { date: 'bad', price: 1 },
+    ]);
+    assert.deepEqual(pts, [{ d: '2025-01-01', c: 2600 }, { d: '2025-01-06', c: 2650 }]);
+  });
+});

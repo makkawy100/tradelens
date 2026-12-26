@@ -77,7 +77,7 @@ async function callProxy(modelIds, messages, { jsonMode = false } = {}) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ models: modelIds, messages, jsonMode }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(50000),
     });
     if (res.status === 404 || res.status === 405 || res.status === 501) {
       return { unavailable: true };

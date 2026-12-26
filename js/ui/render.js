@@ -39,6 +39,25 @@ export function resolveQuoteInBase(quote) {
   return { priceBase: null, rawText: fmtRaw(quote.price, qCurr), crossFxMissing: true };
 }
 
+/**
+ * Single portfolio valuation used by Dashboard, Savings and Analytics:
+ * total = cash + market value of open positions (cost + unrealised P&L).
+ * Positions without a live quote stay at cost and are counted in `unpriced`.
+ */
+export function computePortfolioValuation(stats, liveQuotes) {
+  const open = Object.values(stats?.assets || {}).filter((s) => s.openQty > EPS);
+  let market = 0; let cost = 0; let priced = 0;
+  for (const s of open) {
+    cost += s.openCost;
+    const r = resolveQuoteInBase(liveQuotes?.[s.sym]);
+    if (r && r.priceBase !== null) { market += r.priceBase * s.openQty; priced++; }
+    else market += s.openCost;
+  }
+  const cash = stats?.filterMode === 'ALL' ? (stats.cash || 0) : 0;
+  return { cash, cost, market, upnl: market - cost, total: cash + market,
+           priced, unpriced: open.length - priced, openCount: open.length };
+}
+
 export function computeLiveUpnlTotal(stats, liveQuotes) {
   if (!stats?.assets) return 0;
   return Object.values(stats.assets)
@@ -396,7 +415,7 @@ export function renderCompletedCycles(cycles, { search = '', status = 'all', sor
   });
 
   const visible = showAll ? filtered : filtered.slice(0, INITIAL_TRADES_VISIBLE);
-  if (countLabel) countLabel.textContent = t('showingCount', visible.length, filtered.length);
+  if (countLabel) countLabel.textContent = t('showingCount', visible.length, filtered.length || cycles.length);
 
   if (toggleBtn) {
     if (filtered.length > INITIAL_TRADES_VISIBLE) {

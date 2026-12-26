@@ -106,7 +106,7 @@ class MarketData:
             return {
                 "available": True,
                 "source": "licensed-feed",
-                "reason": "فيد مرخّص متظبط (EGX_INTRADAY_FEED_URL)",
+                "reason": "مصدر بيانات مرخّص متاح",
                 "technical": "licensed feed configured",
             }
         dropped = sorted(p.name for p in INTRADAY_DROP_DIR.glob("*.csv")) if INTRADAY_DROP_DIR.exists() else []
@@ -122,11 +122,11 @@ class MarketData:
             "source": None,
             "reason": (
                 "مفيش مصدر مجاني لبيانات 15 دقيقة في البورصة المصرية بيسمح بالوصول الآلي. "
-                "لازم فيد مرخّص في EGX_INTRADAY_FEED_URL أو ملفات CSV في data/intraday/."
+                "لازم مصدر بيانات مرخّص لإطار 15 دقيقة."
             ),
             "technical": (
                 "No free EGX 15-minute source permits automated access. "
-                "Set EGX_INTRADAY_FEED_URL or drop CSVs in data/intraday/."
+                "A licensed 15-minute data source is required."
             ),
         }
 
