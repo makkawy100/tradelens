@@ -1,3 +1,11 @@
+:root[data-theme="light"] {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel-2: #eef2f6;
+  --line: #d7dfe8;
+  --text: #16202b;
+  --muted: #5b6b7c;
+}
 :root {
   --bg: #0b1016;
   --panel: #121a24;

@@ -24,7 +24,21 @@ export function initSavingsPage() {
     }
   });
 
+  rateInput?.addEventListener('input', () => {
+    const rate = parseFloat(rateInput.value);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) return;
+    rateInput.setCustomValidity('');
+    storage.set(STORAGE_KEYS.certRate, rateInput.value);
+    if (lastContext) computeComparison(lastContext, false);
+  });
   rateInput?.addEventListener('change', () => {
+    const rate = parseFloat(rateInput.value);
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+      rateInput.setCustomValidity(getLang() === 'ar' ? 'أدخل نسبة بين 0 و 100' : 'Enter a rate between 0 and 100');
+      rateInput.reportValidity();
+      return;
+    }
+    rateInput.setCustomValidity('');
     storage.set(STORAGE_KEYS.certRate, rateInput.value);
     if (lastContext) {
       computeComparison(lastContext, false);
@@ -126,8 +140,7 @@ async function computeComparison(ctx, forceRefresh) {
   if (!rates?.ok) {
     if (updatedEl) updatedEl.textContent = t('savingsFetchError');
     if (goldValEl) goldValEl.textContent = '—';
-    const detail = rates?.goldErrDetail || rates?.fxErrDetail || '';
-    if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')}${detail ? ` (${detail})` : ''}`;
+    if (goldSubEl) goldSubEl.textContent = t('savingsFetchError');
     return;
   }
 
@@ -140,7 +153,7 @@ async function computeComparison(ctx, forceRefresh) {
   const usdToBase = baseCurr === 'USD' ? 1 : Number(rates.rates?.[baseCurr] || 0);
   if (!usdToBase || !Number.isFinite(usdToBase)) {
     if (goldValEl) goldValEl.textContent = '—';
-    if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')} (${baseCurr})`;
+    if (goldSubEl) goldSubEl.textContent = t('savingsFetchError');
     return;
   }
 
@@ -175,9 +188,9 @@ async function computeComparison(ctx, forceRefresh) {
       goldSubEl.textContent = `${goldMeta}${fxSuffix}`;
     }
     renderVerdict(ctx.netWorth, goldValueBase, certValue, certRate);
-  } catch (err) {
+  } catch {
     if (goldValEl) goldValEl.textContent = '—';
-    if (goldSubEl) goldSubEl.textContent = `${t('savingsFetchError')} (${err?.message || 'error'})`;
+    if (goldSubEl) goldSubEl.textContent = t('savingsFetchError');
   }
 }
 

@@ -24,7 +24,7 @@ const MAX_AI_BODY_BYTES = 32768;
 const MAX_SYMBOLS_BATCH = 25;
 const AI_RATE_LIMIT_MAX = 15;
 const AI_RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const AI_TOTAL_BUDGET_MS = 26000;
+const AI_TOTAL_BUDGET_MS = 25000;
 const SYMBOL_RE = /^[A-Z0-9._:-]{1,16}$/;
 
 // Best-effort per-isolate sliding window rate limiter (complement with Cloudflare WAF rules in prod)
@@ -450,7 +450,7 @@ async function handleAi(request, env, url) {
   let sawRateLimit = false;
   const errors = [];
 
-  for (const model of candidates) {
+  for (const model of candidates.slice(0, 4)) {
     const remainingMs = deadline - Date.now();
     if (remainingMs < 1500) break;
 
@@ -458,7 +458,7 @@ async function handleAi(request, env, url) {
       const reqBody = {
         model,
         messages: clean,
-        max_tokens: 2000,
+        max_tokens: payload?.jsonMode === true ? 1200 : 2000,
       };
       if (payload?.jsonMode === true) {
         reqBody.response_format = { type: 'json_object' };
@@ -478,9 +478,31 @@ async function handleAi(request, env, url) {
       if (upstream.status === 429) sawRateLimit = true;
       const data = await upstream.json().catch(() => null);
       if (!upstream.ok) {
-        // Retry without response_format if the chosen free model rejects json_object
-        if (payload?.jsonMode && upstream.status === 400) {
-          errors.push(`${model}: json_mode_rejected`);
+        // Retry the SAME model without response_format if it rejects json_object
+        // (many free models 400 on it; skipping to the next model burned the
+        // whole budget and made Deep Analyze fail while plain chat worked).
+        if (payload?.jsonMode && upstream.status === 400 && reqBody.response_format) {
+          delete reqBody.response_format;
+          try {
+            const retry = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${apiKey}`,
+                'Content-Type': 'application/json',
+                'HTTP-Referer': url.origin,
+                'X-Title': 'TradeLens',
+              },
+              body: JSON.stringify(reqBody),
+              signal: AbortSignal.timeout(Math.max(1500, Math.min(12000, deadline - Date.now()))),
+            });
+            const retryData = await retry.json().catch(() => null);
+            const retryContent = (typeof retryData?.choices?.[0]?.message?.content === 'string'
+              ? retryData.choices[0].message.content : '').trim();
+            if (retry.ok && retryContent) return json({ content: retryContent, model: retryData?.model || model });
+            errors.push(`${model}: json retry HTTP ${retry.status}`);
+          } catch (retryErr) {
+            errors.push(`${model}: json retry ${retryErr?.name === 'TimeoutError' ? 'timeout' : 'network error'}`);
+          }
           continue;
         }
         errors.push(`${model}: ${data?.error?.message || `HTTP ${upstream.status}`}`);

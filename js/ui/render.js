@@ -39,6 +39,29 @@ export function resolveQuoteInBase(quote) {
   return { priceBase: null, rawText: fmtRaw(quote.price, qCurr), crossFxMissing: true };
 }
 
+/**
+ * Single portfolio valuation used by Dashboard, Savings and Analytics:
+ * total = cash + market value of open positions (cost + unrealised P&L).
+ * Positions without a live quote stay at cost and are counted in `unpriced`.
+ */
+export function computePortfolioValuation(stats, liveQuotes) {
+  const open = Object.values(stats?.assets || {}).filter((s) => s.openQty > EPS);
+  let market = 0; let cost = 0; let priced = 0;
+  for (const s of open) {
+    cost += s.openCost;
+    const r = resolveQuoteInBase(liveQuotes?.[s.sym]);
+    if (r && r.priceBase !== null) { market += r.priceBase * s.openQty; priced++; }
+    else market += s.openCost;
+  }
+  const cash = stats?.filterMode === 'ALL' ? (stats.cash || 0) : 0;
+  // Filtered view has no cash allocation: equity = market value of selected
+  // open positions + realised P&L of the selected assets (closed-only assets
+  // therefore show their realised result instead of 0).
+  const total = stats?.filterMode === 'ALL' ? cash + market : market + (stats?.totalRealizedPnl || 0);
+  return { cash, cost, market, upnl: market - cost, total,
+           priced, unpriced: open.length - priced, openCount: open.length };
+}
+
 export function computeLiveUpnlTotal(stats, liveQuotes) {
   if (!stats?.assets) return 0;
   return Object.values(stats.assets)
@@ -71,7 +94,7 @@ export function renderGreetingHero(stats, liveUpnlTotal = 0) {
 
   syncSidebarUser();
 
-  const effectiveEquity = stats.netWorth + (stats.filterMode === 'ALL' ? liveUpnlTotal : 0);
+  const effectiveEquity = stats.netWorth + liveUpnlTotal + (stats.filterMode === 'ALL' ? 0 : (stats.totalRealizedPnl || 0));
   if (eqEl) {
     eqEl.textContent = fmt(effectiveEquity);
     eqEl.title = eqEl.textContent;
@@ -281,6 +304,17 @@ export function applyLivePriceToUI(stats, liveQuotes, { pendingCount = 0, totalO
   const netWorthEl = document.getElementById('kpiNetWorthValue');
   const netWorthSubEl = document.getElementById('kpiNetWorthSub');
   const posFootUpnl = document.getElementById('openPosFootUpnl');
+  const posFootMarket = document.getElementById('openPosFootMarket');
+  let totalMarket = 0; let totalCostAll = 0;
+  openAssets.forEach((s) => {
+    totalCostAll += s.openCost;
+    const r = resolveQuoteInBase(liveQuotes?.[s.sym]);
+    const mv = r && r.priceBase !== null ? r.priceBase * s.openQty : null;
+    if (mv !== null) totalMarket += mv;
+    document.querySelectorAll(`[data-market-sym="${CSS.escape(s.sym)}"]`).forEach((cell) => {
+      cell.textContent = mv !== null ? fmt(mv) : (liveQuotes?.[s.sym] === undefined ? '…' : t('upnlNa'));
+    });
+  });
 
   if (totalOpen === 0) return;
 
@@ -304,11 +338,13 @@ export function applyLivePriceToUI(stats, liveQuotes, { pendingCount = 0, totalO
   }
   if (posFootUpnl) {
     posFootUpnl.className = `num ${anySuccess ? (totalUpnl >= 0 ? 'profit' : 'loss') : 'upnl-na'}`;
-    posFootUpnl.textContent = anySuccess ? fmt(totalUpnl) : t('upnlNa');
+    const pctAll = totalCostAll > 0 ? (totalUpnl / totalCostAll) * 100 : 0;
+    posFootUpnl.textContent = anySuccess ? `${fmt(totalUpnl)} (${fmtPct(pctAll)})` : t('upnlNa');
   }
+  if (posFootMarket) posFootMarket.textContent = anySuccess ? fmt(totalMarket) : t('upnlNa');
 
-  if (anySuccess && stats.filterMode === 'ALL') {
-    const liveTotal = stats.netWorth + totalUpnl;
+  if (anySuccess) {
+    const liveTotal = stats.netWorth + totalUpnl + (stats.filterMode === 'ALL' ? 0 : (stats.totalRealizedPnl || 0));
     if (netWorthEl) {
       cancelValueAnimation(netWorthEl);
       netWorthEl.textContent = fmt(liveTotal);
@@ -397,7 +433,7 @@ export function renderCompletedCycles(cycles, { search = '', status = 'all', sor
   });
 
   const visible = showAll ? filtered : filtered.slice(0, INITIAL_TRADES_VISIBLE);
-  if (countLabel) countLabel.textContent = t('showingCount', visible.length, filtered.length);
+  if (countLabel) countLabel.textContent = t('showingCount', visible.length, filtered.length || cycles.length);
 
   if (toggleBtn) {
     if (filtered.length > INITIAL_TRADES_VISIBLE) {
@@ -567,6 +603,7 @@ export function renderOpenPositions(stats, liveQuotes = {}, hasAnyTx = false) {
           <div class="weight-bar"><div class="weight-bar-fill" style="width:${Math.min(100, weight).toFixed(1)}%"></div></div>
         </div>
       </td>
+      <td class="num" data-market-sym="${escapeHtml(s.sym)}">${hasLp ? escapeHtml(fmt(resolved.priceBase * s.openQty)) : (quote === undefined ? '…' : escapeHtml(t('upnlNa')))}</td>
       <td class="num" data-live-price-sym="${escapeHtml(s.sym)}">${quote === undefined ? '…' : (resolved ? `${escapeHtml(resolved.rawText)}${chgHtml}` : escapeHtml(t('upnlNa')))}</td>
       <td class="num ${quote === undefined ? 'upnl-loading' : (hasLp ? (upnl >= 0 ? 'upnl-pos' : 'upnl-neg') : 'upnl-na')}" data-upnl-sym="${escapeHtml(s.sym)}">${quote === undefined ? escapeHtml(t('upnlFetching')) : (hasLp ? escapeHtml(`${fmt(upnl)} (${fmtPct(pct)})`) : escapeHtml(resolved?.crossFxMissing ? 'FX N/A' : t('upnlNa')))}</td>
     </tr>`;
@@ -579,6 +616,7 @@ export function renderOpenPositions(stats, liveQuotes = {}, hasAnyTx = false) {
       <td class="num"></td>
       <td class="num">${escapeHtml(fmt(totalCost))}</td>
       <td class="num">100.0%</td>
+      <td class="num" id="openPosFootMarket">—</td>
       <td class="num"></td>
       <td class="num upnl-na" id="openPosFootUpnl">—</td>
     </tr>`;

@@ -146,7 +146,15 @@ export async function fetchSavingsRates(force = false) {
     try {
       const res = await fetchWithTimeout(`${API_BASE}/api/rates`, 7500);
       if (res.ok) {
-        const d = await res.json().catch(() => null);
+        const raw = await res.json().catch(() => null);
+        // Accept both worker shapes: {goldUsdPerOz, rates} and
+        // {gold:{usdPerOz,source}, fx:{rates}} (live deployment).
+        const d = raw ? {
+          goldUsdPerOz: raw.goldUsdPerOz ?? raw.gold?.usdPerOz ?? null,
+          goldSource: raw.goldSource ?? raw.gold?.source ?? null,
+          rates: raw.rates ?? raw.fx?.rates ?? null,
+          fetchedAt: raw.fetchedAt,
+        } : null;
         if (d && (d.goldUsdPerOz || d.rates)) {
           if (d.rates) setFxRates(d.rates);
           const result = {
@@ -201,6 +209,15 @@ export async function fetchSavingsRates(force = false) {
   return result;
 }
 
+/** Normalise gold history points from either shape: {d,c} or {date,price}. */
+export function normalizeGoldPoints(rawPoints) {
+  if (!Array.isArray(rawPoints)) return [];
+  return rawPoints
+    .map((p) => ({ d: String(p?.d ?? p?.date ?? '').slice(0, 10), c: Number(p?.c ?? p?.price ?? p?.close) }))
+    .filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.d) && Number.isFinite(p.c) && p.c > 0)
+    .sort((a, b) => a.d.localeCompare(b.d));
+}
+
 export async function fetchGoldHistory(force = false) {
   if (!force) {
     const cached = storage.getJson(STORAGE_KEYS.goldHistoryCache, null);
@@ -214,8 +231,9 @@ export async function fetchGoldHistory(force = false) {
       const res = await fetchWithTimeout(`${API_BASE}/api/rates?history=1`, 8500);
       if (res.ok) {
         const d = await res.json().catch(() => null);
-        if (Array.isArray(d?.points) && d.points.length > 5) {
-          const payload = { points: d.points, source: d.source || 'api', fetchedAt: Date.now() };
+        const points = normalizeGoldPoints(d?.points);
+        if (points.length > 5) {
+          const payload = { points, source: d.source || 'api', fetchedAt: Date.now() };
           storage.setJson(STORAGE_KEYS.goldHistoryCache, payload);
           return payload;
         }
@@ -230,7 +248,7 @@ export async function fetchGoldHistory(force = false) {
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}${data?.error ? `: ${data.error}` : ''}`);
   }
-  const points = Array.isArray(data?.points) ? data.points : [];
+  const points = normalizeGoldPoints(data?.points);
   if (!points.length) throw new Error('Empty gold history');
   const payload = { points, source: 'xaus.com', fetchedAt: Date.now() };
   storage.setJson(STORAGE_KEYS.goldHistoryCache, payload);
