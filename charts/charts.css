@@ -46,6 +46,7 @@
 
 html, body {
   height: 100%;
+  height: 100dvh;
   background: var(--bg);
   color: var(--text);
   font-family: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
@@ -128,18 +129,6 @@ body {
   flex-direction: column;
   width: 100%;
   background: var(--bg);
-}
-
-/* Forced Mobile Preview Mode on Desktop */
-.terminal-wrap[data-view-mode="mobile"] {
-  max-width: 430px;
-  width: 100%;
-  margin: 14px auto;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-  max-height: calc(100vh - 86px);
 }
 
 /* Toolbar */
@@ -422,27 +411,12 @@ body {
 }
 .mob-btn.active { color: var(--accent); }
 
-/* Mobile layout (forced mode OR narrow viewport) */
-.terminal-wrap[data-view-mode="mobile"] .sym-name,
-.terminal-wrap[data-view-mode="mobile"] .tool-rail,
-.terminal-wrap[data-view-mode="mobile"] #watchlistBtn,
-.terminal-wrap[data-view-mode="mobile"] #indicatorsBtn { display: none; }
-.terminal-wrap[data-view-mode="mobile"] .mobile-nav { display: flex; }
-.terminal-wrap[data-view-mode="mobile"] .watchlist-panel {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  border-left: 0;
-  z-index: 25;
-}
-.terminal-wrap[data-view-mode="mobile"] .watchlist-panel:not(.mobile-open) { display: none; }
-
 @media (max-width: 900px) {
   .tl-topbar { padding: 10px 12px; gap: 8px; }
   .tl-actions { gap: 6px; }
-  .tl-btn { padding: 5px 10px; font-size: 12px; }
-  #modeToggle { display: none; }
+  .tl-btn { padding: 6px 10px; font-size: 12px; }
   .sym-name, .tool-rail, #watchlistBtn, #indicatorsBtn { display: none; }
+  .chart-canvas-host { min-height: 280px; }
   .mobile-nav { display: flex; }
   .watchlist-panel {
     position: absolute;
@@ -452,7 +426,21 @@ body {
     z-index: 25;
   }
   .watchlist-panel:not(.mobile-open) { display: none; }
-  .chart-legend { top: 8px; left: 8px; padding: 6px 9px; max-width: calc(100% - 70px); }
+  .chart-legend { top: 8px; left: 8px; padding: 6px 9px; max-width: calc(100% - 74px); }
+}
+
+@media (max-width: 600px) {
+  .tl-brand { font-size: 14.5px; gap: 7px; }
+  .tl-brand-badge { display: none; }
+  .tl-btn { padding: 5px 9px; font-size: 11.5px; }
+  .chart-toolbar { padding: 6px 10px; gap: 6px; }
+  .sym-trigger { padding: 5px 8px; gap: 6px; }
+  .sym-ticker { font-size: 12.5px; }
+  .tb-pill { padding: 5px 8px; font-size: 11.5px; }
+  .legend-sym { font-size: 13px; }
+  .legend-ohlc { font-size: 10.5px; }
+  .legend-inds { font-size: 10px; }
+  .mob-btn { padding: 12px 4px; font-size: 12px; }
 }
 
 /* Modals */

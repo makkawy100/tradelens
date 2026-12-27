@@ -14,7 +14,6 @@
     hoverIdx: null,
     marketFilter: "all",
     activeTool: "cross",
-    viewMode: "desktop",
     indicators: {
       ema20: true,
       ema50: true,
@@ -539,14 +538,6 @@
       applyTheme(getTheme() === "dark" ? "light" : "dark");
     });
 
-    document.getElementById("modeToggle").addEventListener("click", () => {
-      state.viewMode = state.viewMode === "desktop" ? "mobile" : "desktop";
-      const wrap = document.getElementById("terminalWrap");
-      wrap.setAttribute("data-view-mode", state.viewMode);
-      document.getElementById("modeToggle").textContent = state.viewMode === "desktop" ? "Mobile view" : "Desktop view";
-      requestAnimationFrame(drawChart);
-    });
-
     document.getElementById("searchBtn").addEventListener("click", () => openModal("searchModal"));
     document.getElementById("indicatorsBtn").addEventListener("click", () => openModal("indicatorsModal"));
 
@@ -557,7 +548,7 @@
 
     document.getElementById("wlCloseBtn").addEventListener("click", () => {
       const panel = document.getElementById("watchlistPanel");
-      if (state.viewMode === "mobile" || window.innerWidth <= 900) {
+      if (window.innerWidth <= 900) {
         panel.classList.remove("mobile-open");
         setMobActive("chart");
       } else {
@@ -668,6 +659,10 @@
     });
 
     window.addEventListener("resize", drawChart);
+    if (typeof ResizeObserver === "function") {
+      const host = document.getElementById("chartHost");
+      if (host) new ResizeObserver(() => requestAnimationFrame(drawChart)).observe(host);
+    }
   }
 
   async function boot() {

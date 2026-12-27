@@ -4,7 +4,7 @@
  * - Static app shell: stale-while-revalidate for fast offline-resilient loads
  */
 
-const CACHE_NAME = 'tradelens-shell-v8';
+const CACHE_NAME = 'tradelens-shell-v9';
 const APP_SHELL = [
   './',
   './index.html',
