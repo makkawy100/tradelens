@@ -377,18 +377,21 @@ body {
 .wl-list {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   min-height: 0;
 }
 
 .wl-row {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 0.9fr;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 0.8fr);
+  gap: 6px;
   align-items: center;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
   transition: background 0.12s ease;
 }
+.wl-row > div { min-width: 0; }
 .wl-row:hover { background: var(--hover); }
 .wl-row.active { background: var(--accent-soft); }
 .wl-sym { font-weight: 700; font-size: 13px; }

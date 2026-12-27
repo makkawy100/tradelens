@@ -240,6 +240,13 @@
       statusEl.textContent = "No chart series available for this symbol.";
       return;
     }
+    const frozenTail = bars.length >= 20 ? bars.slice(-20) : [];
+    const isFrozen = frozenTail.length >= 20 && frozenTail.every((b) => b.close === frozenTail[0].close && b.volume === 0);
+    if (isFrozen) {
+      statusEl.hidden = false;
+      statusEl.textContent = "Intraday series required for this symbol.";
+      return;
+    }
     statusEl.hidden = true;
 
     const rightPad = 68;
