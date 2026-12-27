@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="ar"><head><meta charset="utf-8">
+<title>OpenBar EGX v6.0 — HTML simulation of the TradingView-style UI (not the APK)</title>
+<style>
+*{box-sizing:border-box;font-family:Roboto,Arial,sans-serif;margin:0}
+body{background:#0b0e14;display:flex;justify-content:center}
+.phone{width:412px;height:892px;background:#131722;color:#d1d4dc;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;background:#1e222d;padding:2px;overflow:hidden;flex:none;direction:ltr}
+.ic{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#089981,#2962ff);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.sym{padding:2px 6px;min-width:104px;flex:none}.sym .t{font-size:15px;font-weight:700;white-space:nowrap}
+.sym .n{font-size:10px;color:#787b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.tb{min-width:46px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:none;padding:3px 4px;line-height:1.15}
+.tb .i{font-size:15px}
+.div{height:1px;background:#2a2e39;flex:none}
+.area{flex:1;display:flex;min-height:0;direction:ltr;position:relative}
+.rail{width:48px;background:#1e222d;flex:none;display:flex;flex-direction:column;align-items:center;padding:4px 2px;overflow:hidden}
+.rail .b{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;border-radius:9px;flex:none}
+.rail .b.sm{font-size:11px}.rail .b.on{background:#2962ff;color:#fff}
+.rail .sep{width:28px;height:1px;background:#2a2e39;margin:4px 0;flex:none}
+.rrail{width:40px;background:#1e222d;flex:none;display:flex;flex-direction:column;align-items:center;padding:4px 1px}
+.rrail .b{width:38px;height:42px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.rrail .sp{flex:1}
+.chartwrap{flex:1;position:relative;min-width:0}
+canvas{display:block}
+.legend{position:absolute;left:6px;top:6px;background:rgba(30,34,45,.85);border-radius:8px;padding:6px 9px;direction:rtl;max-width:272px;z-index:2}
+.legend .lt{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip{font-size:10px;font-weight:700;border-radius:8px;padding:2px 6px;background:rgba(242,54,69,.2);color:#f23645}
+.ohlc{direction:ltr;text-align:right;font-size:10px;color:#f23645;white-space:nowrap}
+.lprice{direction:ltr;display:flex;gap:8px;align-items:baseline}
+.lprice .p{font-size:17px;font-weight:700}.lprice .c{font-size:12px;font-weight:700;color:#f23645}
+.lind{direction:ltr;font-size:10px;color:#787b86;line-height:1.5;white-space:pre-line}
+.lstats{font-size:10px;color:#787b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.range{display:flex;align-items:center;background:#1e222d;padding:3px 8px 3px 6px;gap:2px;flex:none;direction:ltr;overflow:hidden}
+.pill{background:#2a2e39;border-radius:17px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap;flex:none;margin:0 3px}
+.clock{margin-left:auto;font-size:11px;font-weight:700;color:#787b86;white-space:nowrap}
+.status{font-size:11px;color:#787b86;padding:3px 14px 6px;white-space:nowrap;overflow:hidden;flex:none}
+.nav{display:flex;background:#1e222d;border-top:1px solid #2a2e39;padding:4px 4px 6px;flex:none;direction:rtl}
+.nav div{flex:1;text-align:center;color:#787b86;padding:4px 0 2px}
+.nav .n{font-size:19px}.nav .l{font-size:11px;font-weight:700}.nav .on{color:#2962ff}
+.panel{overflow:hidden;position:absolute;right:40px;top:0;bottom:0;width:292px;background:#1e222d;z-index:5;display:none;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.5);direction:rtl}
+.panel.show{display:flex}
+.phead{display:flex;align-items:center;padding:8px 6px 4px 12px}
+.phead .t{flex:1;font-size:15px;font-weight:700}
+.cols{display:flex;padding:2px 12px 4px;direction:ltr;font-size:10px;color:#787b86;font-weight:700}
+.cols div{text-align:right}.cols .s{flex:1.5;text-align:left}.cols .v{flex:1}
+.sec{background:#2a2e39;color:#787b86;font-size:11px;font-weight:700;padding:5px 12px}
+.wrow{display:flex;align-items:center;padding:4px 12px;min-height:40px;border-bottom:1px solid #2a2e39;direction:ltr}
+.wrow.cur{background:#2a2e39;border-radius:8px}
+.wrow .lt{flex:1.5;min-width:0}.wrow .tk{font-size:13px;font-weight:700}
+.wrow .nm{font-size:9px;color:#787b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .v{flex:1;text-align:right;font-size:12px}.wrow .last{font-weight:700}
+.up{color:#089981}.dn{color:#f23645}
+.details{border-top:1px solid #2a2e39;padding:8px 12px 10px;margin-top:auto}
+.details .dn2{font-size:13px;font-weight:700}
+.details .meta{font-size:10px;color:#787b86}
+.details .big{direction:ltr;display:flex;gap:8px;align-items:baseline}
+.details .big .p{font-size:22px;font-weight:700}
+.details .big .c{font-size:12px;font-weight:700;color:#f23645}
+.details .st{font-size:11px;color:#787b86}
+.acts{display:flex;gap:6px;padding-top:6px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:6;display:none;align-items:flex-start;justify-content:center;padding-top:40px}
+.dim.show{display:flex}
+.modal{width:94%;background:#1e222d;border-radius:16px;padding:14px 14px 10px;direction:rtl;max-height:760px;display:flex;flex-direction:column}
+.modal h2{font-size:17px}
+.mhead{display:flex;align-items:center}.mhead h2{flex:1}
+.search{margin-top:8px;background:#2a2e39;border-radius:10px;padding:10px 12px;color:#787b86;font-size:14px}
+.chips{display:flex;gap:2px;padding:8px 0 4px;overflow:hidden}
+.chips .pill{font-size:12px;padding:6px 11px}.chips .pill.on{background:#2962ff;color:#fff}
+.mlist{overflow:hidden}
+.srow{display:flex;align-items:center;padding:7px 8px;min-height:48px;border-bottom:1px solid #2a2e39}
+.srow .lt{flex:1;min-width:0}.srow .tk{font-size:14px;font-weight:700;direction:ltr;text-align:right}
+.srow .nm{font-size:11px;color:#787b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkt{background:#2a2e39;color:#787b86;font-size:10px;font-weight:700;border-radius:8px;padding:2px 6px}
+.star{color:#f7a600;padding-right:4px}
+.cnt{font-size:11px;color:#787b86;padding:2px 0}
+.ghead{font-size:12px;color:#787b86;font-weight:700;padding:8px 4px 4px}
+.irow{display:flex;align-items:center;padding:2px 10px;min-height:46px;border-bottom:1px solid #2a2e39}
+.irow .nm{flex:1;font-size:15px}
+.sw{width:44px;height:24px;border-radius:12px;background:#434651;position:relative;flex:none;direction:ltr}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#d1d4dc}
+.sw.on{background:#2962ff}.sw.on::after{left:23px;background:#fff}
+</style></head><body>
+<div class="phone">
+  <div class="top">
+    <div class="ic">☰</div><div class="logo">📈</div>
+    <div class="sym"><div class="t">COMI ⌕</div><div class="n">البنك التجاري الدولي - مصر</div></div>
+    <div class="tb"><span class="i">1D ▾</span>الفريم</div>
+    <div class="tb"><span class="i">🕯</span>النوع</div>
+    <div class="tb"><span class="i">ƒx</span>مؤشرات</div>
+    <div class="tb"><span class="i">＋</span>مقارنة</div>
+    <div class="tb"><span class="i">▦</span>تخطيط</div>
+    <div class="tb"><span class="i">▶</span>إعادة</div>
+    <div class="tb"><span class="i">★</span>مفضلة</div>
+    <div class="tb"><span class="i">🔔</span>تنبيه</div>
+  </div>
+  <div class="div"></div>
+  <div class="area">
+    <div class="rail" id="rail"></div>
+    <div class="chartwrap" id="cw">
+      <canvas id="cv"></canvas>
+      <div class="legend">
+        <div class="lt"><span>البنك التجاري الدولي · 1D · EGX</span><span class="chip">مغلق</span></div>
+        <div class="ohlc">O 127.75&nbsp; H 128.39&nbsp; L 127.20&nbsp; C 127.61&nbsp; -0.11%&nbsp; Vol 353.1K</div>
+        <div class="lprice"><span class="p">127.61 EGP</span><span class="c">-0.14&nbsp; (-0.11%)</span></div>
+        <div class="lind">Vol 353.1K
+SMA 124.30 / 118.72 / 96.41</div>
+        <div class="lstats">H 128.39 L 127.20 · 52w 132.50/74.10</div>
+      </div>
+    </div>
+    <div class="panel" id="panel"></div>
+    <div class="rrail">
+      <div class="b">≣</div><div class="b">🔔</div><div class="b">ℹ</div>
+      <div class="b">▦</div><div class="b">⚙</div><div class="sp"></div><div class="b">⛶</div>
+    </div>
+  </div>
+  <div class="div"></div>
+  <div class="range"><div id="pills" style="display:flex;flex:1;overflow:hidden"></div><div class="clock" id="clock"></div></div>
+  <div class="status">1209 bars · 1D · Yahoo · اسحب/قرّص · ضغطة طويلة للقائمة</div>
+  <div class="nav">
+    <div class="on"><div class="n">📈</div><div class="l">الشارت</div></div>
+    <div><div class="n">🌐</div><div class="l">الأسهم</div></div>
+    <div><div class="n">★</div><div class="l">المفضلة</div></div>
+    <div><div class="n">🔔</div><div class="l">التنبيهات</div></div>
+    <div><div class="n">☰</div><div class="l">المزيد</div></div>
+  </div>
+  <div class="dim" id="searchDim"><div class="modal" id="searchModal"></div></div>
+  <div class="dim" id="indDim"><div class="modal" id="indModal"></div></div>
+</div>
+<script>
+const tools=[["✛","on"],["↗"],["─"],["Fib","sm"],["▭"],["T"],["📏"],["🧲"],["🔒"],["👁"],["🗑"]];
+const rail=document.getElementById('rail');
+tools.forEach((t,i)=>{
+  const d=document.createElement('div');d.className='b '+(t[1]||'');d.textContent=t[0];rail.appendChild(d);
+  if([0,6,7,9].includes(i)){const s=document.createElement('div');s.className='sep';rail.appendChild(s);}
+});
+const range=document.getElementById('pills');
+["1D","5D","1M","3M","6M","YTD","1Y","5Y","الكل","المقياس"].forEach(l=>{
+  const p=document.createElement('div');p.className='pill';p.textContent=l;range.appendChild(p);});
+document.getElementById('clock').textContent='19:53 القاهرة ⏳04:12';
+const rows=[["EGX","🇪🇬 البورصة المصرية",[
+ ["COMI","البنك التجاري الدولي","127.61","-0.14","-0.11%",0,1],
+ ["SWDY","السويدي إلكتريك","68.40","+1.20","+1.79%",1],
+ ["HRHO","المجموعة المالية هيرمس","24.85","-0.30","-1.19%",0],
+ ["ETEL","المصرية للاتصالات","38.12","+0.45","+1.20%",1],
+ ["TMGH","طلعت مصطفى","52.30","+0.90","+1.75%",1],
+ ["FWRY","فوري","9.84","-0.06","-0.61%",0]]],
+ ["US","🇺🇸 أمريكا",[
+ ["AAPL","Apple Inc.","232.14","+2.31","+1.01%",1],
+ ["NVDA","NVIDIA Corp.","131.26","-1.84","-1.38%",0]]],
+ ["CRYPTO","₿ كريبتو",[
+ ["BTC-USD","Bitcoin USD","97,420","+1,240","+1.29%",1]]]];
+let ph='<div class="phead"><div class="t">قائمة المراقبة ▾</div><div class="ic">＋</div><div class="ic">⟳</div><div class="ic">✕</div></div>'
+ +'<div class="cols"><div class="s">الرمز</div><div class="v">آخر</div><div class="v">التغير</div><div class="v">Chg%</div></div><div class="div"></div>';
+rows.forEach(g=>{ ph+='<div class="sec">'+g[1]+'</div>';
+  g[2].forEach(r=>{ const c=r[5]?'up':'dn';
+    ph+='<div class="wrow'+(r[6]?' cur':'')+'"><div class="lt"><div class="tk">'+r[0]+'</div><div class="nm">'+r[1]+'</div></div>'
+    +'<div class="v last">'+r[2]+'</div><div class="v '+c+'">'+r[3]+'</div><div class="v '+c+'"><b>'+r[4]+'</b></div></div>';});});
+ph+='<div class="details"><div class="dn2">COMI · البنك التجاري الدولي - مصر</div>'
+ +'<div class="meta">EGX · ISIN EGS60121C018 · ⏱</div>'
+ +'<div class="big"><span class="p">127.61 EGP</span><span class="c">-0.14 (-0.11%)</span></div>'
+ +'<div class="st">يوم H 128.39 L 127.20 · 52w H 132.50 L 74.10 · Vol 353.1K</div>'
+ +'<div class="acts"><div class="pill">★ في المفضلة</div><div class="pill">🔔 تنبيه</div></div></div>';
+document.getElementById('panel').innerHTML=ph;
+const syms=[["COMI","البنك التجاري الدولي - مصر","EGX",1],["SWDY","السويدي إلكتريك","EGX",1],
+ ["HRHO","المجموعة المالية هيرمس","EGX",1],["ETEL","المصرية للاتصالات","EGX",0],
+ ["TMGH","طلعت مصطفى القابضة","EGX",0],["FWRY","فوري لتكنولوجيا البنوك","EGX",0],
+ ["ORAS","أوراسكوم كونستراكشن","EGX",0],["PHDC","بالم هيلز للتعمير","EGX",0],
+ ["AAPL","Apple Inc.","US",0],["BTC-USD","Bitcoin USD","CRYPTO",0]];
+let sh='<h2>بحث عن رمز</h2><div class="search">ابحث بالرمز أو الاسم… COMI / Apple</div><div class="chips">';
+["الكل","مصر","أمريكا","كريبتو","مؤشرات","عملات"].forEach((c,i)=>{
+  sh+='<div class="pill'+(i==0?' on':'')+'">'+c+'</div>';});
+sh+='</div><div class="cnt">363 رمز</div><div class="mlist">';
+syms.forEach(s=>{ sh+='<div class="srow"><div class="lt"><div class="tk">'+s[0]+'</div><div class="nm">'+s[1]
+  +'</div></div><div class="mkt">'+s[2]+'</div>'+(s[3]?'<div class="star">★</div>':'')+'</div>';});
+sh+='</div>';
+document.getElementById('searchModal').innerHTML=sh;
+const inds=[["متوسطات",[["SMA 20 / 50 / 200",1],["EMA 9 / 21",0],["Bollinger Bands",0],["VWAP",0],["Ichimoku Cloud",0]]],
+ ["مذبذبات",[["RSI 14",0],["MACD",0],["Stochastic 14,3,3",0],["ATR 14",0]]],
+ ["حجم",[["حجم التداول",1]]],["أخرى",[["خطوط التنبيهات",1]]]];
+let ih='<div class="mhead"><h2>ƒx المؤشرات</h2><div class="ic">✕</div></div>'
+ +'<div class="search">ابحث عن مؤشر… RSI / VWAP</div><div class="mlist">';
+inds.forEach(g=>{ ih+='<div class="ghead">'+g[0]+'</div>';
+  g[1].forEach(r=>{ ih+='<div class="irow"><div class="nm">'+r[0]+'</div><div class="sw'+(r[1]?' on':'')+'"></div></div>';});});
+ih+='</div>';
+document.getElementById('indModal').innerHTML=ih;
+function draw(){
+  const cw=document.getElementById('cw'),cv=document.getElementById('cv');
+  const W=cw.clientWidth,H=cw.clientHeight;cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');x.fillStyle='#131722';x.fillRect(0,0,W,H);
+  const axisW=58,chartW=W-axisW,volH=H*0.11,priceH=H-volH-18;
+  let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const n=90,bars=[];let price=104;
+  for(let i=0;i<n;i++){const o=price;const drift=(127.6-104)/n;
+    const c=o+drift+(rnd()-0.46)*2.4;const h=Math.max(o,c)+rnd()*0.9,l=Math.min(o,c)-rnd()*0.9;
+    bars.push({o,h,l,c,v:120+rnd()*420});price=c;}
+  bars[n-1].c=127.61;bars[n-1].o=127.75;bars[n-1].h=128.39;bars[n-1].l=127.20;
+  let hi=-1e9,lo=1e9,vm=0;bars.forEach(b=>{hi=Math.max(hi,b.h);lo=Math.min(lo,b.l);vm=Math.max(vm,b.v);});
+  const pad=(hi-lo)*0.08;hi+=pad;lo-=pad;
+  const y=v=>priceH-(v-lo)/(hi-lo)*priceH, cwBar=chartW/n, bw=Math.max(1,cwBar*0.65);
+  x.font='10px Roboto,Arial';
+  for(let g=0;g<=5;g++){const v=lo+(hi-lo)*g/5,yy=y(v);
+    x.strokeStyle='#2a2e39';x.beginPath();x.moveTo(0,yy);x.lineTo(chartW,yy);x.stroke();
+    x.fillStyle='#787b86';x.fillText(v.toFixed(2),chartW+4,yy+3);}
+  for(let i=0;i<n;i+=18){const xx=i*cwBar+cwBar/2;
+    x.strokeStyle='#2a2e39';x.beginPath();x.moveTo(xx,0);x.lineTo(xx,priceH);x.stroke();}
+  bars.forEach((b,i)=>{const xx=i*cwBar+cwBar/2,up=b.c>=b.o;
+    x.fillStyle=up?'rgba(8,153,129,.4)':'rgba(242,54,69,.4)';
+    const vh=b.v/vm*volH;x.fillRect(xx-bw/2,priceH+volH-vh,bw,vh);});
+  const sma=(p,col)=>{x.strokeStyle=col;x.lineWidth=1.2;x.beginPath();let st=false;
+    for(let i=p-1;i<n;i++){let s=0;for(let j=i-p+1;j<=i;j++)s+=bars[j].c;s/=p;
+      const xx=i*cwBar+cwBar/2,yy=y(s);if(!st){x.moveTo(xx,yy);st=true;}else x.lineTo(xx,yy);}x.stroke();};
+  bars.forEach((b,i)=>{const xx=i*cwBar+cwBar/2,up=b.c>=b.o,col=up?'#089981':'#f23645';
+    x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;
+    x.beginPath();x.moveTo(xx,y(b.h));x.lineTo(xx,y(b.l));x.stroke();
+    const t=Math.min(y(b.o),y(b.c)),bt=Math.max(t+1,Math.max(y(b.o),y(b.c)));
+    x.fillRect(xx-bw/2,t,bw,bt-t);});
+  sma(20,'#f7a600');sma(50,'#2962ff');
+  const yl=y(127.61);
+  x.strokeStyle='#f23645';x.setLineDash([4,4]);x.beginPath();x.moveTo(0,yl);x.lineTo(chartW,yl);x.stroke();x.setLineDash([]);
+  x.fillStyle='#f23645';x.fillRect(chartW,yl-9,axisW,18);
+  x.fillStyle='#fff';x.fillText('127.61',chartW+4,yl+3.5);
+  x.fillStyle='#363a45';x.fillRect(chartW,yl+9,axisW,14);
+  x.fillStyle='#fff';x.font='9px Roboto,Arial';x.fillText('04:12',chartW+4,yl+19.5);
+  x.fillStyle='#787b86';x.font='9px Roboto,Arial';x.textAlign='center';
+  const months=['Aug','Sep','Oct','Nov','Dec'];
+  months.forEach((m,i)=>x.fillText(m,(i*18+9)*cwBar,H-5));
+  x.textAlign='left';
+}
+draw();
+const view=(location.hash||'#chart').slice(1);
+if(view==='watchlist')document.getElementById('panel').classList.add('show');
+if(view==='search')document.getElementById('searchDim').classList.add('show');
+if(view==='indicators')document.getElementById('indDim').classList.add('show');
+</script></body></html>
