@@ -1,14 +1,21 @@
-"""Daily bars from Yahoo Finance for EGX symbols (``.CA`` suffix).
+"""Bars from Yahoo Finance for EGX symbols (``.CA`` suffix).
 
-Verified December 2026: daily bars work; intraday does not exist for EGX (a
-``15m`` request answers with daily granularity); Yahoo's quote metadata is
-stale and wrong for EGX, so prices come from bars only.
+Verified 2026-12-27:
+- Daily/weekly history uses ``{TICKER}.CA`` (except frozen/missing tickers such
+  as ``ORAS.CA``, which freezes near 71.05).
+- Intraday (``1m``/``5m``/``15m``/``60m``) requires ``{ISIN}.CA`` — verified on
+  244 EGX equities (including ``ORAS`` via ``EGS95001C011.CA`` ~738.00).
+- Coverage checks should use at least ``range=5d`` because ``range=1d`` returns
+  0 bars for 6 active illiquid symbols (ALXD, CFGH, MISR, MKIT, NBCC, POCO).
+- Yahoo quote metadata is stale and wrong for EGX, so prices come from bars only.
 """
 from __future__ import annotations
 
+import json
 import math
 import warnings
 from datetime import datetime
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ..config import CAIRO, DAILY_DELAY_MINUTES, MARKET_CLOSE, MARKET_OPEN
@@ -17,6 +24,37 @@ from .base import ProviderError, UnsupportedInterval
 
 if TYPE_CHECKING:
     import pandas as pd
+
+UNIFIED_DATASET_PATH = Path(__file__).resolve().parents[3] / "data" / "egx_symbols_unified.json"
+
+
+def load_isin_map(path: Path | None = None) -> dict[str, str]:
+    """Load ticker -> ISIN mapping from the unified EGX dataset."""
+    dataset_path = path or UNIFIED_DATASET_PATH
+    if not dataset_path.exists():
+        return {}
+    try:
+        payload = json.loads(dataset_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, str] = {}
+    for row in payload.get("symbols", []):
+        if row.get("type") != "egx_stock":
+            continue
+        ticker = (row.get("ticker") or "").strip().upper()
+        isin = (row.get("isin") or "").strip().upper()
+        if ticker and isin:
+            out[ticker] = isin
+    return out
+
+
+def is_frozen_series(bars: list[Bar], window: int = 60) -> bool:
+    """Return True if the last ``window`` bars all share the exact same close."""
+    if len(bars) < window or window <= 1:
+        return False
+    tail = bars[-window:]
+    first = tail[0].close
+    return all(b.close == first for b in tail[1:])
 
 
 def _session_bounds(day) -> tuple[datetime, datetime]:

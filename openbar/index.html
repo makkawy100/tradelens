@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>OpenBar EGX v6 — TradeLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --panel: #12151b;
+      --panel-2: #171b22;
+      --line: #222834;
+      --text: #f4f6fa;
+      --muted: #9aa3b2;
+      --accent: #00d97e;
+      --accent-soft: rgba(0, 217, 126, 0.12);
+      --btn-bg: #1b2029;
+      --btn-hover: #262d39;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .tl-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+    }
+    .tl-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .tl-brand img { width: 26px; height: 26px; display: block; }
+    .tl-brand-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .tl-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--btn-bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tl-btn:hover, .tl-btn.active { border-color: var(--accent); background: var(--btn-hover); }
+    .ob-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 14px 36px;
+    }
+    .ob-intro {
+      text-align: center;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .ob-intro strong { color: var(--text); }
+    .ob-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    /* Muse OpenBar EGX v6 interactive preview frame */
+    .phone {
+      width: 412px;
+      max-width: 100%;
+      height: 820px;
+      background: #12151b;
+      color: #f4f6fa;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      font-family: "Inter", "Cairo", system-ui, sans-serif;
+    }
+    .phone .top { display: flex; align-items: center; background: #171b22; padding: 2px; overflow-x: auto; flex: none; direction: ltr; }
+    .phone .ic { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex: none; cursor: pointer; }
+    .phone .logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #00d97e, #059669); display: flex; align-items: center; justify-content: center; font-size: 14px; flex: none; color: #0a0b0d; font-weight: 800; }
+    .phone .sym { padding: 2px 6px; min-width: 104px; flex: none; cursor: pointer; }
+    .phone .sym .t { font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .phone .sym .n { font-size: 10px; color: #9aa3b2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+    .phone .tb { min-width: 46px; height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex: none; padding: 3px 4px; line-height: 1.15; cursor: pointer; color: #f4f6fa; }
+    .phone .tb:hover { background: #1b2029; border-radius: 8px; }
+    .phone .tb .i { font-size: 14px; }
+    .phone .div { height: 1px; background: #222834; flex: none; }
+    .phone .area { flex: 1; display: flex; min-height: 0; direction: ltr; position: relative; }
+    .phone .rail { width: 46px; background: #171b22; flex: none; display: flex; flex-direction: column; align-items: center; padding: 4px 2px; overflow: hidden; }
+    .phone .rail .b { width: 40px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; border-radius: 9px; flex: none; cursor: pointer; }
+    .phone .rail .b.sm { font-size: 11px; }
+    .phone .rail .b.on { background: #00d97e; color: #0a0b0d; }
+    .phone .rail .sep { width: 26px; height: 1px; background: #222834; margin: 4px 0; flex: none; }
+    .phone .rrail { width: 38px; background: #171b22; flex: none; display: flex; flex-direction: column; align-items: center; padding: 4px 1px; }
+    .phone .rrail .b { width: 36px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: none; cursor: pointer; }
+    .phone .rrail .sp { flex: 1; }
+    .phone .chartwrap { flex: 1; position: relative; min-width: 0; }
+    .phone canvas { display: block; width: 100%; height: 100%; }
+    .phone .legend { position: absolute; left: 6px; top: 6px; background: rgba(18, 21, 27, 0.88); border: 1px solid #222834; border-radius: 8px; padding: 6px 9px; direction: rtl; max-width: 272px; z-index: 2; }
+    .phone .legend .lt { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .phone .chip { font-size: 10px; font-weight: 700; border-radius: 8px; padding: 2px 6px; background: rgba(255, 84, 87, 0.16); color: #ff8e90; }
+    .phone .ohlc { direction: ltr; text-align: right; font-size: 10px; color: #ff8e90; white-space: nowrap; }
+    .phone .lprice { direction: ltr; display: flex; gap: 8px; align-items: baseline; }
+    .phone .lprice .p { font-size: 16px; font-weight: 700; }
+    .phone .lprice .c { font-size: 11px; font-weight: 700; color: #ff5457; }
+    .phone .lind { direction: ltr; font-size: 10px; color: #9aa3b2; line-height: 1.5; white-space: pre-line; }
+    .phone .lstats { font-size: 10px; color: #768092; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .phone .range { display: flex; align-items: center; background: #171b22; padding: 4px 8px; gap: 2px; flex: none; direction: ltr; overflow-x: auto; }
+    .phone .pill { background: #1b2029; border: 1px solid #222834; border-radius: 17px; padding: 4px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; flex: none; margin: 0 2px; cursor: pointer; }
+    .phone .pill.on { background: #00d97e; color: #0a0b0d; border-color: #00d97e; }
+    .phone .clock { margin-left: auto; font-size: 11px; font-weight: 600; color: #9aa3b2; white-space: nowrap; }
+    .phone .status { font-size: 11px; color: #768092; padding: 3px 12px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; background: #0a0b0d; }
+    .phone .nav { display: flex; background: #171b22; border-top: 1px solid #222834; padding: 4px 4px 6px; flex: none; direction: rtl; }
+    .phone .nav div { flex: 1; text-align: center; color: #9aa3b2; padding: 4px 0 2px; cursor: pointer; }
+    .phone .nav .n { font-size: 17px; }
+    .phone .nav .l { font-size: 11px; font-weight: 600; }
+    .phone .nav .on { color: #00d97e; }
+    .phone .panel { overflow-y: auto; position: absolute; right: 38px; top: 0; bottom: 0; width: 292px; max-width: calc(100% - 38px); background: #12151b; z-index: 5; display: none; flex-direction: column; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.55); border-left: 1px solid #222834; direction: rtl; }
+    .phone .panel.show { display: flex; }
+    .phone .phead { display: flex; align-items: center; padding: 8px 6px 4px 12px; }
+    .phone .phead .t { flex: 1; font-size: 14px; font-weight: 700; }
+    .phone .cols { display: flex; padding: 2px 12px 4px; direction: ltr; font-size: 10px; color: #9aa3b2; font-weight: 700; }
+    .phone .cols div { text-align: right; }
+    .phone .cols .s { flex: 1.5; text-align: left; }
+    .phone .cols .v { flex: 1; }
+    .phone .sec { background: #1b2029; color: #9aa3b2; font-size: 11px; font-weight: 700; padding: 5px 12px; }
+    .phone .wrow { display: flex; align-items: center; padding: 5px 12px; min-height: 40px; border-bottom: 1px solid #222834; direction: ltr; cursor: pointer; }
+    .phone .wrow.cur { background: rgba(0, 217, 126, 0.1); }
+    .phone .wrow .lt { flex: 1.5; min-width: 0; }
+    .phone .wrow .tk { font-size: 13px; font-weight: 700; }
+    .phone .wrow .nm { font-size: 9px; color: #9aa3b2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .phone .wrow .v { flex: 1; text-align: right; font-size: 12px; }
+    .phone .wrow .last { font-weight: 700; }
+    .phone .up { color: #00d97e; }
+    .phone .dn { color: #ff5457; }
+    .phone .details { border-top: 1px solid #222834; padding: 8px 12px 10px; margin-top: auto; }
+    .phone .details .dn2 { font-size: 13px; font-weight: 700; }
+    .phone .details .meta { font-size: 10px; color: #9aa3b2; }
+    .phone .details .big { direction: ltr; display: flex; gap: 8px; align-items: baseline; }
+    .phone .details .big .p { font-size: 20px; font-weight: 700; }
+    .phone .details .big .c { font-size: 12px; font-weight: 700; color: #ff5457; }
+    .phone .details .st { font-size: 10px; color: #9aa3b2; }
+    .phone .acts { display: flex; gap: 6px; padding-top: 6px; }
+    .phone .dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 6; display: none; align-items: flex-start; justify-content: center; padding-top: 32px; }
+    .phone .dim.show { display: flex; }
+    .phone .modal { width: 94%; background: #12151b; border: 1px solid #222834; border-radius: 16px; padding: 14px 14px 10px; direction: rtl; max-height: 700px; display: flex; flex-direction: column; }
+    .phone .modal h2 { font-size: 16px; }
+    .phone .mhead { display: flex; align-items: center; }
+    .phone .mhead h2 { flex: 1; }
+    .phone .search { margin-top: 8px; background: #171b22; border: 1px solid #222834; border-radius: 10px; padding: 9px 12px; color: #9aa3b2; font-size: 13px; }
+    .phone .chips { display: flex; gap: 4px; padding: 8px 0 4px; overflow-x: auto; }
+    .phone .mlist { overflow-y: auto; }
+    .phone .srow { display: flex; align-items: center; padding: 7px 8px; min-height: 46px; border-bottom: 1px solid #222834; }
+    .phone .srow .lt { flex: 1; min-width: 0; }
+    .phone .srow .tk { font-size: 13px; font-weight: 700; direction: ltr; text-align: right; }
+    .phone .srow .nm { font-size: 11px; color: #9aa3b2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .phone .mkt { background: #1b2029; color: #9aa3b2; font-size: 10px; font-weight: 700; border-radius: 8px; padding: 2px 6px; }
+    .phone .star { color: #ffb800; padding-right: 4px; }
+    .phone .cnt { font-size: 11px; color: #9aa3b2; padding: 2px 0; }
+    .phone .ghead { font-size: 12px; color: #9aa3b2; font-weight: 700; padding: 8px 4px 4px; }
+    .phone .irow { display: flex; align-items: center; padding: 2px 10px; min-height: 44px; border-bottom: 1px solid #222834; cursor: pointer; }
+    .phone .irow .nm { flex: 1; font-size: 14px; }
+    .phone .sw { width: 42px; height: 22px; border-radius: 11px; background: #2e3646; position: relative; flex: none; direction: ltr; }
+    .phone .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #d1d4dc; transition: left 0.15s ease; }
+    .phone .sw.on { background: #00d97e; }
+    .phone .sw.on::after { left: 23px; background: #0a0b0d; }
+  </style>
+</head>
+<body>
+  <nav class="tl-topbar" aria-label="TradeLens navigation">
+    <a class="tl-brand" href="../">
+      <img src="../assets/logo.svg" alt="TradeLens" />
+      <bdi dir="ltr">TradeLens</bdi>
+      <span class="tl-brand-badge">OpenBar EGX v6</span>
+    </a>
+    <div class="tl-actions">
+      <a class="tl-btn" href="../signals/">EGX Signals</a>
+      <a class="tl-btn" href="../data/egx_symbols_unified.json" target="_blank" rel="noopener"><bdi dir="ltr">354 symbols · 309 ISINs</bdi></a>
+      <a class="tl-btn" href="../">العودة إلى <bdi dir="ltr">TradeLens</bdi></a>
+    </div>
+  </nav>
+
+  <main class="ob-stage">
+    <p class="ob-intro">
+      معاينة تفاعلية لتطبيق <strong>OpenBar EGX v6</strong> (تطبيق الأندرويد من Muse، متوافق مع ثيم <strong>TradeLens</strong>).
+      الكود المصدري الكامل موجود على فرع <code>main</code> في مجلد <code>openbar-egx/</code>.
+    </p>
+    <div class="ob-tabs" role="tablist" aria-label="OpenBar views">
+      <button type="button" class="tl-btn active" data-view="chart">الشارت</button>
+      <button type="button" class="tl-btn" data-view="watchlist">قائمة المراقبة</button>
+      <button type="button" class="tl-btn" data-view="search">بحث عن رمز (354)</button>
+      <button type="button" class="tl-btn" data-view="indicators">ƒx المؤشرات</button>
+    </div>
+
+    <div class="phone">
+      <div class="top">
+        <div class="ic" data-open="watchlist">☰</div>
+        <div class="logo">OB</div>
+        <div class="sym" data-open="search"><div class="t">COMI ⌕</div><div class="n">البنك التجاري الدولي - مصر</div></div>
+        <div class="tb" data-open="chart"><span class="i">1D ▾</span>الفريم</div>
+        <div class="tb" data-open="chart"><span class="i">🕯</span>النوع</div>
+        <div class="tb" data-open="indicators"><span class="i">ƒx</span>مؤشرات</div>
+        <div class="tb" data-open="watchlist"><span class="i">★</span>مفضلة</div>
+        <div class="tb" data-open="chart"><span class="i">🔔</span>تنبيه</div>
+      </div>
+      <div class="div"></div>
+      <div class="area">
+        <div class="rail" id="rail"></div>
+        <div class="chartwrap" id="cw">
+          <canvas id="cv"></canvas>
+          <div class="legend">
+            <div class="lt"><span>البنك التجاري الدولي · 1D · EGX</span><span class="chip">مغلق</span></div>
+            <div class="ohlc">O 127.75&nbsp; H 128.39&nbsp; L 127.20&nbsp; C 127.61&nbsp; -0.11%&nbsp; Vol 353.1K</div>
+            <div class="lprice"><span class="p">127.61 EGP</span><span class="c">-0.14&nbsp; (-0.11%)</span></div>
+            <div class="lind">Vol 353.1K
+SMA 124.30 / 118.72 / 96.41</div>
+            <div class="lstats">H 128.39 L 127.20 · 52w 132.50/74.10</div>
+          </div>
+        </div>
+        <div class="panel" id="panel"></div>
+        <div class="rrail">
+          <div class="b" data-open="watchlist">≣</div>
+          <div class="b" data-open="indicators">ƒx</div>
+          <div class="b" data-open="search">⌕</div>
+          <div class="sp"></div>
+          <div class="b" data-open="chart">⛶</div>
+        </div>
+      </div>
+      <div class="div"></div>
+      <div class="range"><div id="pills" style="display:flex;flex:1;overflow-x:auto"></div><div class="clock" id="clock"></div></div>
+      <div class="status">OpenBar EGX v6 preview · 354 symbols · 309 ISINs · 244 intraday / 210 daily</div>
+      <div class="nav">
+        <div class="on" data-open="chart"><div class="n">📈</div><div class="l">الشارت</div></div>
+        <div data-open="search"><div class="n">🌐</div><div class="l">الأسهم</div></div>
+        <div data-open="watchlist"><div class="n">★</div><div class="l">المفضلة</div></div>
+        <div data-open="indicators"><div class="n">ƒx</div><div class="l">المؤشرات</div></div>
+      </div>
+      <div class="dim" id="searchDim"><div class="modal" id="searchModal"></div></div>
+      <div class="dim" id="indDim"><div class="modal" id="indModal"></div></div>
+    </div>
+  </main>
+
+  <script>
+    const tools = [["✛", "on"], ["↗"], ["─"], ["Fib", "sm"], ["▭"], ["T"], ["📏"], ["🧲"], ["🔒"], ["👁"], ["🗑"]];
+    const rail = document.getElementById("rail");
+    tools.forEach((t, i) => {
+      const d = document.createElement("div");
+      d.className = "b " + (t[1] || "");
+      d.textContent = t[0];
+      rail.appendChild(d);
+      if ([0, 6, 7, 9].includes(i)) {
+        const s = document.createElement("div");
+        s.className = "sep";
+        rail.appendChild(s);
+      }
+    });
+
+    const range = document.getElementById("pills");
+    ["1D", "5D", "1M", "3M", "6M", "YTD", "1Y", "5Y", "الكل"].forEach((l, i) => {
+      const p = document.createElement("div");
+      p.className = "pill" + (i === 3 ? " on" : "");
+      p.textContent = l;
+      range.appendChild(p);
+    });
+    document.getElementById("clock").textContent = "القاهرة · EGX";
+
+    const rows = [
+      ["EGX", "🇪🇬 البورصة المصرية", [
+        ["COMI", "البنك التجاري الدولي", "127.61", "-0.14", "-0.11%", 0, 1],
+        ["ORAS", "أوراسكوم كونستراكشون (ISIN 15m)", "738.00", "+8.68", "+1.19%", 1],
+        ["SWDY", "السويدي إلكتريك", "68.40", "+1.20", "+1.79%", 1],
+        ["HRHO", "المجموعة المالية هيرمس", "24.85", "-0.30", "-1.19%", 0],
+        ["ETEL", "المصرية للاتصالات", "38.12", "+0.45", "+1.20%", 1],
+        ["TMGH", "طلعت مصطفى", "52.30", "+0.90", "+1.75%", 1],
+        ["FWRY", "فوري", "9.84", "-0.06", "-0.61%", 0]
+      ]],
+      ["US", "🇺🇸 أمريكا", [
+        ["AAPL", "Apple Inc.", "232.14", "+2.31", "+1.01%", 1],
+        ["NVDA", "NVIDIA Corp.", "131.26", "-1.84", "-1.38%", 0]
+      ]],
+      ["CRYPTO", "₿ كريبتو", [
+        ["BTC-USD", "Bitcoin USD", "97,420", "+1,240", "+1.29%", 1]
+      ]]
+    ];
+    let ph = '<div class="phead"><div class="t">قائمة المراقبة ▾</div><div class="ic" data-open="chart">✕</div></div>'
+      + '<div class="cols"><div class="s">الرمز</div><div class="v">آخر</div><div class="v">التغير</div><div class="v">Chg%</div></div><div class="div"></div>';
+    rows.forEach((g) => {
+      ph += '<div class="sec">' + g[1] + '</div>';
+      g[2].forEach((r) => {
+        const c = r[5] ? "up" : "dn";
+        ph += '<div class="wrow' + (r[6] ? " cur" : "") + '"><div class="lt"><div class="tk">' + r[0] + '</div><div class="nm">' + r[1] + '</div></div>'
+          + '<div class="v last">' + r[2] + '</div><div class="v ' + c + '">' + r[3] + '</div><div class="v ' + c + '"><b>' + r[4] + '</b></div></div>';
+      });
+    });
+    ph += '<div class="details"><div class="dn2">COMI · البنك التجاري الدولي - مصر</div>'
+      + '<div class="meta">EGX · ISIN EGS60121C018</div>'
+      + '<div class="big"><span class="p">127.61 EGP</span><span class="c">-0.14 (-0.11%)</span></div>'
+      + '<div class="st">ORAS verified on ISIN EGS95001C011.CA (738.00)</div>'
+      + '<div class="acts"><div class="pill">★ في المفضلة</div><a class="pill" href="../signals/" style="text-decoration:none;color:#f4f6fa">EGX Signals</a></div></div>';
+    document.getElementById("panel").innerHTML = ph;
+
+    const syms = [
+      ["COMI", "البنك التجاري الدولي - مصر", "EGX", 1],
+      ["ORAS", "أوراسكوم كونستراكشون (ISIN 15m)", "EGX", 1],
+      ["SWDY", "السويدي إلكتريك", "EGX", 1],
+      ["HRHO", "المجموعة المالية هيرمس", "EGX", 1],
+      ["ETEL", "المصرية للاتصالات", "EGX", 0],
+      ["TMGH", "طلعت مصطفى القابضة", "EGX", 0],
+      ["FWRY", "فوري لتكنولوجيا البنوك", "EGX", 0],
+      ["PHDC", "بالم هيلز للتعمير", "EGX", 0],
+      ["AAPL", "Apple Inc.", "US", 0],
+      ["BTC-USD", "Bitcoin USD", "CRYPTO", 0]
+    ];
+    let sh = '<div class="mhead"><h2>بحث عن رمز</h2><div class="ic" data-open="chart">✕</div></div><div class="search">ابحث بالرمز أو الاسم… COMI / ORAS / Apple</div><div class="chips">';
+    ["الكل", "مصر", "أمريكا", "كريبتو", "مؤشرات", "عملات"].forEach((c, i) => {
+      sh += '<div class="pill' + (i === 0 ? " on" : "") + '">' + c + "</div>";
+    });
+    sh += '</div><div class="cnt">354 رمز · 309 ISIN · 244 لحظي · 210 يومي</div><div class="mlist">';
+    syms.forEach((s) => {
+      sh += '<div class="srow"><div class="lt"><div class="tk">' + s[0] + '</div><div class="nm">' + s[1] + '</div></div><div class="mkt">' + s[2] + '</div>' + (s[3] ? '<div class="star">★</div>' : "") + "</div>";
+    });
+    sh += "</div>";
+    document.getElementById("searchModal").innerHTML = sh;
+
+    const inds = [
+      ["متوسطات", [["SMA 20 / 50 / 200", 1], ["EMA 9 / 21", 0], ["Bollinger Bands", 0], ["VWAP", 0]]],
+      ["مذبذبات", [["RSI 14", 0], ["MACD", 0], ["Stochastic 14,3,3", 0], ["ATR 14", 0]]],
+      ["حجم", [["حجم التداول", 1]]]
+    ];
+    let ih = '<div class="mhead"><h2>ƒx المؤشرات</h2><div class="ic" data-open="chart">✕</div></div><div class="mlist">';
+    inds.forEach((g) => {
+      ih += '<div class="ghead">' + g[0] + "</div>";
+      g[1].forEach((r) => {
+        ih += '<div class="irow"><div class="nm">' + r[0] + '</div><div class="sw' + (r[1] ? " on" : "") + '"></div></div>';
+      });
+    });
+    ih += "</div>";
+    document.getElementById("indModal").innerHTML = ih;
+    document.querySelectorAll(".irow").forEach((row) => {
+      row.addEventListener("click", () => row.querySelector(".sw").classList.toggle("on"));
+    });
+
+    function draw() {
+      const cw = document.getElementById("cw");
+      const cv = document.getElementById("cv");
+      const W = cw.clientWidth;
+      const H = cw.clientHeight;
+      if (!W || !H) return;
+      cv.width = W;
+      cv.height = H;
+      const x = cv.getContext("2d");
+      x.fillStyle = "#12151b";
+      x.fillRect(0, 0, W, H);
+      const axisW = 56, chartW = W - axisW, volH = H * 0.11, priceH = H - volH - 18;
+      let seed = 42;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      const n = 90, bars = [];
+      let price = 104;
+      for (let i = 0; i < n; i++) {
+        const o = price;
+        const drift = (127.6 - 104) / n;
+        const c = o + drift + (rnd() - 0.46) * 2.4;
+        const h = Math.max(o, c) + rnd() * 0.9;
+        const l = Math.min(o, c) - rnd() * 0.9;
+        bars.push({ o, h, l, c, v: 120 + rnd() * 420 });
+        price = c;
+      }
+      bars[n - 1] = { o: 127.75, h: 128.39, l: 127.20, c: 127.61, v: 353 };
+      let hi = -1e9, lo = 1e9, vm = 0;
+      bars.forEach((b) => { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); vm = Math.max(vm, b.v); });
+      const pad = (hi - lo) * 0.08;
+      hi += pad; lo -= pad;
+      const y = (v) => priceH - (v - lo) / (hi - lo) * priceH;
+      const cwBar = chartW / n, bw = Math.max(1, cwBar * 0.65);
+      x.font = "10px Inter,Arial";
+      for (let g = 0; g <= 5; g++) {
+        const v = lo + (hi - lo) * g / 5, yy = y(v);
+        x.strokeStyle = "rgba(255,255,255,0.05)";
+        x.beginPath(); x.moveTo(0, yy); x.lineTo(chartW, yy); x.stroke();
+        x.fillStyle = "#9aa3b2"; x.fillText(v.toFixed(2), chartW + 4, yy + 3);
+      }
+      for (let i = 0; i < n; i += 18) {
+        const xx = i * cwBar + cwBar / 2;
+        x.strokeStyle = "rgba(255,255,255,0.05)";
+        x.beginPath(); x.moveTo(xx, 0); x.lineTo(xx, priceH); x.stroke();
+      }
+      bars.forEach((b, i) => {
+        const xx = i * cwBar + cwBar / 2, up = b.c >= b.o;
+        x.fillStyle = up ? "rgba(0,217,126,0.32)" : "rgba(255,84,87,0.32)";
+        const vh = b.v / vm * volH;
+        x.fillRect(xx - bw / 2, priceH + volH - vh, bw, vh);
+      });
+      const sma = (p, col) => {
+        x.strokeStyle = col; x.lineWidth = 1.4; x.beginPath(); let st = false;
+        for (let i = p - 1; i < n; i++) {
+          let s = 0; for (let j = i - p + 1; j <= i; j++) s += bars[j].c; s /= p;
+          const xx = i * cwBar + cwBar / 2, yy = y(s);
+          if (!st) { x.moveTo(xx, yy); st = true; } else x.lineTo(xx, yy);
+        }
+        x.stroke();
+      };
+      bars.forEach((b, i) => {
+        const xx = i * cwBar + cwBar / 2, up = b.c >= b.o, col = up ? "#00d97e" : "#ff5457";
+        x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(xx, y(b.h)); x.lineTo(xx, y(b.l)); x.stroke();
+        const t = Math.min(y(b.o), y(b.c)), bt = Math.max(t + 1, Math.max(y(b.o), y(b.c)));
+        x.fillRect(xx - bw / 2, t, bw, bt - t);
+      });
+      sma(20, "#ffb800"); sma(50, "#00d97e");
+      const yl = y(127.61);
+      x.strokeStyle = "#ff5457"; x.setLineDash([4, 4]);
+      x.beginPath(); x.moveTo(0, yl); x.lineTo(chartW, yl); x.stroke(); x.setLineDash([]);
+      x.fillStyle = "#ff5457"; x.fillRect(chartW, yl - 9, axisW, 18);
+      x.fillStyle = "#fff"; x.fillText("127.61", chartW + 4, yl + 3.5);
+      x.fillStyle = "#9aa3b2"; x.font = "9px Inter,Arial"; x.textAlign = "center";
+      ["Aug", "Sep", "Oct", "Nov", "Dec"].forEach((m, i) => x.fillText(m, (i * 18 + 9) * cwBar, H - 5));
+      x.textAlign = "left";
+    }
+
+    function setView(view) {
+      document.getElementById("panel").classList.toggle("show", view === "watchlist");
+      document.getElementById("searchDim").classList.toggle("show", view === "search");
+      document.getElementById("indDim").classList.toggle("show", view === "indicators");
+      document.querySelectorAll(".ob-tabs [data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      location.hash = "#" + view;
+    }
+
+    document.querySelectorAll("[data-view]").forEach((b) => {
+      b.addEventListener("click", () => setView(b.dataset.view));
+    });
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-open]");
+      if (target) setView(target.dataset.open);
+    });
+    window.addEventListener("resize", draw);
+    draw();
+    const initial = (location.hash || "#chart").slice(1);
+    setView(["chart", "watchlist", "search", "indicators"].includes(initial) ? initial : "chart");
+  </script>
+</body>
+</html>
