@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>TradeLens — Charts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="./charts.css" />
+</head>
+<body>
+  <header class="tl-topbar" aria-label="TradeLens navigation">
+    <a class="tl-brand" href="../">
+      <img src="../assets/logo.svg" alt="TradeLens" />
+      <span>TradeLens</span>
+      <span class="tl-brand-badge">Charts</span>
+    </a>
+    <nav class="tl-actions" aria-label="Primary actions">
+      <a class="tl-btn" href="../">Portfolio</a>
+      <a class="tl-btn" href="../signals/">EGX Signals</a>
+      <button type="button" class="tl-btn" id="modeToggle" aria-label="Switch layout mode">Mobile view</button>
+      <button type="button" class="tl-btn" id="themeToggle" aria-label="Toggle theme">Light</button>
+    </nav>
+  </header>
+
+  <div class="terminal-wrap" id="terminalWrap" data-view-mode="desktop">
+    <!-- Toolbar -->
+    <div class="chart-toolbar">
+      <button type="button" class="sym-trigger" id="searchBtn" aria-label="Search symbols">
+        <span class="sym-dot"></span>
+        <span class="sym-ticker" id="tbTicker">COMI</span>
+        <span class="sym-name" id="tbName">Commercial International Bank</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </button>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-group" role="group" aria-label="Range">
+        <button type="button" class="tb-pill" data-bars="30">1M</button>
+        <button type="button" class="tb-pill" data-bars="65">3M</button>
+        <button type="button" class="tb-pill active" data-bars="95">6M</button>
+        <button type="button" class="tb-pill" data-bars="150">ALL</button>
+      </div>
+
+      <div class="toolbar-spacer"></div>
+
+      <div class="toolbar-group">
+        <button type="button" class="tb-btn" id="indicatorsBtn" aria-label="Indicators">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/></svg>
+          <span>Indicators</span>
+        </button>
+        <button type="button" class="tb-btn" id="watchlistBtn" aria-label="Toggle watchlist">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>Watchlist</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Drawing Rail (Desktop) -->
+      <aside class="tool-rail" aria-label="Chart tools">
+        <button type="button" class="rail-btn active" data-tool="cross" title="Crosshair" aria-label="Crosshair">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tool="trend" title="Trendline" aria-label="Trendline">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="2"/><circle cx="20" cy="4" r="2"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tool="hline" title="Horizontal line" aria-label="Horizontal line">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18"/><circle cx="12" cy="12" r="2"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tool="fib" title="Fibonacci" aria-label="Fibonacci">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 10h18M3 14h18M3 18h18"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tool="rect" title="Price range" aria-label="Price range">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg>
+        </button>
+        <div class="rail-sep"></div>
+        <button type="button" class="rail-btn" id="resetChartBtn" title="Reset view" aria-label="Reset view">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </aside>
+
+      <!-- Chart Canvas Area -->
+      <main class="chart-panel">
+        <div class="chart-legend" id="chartLegend">
+          <div class="legend-row">
+            <span class="legend-sym" id="lgSym">COMI</span>
+            <span class="legend-meta" id="lgMeta">EGX · 1D</span>
+            <span class="legend-badge" id="lgTrend">—</span>
+          </div>
+          <div class="legend-ohlc" id="lgOhlc">O — · H — · L — · C —</div>
+          <div class="legend-inds" id="lgInds"></div>
+        </div>
+        <div class="chart-canvas-host" id="chartHost">
+          <canvas id="chartCanvas"></canvas>
+          <div class="chart-status" id="chartStatus" hidden></div>
+        </div>
+      </main>
+
+      <!-- Watchlist Panel -->
+      <aside class="watchlist-panel" id="watchlistPanel" aria-label="Watchlist">
+        <div class="wl-head">
+          <h2>Watchlist</h2>
+          <button type="button" class="wl-close" id="wlCloseBtn" aria-label="Close watchlist">✕</button>
+        </div>
+        <div class="wl-search-wrap">
+          <input type="search" id="wlFilter" class="wl-search" placeholder="Filter ticker or name..." autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="wl-cols">
+          <span>Symbol</span>
+          <span>Last</span>
+          <span>Chg%</span>
+        </div>
+        <div class="wl-list" id="wlList"></div>
+      </aside>
+    </div>
+
+    <!-- Bottom Mobile Nav -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button type="button" class="mob-btn active" data-mob="chart">Chart</button>
+      <button type="button" class="mob-btn" data-mob="watchlist">Watchlist</button>
+      <button type="button" class="mob-btn" data-mob="search">Symbols</button>
+      <button type="button" class="mob-btn" data-mob="indicators">Indicators</button>
+    </nav>
+  </div>
+
+  <!-- Symbol Search Modal -->
+  <div class="modal-backdrop" id="searchModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+      <div class="modal-head">
+        <h2 id="searchTitle">Symbol Search</h2>
+        <button type="button" class="wl-close" data-close="searchModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="search" id="symbolSearchInput" class="wl-search" placeholder="Search ticker or company name..." autocomplete="off" spellcheck="false" />
+        <div class="chip-row" id="marketChips">
+          <button type="button" class="tb-pill active" data-mkt="all">All</button>
+          <button type="button" class="tb-pill" data-mkt="watchlist">Watchlist</button>
+          <button type="button" class="tb-pill" data-mkt="egx_stock">EGX</button>
+          <button type="button" class="tb-pill" data-mkt="index">Indices</button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicators Modal -->
+  <div class="modal-backdrop" id="indicatorsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="indTitle">
+      <div class="modal-head">
+        <h2 id="indTitle">Indicators</h2>
+        <button type="button" class="wl-close" data-close="indicatorsModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ind-row" data-ind="ema20">
+          <div><div class="ind-name">EMA 20</div><div class="ind-sub">Exponential Moving Average</div></div>
+          <div class="switch on"></div>
+        </div>
+        <div class="ind-row" data-ind="ema50">
+          <div><div class="ind-name">EMA 50</div><div class="ind-sub">Exponential Moving Average</div></div>
+          <div class="switch on"></div>
+        </div>
+        <div class="ind-row" data-ind="sma20">
+          <div><div class="ind-name">SMA 20</div><div class="ind-sub">Simple Moving Average</div></div>
+          <div class="switch"></div>
+        </div>
+        <div class="ind-row" data-ind="volume">
+          <div><div class="ind-name">Volume</div><div class="ind-sub">Session volume histogram</div></div>
+          <div class="switch on"></div>
+        </div>
+        <div class="ind-row" data-ind="lastLine">
+          <div><div class="ind-name">Last Price Line</div><div class="ind-sub">Dashed price marker</div></div>
+          <div class="switch on"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./charts.js"></script>
+</body>
+</html>
