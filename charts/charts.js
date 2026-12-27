@@ -2,26 +2,54 @@
   "use strict";
 
   const THEME_KEY = "portfolio_theme";
+  const DRAWINGS_KEY = "tradelens_chart_drawings_v1";
 
   const state = {
     quotes: [],
     quoteMap: new Map(),
-    charts: {},
+    staticCharts: {},
+    liveCache: new Map(),
     symbols: [],
     symbolMap: new Map(),
     activeSymbol: "COMI",
-    visibleBars: 95,
+    interval: "1d",
+    visibleCount: 90,
+    endOffset: 0,
     hoverIdx: null,
+    loading: false,
+    loadError: "",
     marketFilter: "all",
+    wlTab: "active",
     activeTool: "cross",
+    pendingPoint: null,
+    isPanning: false,
+    panStartX: 0,
+    panStartOffset: 0,
+    drawings: {},
     indicators: {
       ema20: true,
       ema50: true,
       sma20: false,
+      rsi14: true,
       volume: true,
       lastLine: true,
     },
   };
+
+  try {
+    const savedDrawings = JSON.parse(localStorage.getItem(DRAWINGS_KEY) || "{}");
+    if (savedDrawings && typeof savedDrawings === "object") state.drawings = savedDrawings;
+  } catch (_e) {
+    state.drawings = {};
+  }
+
+  function saveDrawings() {
+    try {
+      localStorage.setItem(DRAWINGS_KEY, JSON.stringify(state.drawings));
+    } catch (_e) {
+      // ignore storage errors
+    }
+  }
 
   function getTheme() {
     try {
@@ -36,7 +64,6 @@
       return {
         bg: "#ffffff",
         grid: "rgba(17, 22, 31, 0.06)",
-        text: "#4f5968",
         axisText: "#4f5968",
         up: "#059669",
         down: "#dc2626",
@@ -45,6 +72,8 @@
         ema20: "#059669",
         ema50: "#d97706",
         sma20: "#2563eb",
+        draw: "#2563eb",
+        drawSoft: "rgba(37, 99, 235, 0.12)",
         cross: "rgba(17, 22, 31, 0.28)",
         chipText: "#ffffff",
       };
@@ -52,7 +81,6 @@
     return {
       bg: "#12151b",
       grid: "rgba(255, 255, 255, 0.05)",
-      text: "#9aa3b2",
       axisText: "#9aa3b2",
       up: "#00d97e",
       down: "#ff5457",
@@ -61,7 +89,9 @@
       ema20: "#00d97e",
       ema50: "#ffb800",
       sma20: "#3b82f6",
-      cross: "rgba(244, 246, 250, 0.26)",
+      draw: "#3b82f6",
+      drawSoft: "rgba(59, 130, 246, 0.14)",
+      cross: "rgba(244, 246, 250, 0.28)",
       chipText: "#0a0b0d",
     };
   }
@@ -74,7 +104,7 @@
     try {
       localStorage.setItem(THEME_KEY, valid);
     } catch (_e) {
-      // ignore storage errors
+      // ignore
     }
     const btn = document.getElementById("themeToggle");
     if (btn) btn.textContent = valid === "dark" ? "Light" : "Dark";
@@ -124,6 +154,28 @@
     return out;
   }
 
+  function calcRSI(bars, period = 14) {
+    const out = new Array(bars.length).fill(null);
+    if (bars.length <= period) return out;
+    let gains = 0;
+    let losses = 0;
+    for (let i = 1; i <= period; i++) {
+      const diff = bars[i].close - bars[i - 1].close;
+      if (diff >= 0) gains += diff;
+      else losses -= diff;
+    }
+    let avgGain = gains / period;
+    let avgLoss = losses / period;
+    out[period] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+    for (let i = period + 1; i < bars.length; i++) {
+      const diff = bars[i].close - bars[i - 1].close;
+      avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+      avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
+      out[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+    }
+    return out;
+  }
+
   function normalizeBars(raw) {
     if (!raw) return [];
     const list = Array.isArray(raw) ? raw : Array.isArray(raw.bars) ? raw.bars : Array.isArray(raw.candles) ? raw.candles : [];
@@ -136,32 +188,127 @@
       const close = Number(b.close ?? b.c);
       const volume = Number(b.volume ?? b.v ?? 0);
       if (![open, high, low, close].every(Number.isFinite) || close <= 0) continue;
-      const time = b.time ?? b.date ?? b.t ?? b.label ?? "";
-      out.push({ open, high, low, close, volume: Number.isFinite(volume) ? Math.max(0, volume) : 0, time: String(time) });
+      out.push({
+        open,
+        high,
+        low,
+        close,
+        volume: Number.isFinite(volume) && volume > 0 ? volume : 0,
+        time: b.time ?? b.date ?? b.t ?? b.label ?? "",
+      });
     }
     return out;
   }
 
-  function getActiveBars() {
-    const raw = state.charts[state.activeSymbol];
-    const all = normalizeBars(raw);
-    if (!all.length) return [];
-    const count = Math.min(all.length, state.visibleBars);
-    return all.slice(all.length - count);
+  function isFrozenSeries(bars) {
+    if (!bars || bars.length < 20) return false;
+    const tail = bars.slice(-20);
+    return tail.every((b) => b.close === tail[0].close && b.volume === 0);
   }
 
-  function updateLegend(bars) {
+  function intervalLabel(iv) {
+    if (iv === "15m") return "15m";
+    if (iv === "60m") return "1H";
+    if (iv === "1wk") return "1W";
+    return "1D";
+  }
+
+  function cacheKey(sym, iv) {
+    return `${sym}|${iv}`;
+  }
+
+  function getAllBars() {
+    const key = cacheKey(state.activeSymbol, state.interval);
+    const live = state.liveCache.get(key);
+    if (live && live.length) return live;
+    if (state.interval === "1d") {
+      const staticBars = normalizeBars(state.staticCharts[state.activeSymbol]);
+      if (staticBars.length && !isFrozenSeries(staticBars)) return staticBars;
+    }
+    return [];
+  }
+
+  function getWindowInfo(allBars) {
+    const total = allBars.length;
+    if (!total) return { start: 0, end: 0, bars: [] };
+    const count = Math.min(total, Math.max(15, state.visibleCount));
+    const maxOffset = Math.max(0, total - count);
+    const offset = Math.min(maxOffset, Math.max(0, state.endOffset));
+    state.endOffset = offset;
+    const end = total - offset;
+    const start = Math.max(0, end - count);
+    return { start, end, bars: allBars.slice(start, end) };
+  }
+
+  function getChartGeometry(W, H) {
+    const rightPad = W <= 500 ? 60 : 72;
+    const bottomPad = 26;
+    const topPad = 12;
+    const plotW = Math.max(20, W - rightPad);
+    const plotH = Math.max(20, H - topPad - bottomPad);
+    const volH = state.indicators.volume ? plotH * 0.17 : 0;
+    const priceH = plotH - (volH ? volH + 8 : 0);
+    return { rightPad, bottomPad, topPad, plotW, plotH, volH, priceH };
+  }
+
+  function computeScale(bars) {
+    let hi = -Infinity;
+    let lo = Infinity;
+    let maxVol = 0;
+    for (const b of bars) {
+      if (b.high > hi) hi = b.high;
+      if (b.low < lo) lo = b.low;
+      if (b.volume > maxVol) maxVol = b.volume;
+    }
+    if (!Number.isFinite(hi) || !Number.isFinite(lo)) return { hi: 1, lo: 0, maxVol: 0 };
+    if (hi === lo) {
+      hi += 1;
+      lo -= 1;
+    }
+    const pad = (hi - lo) * 0.09;
+    return { hi: hi + pad, lo: lo - pad, maxVol };
+  }
+
+  function formatAxisLabel(rawTime) {
+    if (rawTime === null || rawTime === undefined || rawTime === "") return "";
+    const num = Number(rawTime);
+    if (Number.isFinite(num) && num > 1e8) {
+      const d = new Date(num > 1e11 ? num : num * 1000);
+      if (state.interval === "15m" || state.interval === "60m") {
+        return d.toLocaleString("en-US", {
+          timeZone: "Africa/Cairo",
+          month: "numeric",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+      }
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+    const m = String(rawTime).match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[2]}/${m[3]}`;
+    return String(rawTime).slice(0, 10);
+  }
+
+  function updateLegend(allBars, win) {
     const sym = state.activeSymbol;
     const meta = state.symbolMap.get(sym);
     const quote = state.quoteMap.get(sym);
+    const bars = win.bars;
 
     document.getElementById("tbTicker").textContent = sym;
     document.getElementById("tbName").textContent = (meta && (meta.name_en || meta.name_ar)) || sym;
     document.getElementById("lgSym").textContent = sym;
-    document.getElementById("lgMeta").textContent = meta && meta.type === "egx_stock" ? "EGX · 1D" : "1D";
+    const mktLabel = meta && meta.type === "egx_stock" ? "EGX" : meta && meta.type ? meta.type.replace(/_/g, " ").toUpperCase() : "MKT";
+    document.getElementById("lgMeta").textContent = `${mktLabel} · ${intervalLabel(state.interval)}`;
 
     const badge = document.getElementById("lgTrend");
-    const chg = quote ? Number(quote.change_pct) : null;
+    let chg = quote && state.interval === "1d" ? Number(quote.change_pct) : null;
+    if (!Number.isFinite(chg) && bars.length >= 2) {
+      const prev = bars[bars.length - 2].close;
+      if (prev > 0) chg = ((bars[bars.length - 1].close - prev) / prev) * 100;
+    }
     if (Number.isFinite(chg)) {
       badge.textContent = fmtPct(chg);
       badge.className = "legend-badge " + (chg > 0 ? "up" : chg < 0 ? "down" : "");
@@ -178,36 +325,114 @@
       return;
     }
 
-    const idx = state.hoverIdx !== null && state.hoverIdx >= 0 && state.hoverIdx < bars.length ? state.hoverIdx : bars.length - 1;
-    const b = bars[idx];
+    const relIdx = state.hoverIdx !== null && state.hoverIdx >= 0 && state.hoverIdx < bars.length ? state.hoverIdx : bars.length - 1;
+    const absIdx = win.start + relIdx;
+    const b = bars[relIdx];
     ohlcEl.textContent = `O ${fmt(b.open)} · H ${fmt(b.high)} · L ${fmt(b.low)} · C ${fmt(b.close)} · V ${fmtVol(b.volume)}`;
 
     const parts = [];
     if (state.indicators.ema20) {
-      const e20 = calcEMA(bars, 20)[idx];
-      if (Number.isFinite(e20)) parts.push(`EMA20 ${fmt(e20)}`);
+      const v = calcEMA(allBars, 20)[absIdx];
+      if (Number.isFinite(v)) parts.push(`EMA20 ${fmt(v)}`);
     }
     if (state.indicators.ema50) {
-      const e50 = calcEMA(bars, 50)[idx];
-      if (Number.isFinite(e50)) parts.push(`EMA50 ${fmt(e50)}`);
+      const v = calcEMA(allBars, 50)[absIdx];
+      if (Number.isFinite(v)) parts.push(`EMA50 ${fmt(v)}`);
     }
     if (state.indicators.sma20) {
-      const s20 = calcSMA(bars, 20)[idx];
-      if (Number.isFinite(s20)) parts.push(`SMA20 ${fmt(s20)}`);
+      const v = calcSMA(allBars, 20)[absIdx];
+      if (Number.isFinite(v)) parts.push(`SMA20 ${fmt(v)}`);
+    }
+    if (state.indicators.rsi14) {
+      const v = calcRSI(allBars, 14)[absIdx];
+      if (Number.isFinite(v)) parts.push(`RSI ${fmt(v, 1)}`);
     }
     indsEl.textContent = parts.join(" · ");
   }
 
-  function formatAxisLabel(rawTime) {
-    if (!rawTime) return "";
-    const num = Number(rawTime);
-    if (Number.isFinite(num) && num > 1e8) {
-      const d = new Date(num > 1e11 ? num : num * 1000);
-      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  function getSymbolDrawings() {
+    return Array.isArray(state.drawings[state.activeSymbol]) ? state.drawings[state.activeSymbol] : [];
+  }
+
+  function drawOverlays(ctx, geom, scale, win, pal) {
+    const list = getSymbolDrawings();
+    if (!list.length) return;
+    const { topPad, plotW, priceH, rightPad } = geom;
+    const step = plotW / Math.max(1, win.bars.length);
+    const xOfAbs = (absIdx) => (absIdx - win.start + 0.5) * step;
+    const yOfPrice = (p) => topPad + ((scale.hi - p) / (scale.hi - scale.lo)) * priceH;
+
+    for (const d of list) {
+      if (d.type === "hline") {
+        const y = yOfPrice(d.price);
+        if (y < topPad - 10 || y > topPad + priceH + 10) continue;
+        ctx.strokeStyle = pal.draw;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = pal.draw;
+        ctx.fillRect(plotW + 1, y - 9, rightPad - 3, 18);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 10.5px Inter, system-ui, sans-serif";
+        ctx.fillText(fmt(d.price), plotW + 6, y + 3.5);
+      } else if (d.type === "trend") {
+        const x1 = xOfAbs(d.i1);
+        const y1 = yOfPrice(d.p1);
+        const x2 = xOfAbs(d.i2);
+        const y2 = yOfPrice(d.p2);
+        ctx.strokeStyle = pal.draw;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.fillStyle = pal.draw;
+        ctx.beginPath();
+        ctx.arc(x1, y1, 3.5, 0, Math.PI * 2);
+        ctx.arc(x2, y2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (d.type === "rect") {
+        const x1 = xOfAbs(d.i1);
+        const y1 = yOfPrice(d.p1);
+        const x2 = xOfAbs(d.i2);
+        const y2 = yOfPrice(d.p2);
+        const rx = Math.min(x1, x2);
+        const ry = Math.min(y1, y2);
+        const rw = Math.max(2, Math.abs(x2 - x1));
+        const rh = Math.max(2, Math.abs(y2 - y1));
+        ctx.fillStyle = pal.drawSoft;
+        ctx.strokeStyle = pal.draw;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+        const pct = d.p1 > 0 ? ((d.p2 - d.p1) / d.p1) * 100 : 0;
+        ctx.fillStyle = pal.draw;
+        ctx.font = "bold 11px Inter, system-ui, sans-serif";
+        ctx.fillText(fmtPct(pct), rx + 6, ry + 14);
+      } else if (d.type === "fib") {
+        const levels = [0, 0.236, 0.382, 0.5, 0.618, 1];
+        const minX = Math.min(xOfAbs(d.i1), xOfAbs(d.i2));
+        const maxX = Math.max(xOfAbs(d.i1), xOfAbs(d.i2), minX + 120);
+        const diff = d.p2 - d.p1;
+        ctx.font = "10.5px Inter, system-ui, sans-serif";
+        for (const lv of levels) {
+          const price = d.p1 + diff * lv;
+          const y = yOfPrice(price);
+          ctx.strokeStyle = lv === 0.5 || lv === 0.618 ? "#ffb800" : pal.draw;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(Math.max(0, minX), y);
+          ctx.lineTo(Math.min(plotW, maxX), y);
+          ctx.stroke();
+          ctx.fillStyle = lv === 0.5 || lv === 0.618 ? "#ffb800" : pal.draw;
+          ctx.fillText(`${(lv * 100).toFixed(1)}% (${fmt(price)})`, Math.max(4, minX + 4), y - 3);
+        }
+      }
     }
-    const m = String(rawTime).match(/(\d{4})-(\d{2})-(\d{2})/);
-    if (m) return `${m[2]}/${m[3]}`;
-    return String(rawTime).slice(0, 10);
   }
 
   function drawChart() {
@@ -231,48 +456,27 @@
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
-    const bars = getActiveBars();
-    updateLegend(bars);
+    const allBars = getAllBars();
+    const win = getWindowInfo(allBars);
+    const bars = win.bars;
+    updateLegend(allBars, win);
 
-    if (!bars.length) {
+    if (state.loading && !bars.length) {
       statusEl.hidden = false;
-      statusEl.textContent = "No chart series available for this symbol.";
+      statusEl.textContent = "Loading chart data...";
       return;
     }
-    const frozenTail = bars.length >= 20 ? bars.slice(-20) : [];
-    const isFrozen = frozenTail.length >= 20 && frozenTail.every((b) => b.close === frozenTail[0].close && b.volume === 0);
-    if (isFrozen) {
+    if (!bars.length) {
       statusEl.hidden = false;
-      statusEl.textContent = "Intraday series required for this symbol.";
+      statusEl.textContent = state.loadError || "No chart data available for this symbol and timeframe.";
       return;
     }
     statusEl.hidden = true;
 
-    const rightPad = 68;
-    const bottomPad = 28;
-    const topPad = 14;
-    const plotW = Math.max(10, W - rightPad);
-    const plotH = Math.max(10, H - topPad - bottomPad);
-    const volH = state.indicators.volume ? plotH * 0.18 : 0;
-    const priceH = plotH - (volH ? volH + 10 : 0);
-
-    let hi = -Infinity;
-    let lo = Infinity;
-    let maxVol = 0;
-    for (const b of bars) {
-      if (b.high > hi) hi = b.high;
-      if (b.low < lo) lo = b.low;
-      if (b.volume > maxVol) maxVol = b.volume;
-    }
-    if (hi === lo) {
-      hi += 1;
-      lo -= 1;
-    }
-    const pad = (hi - lo) * 0.08;
-    hi += pad;
-    lo -= pad;
-
-    const yPrice = (v) => topPad + ((hi - v) / (hi - lo)) * priceH;
+    const geom = getChartGeometry(W, H);
+    const { topPad, plotW, plotH, volH, priceH, rightPad } = geom;
+    const scale = computeScale(bars);
+    const yPrice = (v) => topPad + ((scale.hi - v) / (scale.hi - scale.lo)) * priceH;
     const step = plotW / bars.length;
     const bodyW = Math.max(2, Math.min(14, step * 0.64));
     const xAt = (i) => i * step + step * 0.5;
@@ -280,9 +484,8 @@
     // Grid & Y Axis
     ctx.font = "11px Inter, system-ui, sans-serif";
     ctx.lineWidth = 1;
-    const rows = 5;
-    for (let r = 0; r <= rows; r++) {
-      const val = lo + ((hi - lo) * r) / rows;
+    for (let r = 0; r <= 5; r++) {
+      const val = scale.lo + ((scale.hi - scale.lo) * r) / 5;
       const y = Math.round(yPrice(val)) + 0.5;
       ctx.strokeStyle = pal.grid;
       ctx.beginPath();
@@ -290,10 +493,10 @@
       ctx.lineTo(plotW, y);
       ctx.stroke();
       ctx.fillStyle = pal.axisText;
-      ctx.fillText(fmt(val), plotW + 8, y + 4);
+      ctx.fillText(fmt(val), plotW + 6, y + 4);
     }
 
-    // Vertical grid + X Axis
+    // X Axis
     const labelCount = Math.max(2, Math.floor(plotW / 110));
     const tickEvery = Math.max(1, Math.floor(bars.length / labelCount));
     ctx.textAlign = "center";
@@ -307,17 +510,17 @@
       const lbl = formatAxisLabel(bars[i].time);
       if (lbl) {
         ctx.fillStyle = pal.axisText;
-        ctx.fillText(lbl, x, H - 9);
+        ctx.fillText(lbl, x, H - 8);
       }
     }
     ctx.textAlign = "left";
 
     // Volume histogram
-    if (state.indicators.volume && maxVol > 0) {
+    if (state.indicators.volume && scale.maxVol > 0) {
       const volBase = topPad + plotH;
       for (let i = 0; i < bars.length; i++) {
         const b = bars[i];
-        const vh = (b.volume / maxVol) * volH;
+        const vh = (b.volume / scale.maxVol) * volH;
         ctx.fillStyle = b.close >= b.open ? pal.volUp : pal.volDown;
         ctx.fillRect(xAt(i) - bodyW / 2, volBase - vh, bodyW, vh);
       }
@@ -327,8 +530,7 @@
     for (let i = 0; i < bars.length; i++) {
       const b = bars[i];
       const cx = xAt(i);
-      const isUp = b.close >= b.open;
-      const color = isUp ? pal.up : pal.down;
+      const color = b.close >= b.open ? pal.up : pal.down;
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       ctx.lineWidth = 1.1;
@@ -336,24 +538,22 @@
       ctx.moveTo(cx, yPrice(b.high));
       ctx.lineTo(cx, yPrice(b.low));
       ctx.stroke();
-
-      const yOpen = yPrice(b.open);
-      const yClose = yPrice(b.close);
-      const top = Math.min(yOpen, yClose);
-      const h = Math.max(1.5, Math.abs(yClose - yOpen));
-      ctx.fillRect(cx - bodyW / 2, top, bodyW, h);
+      const yO = yPrice(b.open);
+      const yC = yPrice(b.close);
+      ctx.fillRect(cx - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1.5, Math.abs(yC - yO)));
     }
 
-    // Moving average lines
-    const drawLine = (values, color) => {
+    // Indicators
+    const drawMA = (arr, color) => {
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.7;
       ctx.beginPath();
       let started = false;
-      for (let i = 0; i < values.length; i++) {
-        if (!Number.isFinite(values[i])) continue;
+      for (let i = 0; i < bars.length; i++) {
+        const v = arr[win.start + i];
+        if (!Number.isFinite(v)) continue;
         const x = xAt(i);
-        const y = yPrice(values[i]);
+        const y = yPrice(v);
         if (!started) {
           ctx.moveTo(x, y);
           started = true;
@@ -363,17 +563,18 @@
       }
       ctx.stroke();
     };
+    if (state.indicators.ema20) drawMA(calcEMA(allBars, 20), pal.ema20);
+    if (state.indicators.ema50) drawMA(calcEMA(allBars, 50), pal.ema50);
+    if (state.indicators.sma20) drawMA(calcSMA(allBars, 20), pal.sma20);
 
-    if (state.indicators.ema20) drawLine(calcEMA(bars, 20), pal.ema20);
-    if (state.indicators.ema50) drawLine(calcEMA(bars, 50), pal.ema50);
-    if (state.indicators.sma20) drawLine(calcSMA(bars, 20), pal.sma20);
+    // User drawings
+    drawOverlays(ctx, geom, scale, win, pal);
 
-    // Last price dashed line + axis pill
+    // Last price line
     const last = bars[bars.length - 1];
     if (state.indicators.lastLine && last) {
       const yl = yPrice(last.close);
-      const isUp = last.close >= last.open;
-      const c = isUp ? pal.up : pal.down;
+      const c = last.close >= last.open ? pal.up : pal.down;
       ctx.strokeStyle = c;
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
@@ -382,15 +583,14 @@
       ctx.lineTo(plotW, yl);
       ctx.stroke();
       ctx.setLineDash([]);
-
       ctx.fillStyle = c;
       ctx.fillRect(plotW + 1, yl - 10, rightPad - 3, 20);
       ctx.fillStyle = pal.chipText;
-      ctx.font = "bold 11px Inter, system-ui, sans-serif";
-      ctx.fillText(fmt(last.close), plotW + 7, yl + 4);
+      ctx.font = "bold 10.5px Inter, system-ui, sans-serif";
+      ctx.fillText(fmt(last.close), plotW + 6, yl + 4);
     }
 
-    // Hover crosshair
+    // Crosshair
     if (state.hoverIdx !== null && state.hoverIdx >= 0 && state.hoverIdx < bars.length) {
       const hb = bars[state.hoverIdx];
       const hx = Math.round(xAt(state.hoverIdx)) + 0.5;
@@ -408,11 +608,51 @@
     }
   }
 
+  async function fetchLiveBars(sym, interval) {
+    const key = cacheKey(sym, interval);
+    if (state.liveCache.has(key)) {
+      state.loadError = "";
+      drawChart();
+      return;
+    }
+    const meta = state.symbolMap.get(sym);
+    const params = new URLSearchParams({
+      symbol: sym,
+      interval,
+      type: (meta && meta.type) || "egx_stock",
+    });
+    if (meta && meta.isin) params.set("isin", meta.isin);
+
+    state.loading = true;
+    state.loadError = "";
+    drawChart();
+    try {
+      const res = await fetch(`/api/chart?${params.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const bars = normalizeBars(data);
+      if (bars.length) {
+        state.liveCache.set(key, bars);
+      } else {
+        state.loadError = "No chart data available for this symbol and timeframe.";
+      }
+    } catch (_e) {
+      if (!getAllBars().length) {
+        state.loadError = "No chart data available for this symbol and timeframe.";
+      }
+    } finally {
+      state.loading = false;
+      drawChart();
+    }
+  }
+
   function selectSymbol(sym) {
     const clean = String(sym || "").trim().toUpperCase();
     if (!clean) return;
     state.activeSymbol = clean;
+    state.endOffset = 0;
     state.hoverIdx = null;
+    state.pendingPoint = null;
     try {
       history.replaceState(null, "", `#${encodeURIComponent(clean)}`);
     } catch (_e) {
@@ -420,10 +660,53 @@
     }
     renderWatchlist();
     drawChart();
+    fetchLiveBars(clean, state.interval);
     closeModals();
     const wl = document.getElementById("watchlistPanel");
     if (wl) wl.classList.remove("mobile-open");
     setMobActive("chart");
+  }
+
+  function setIntervalTf(iv) {
+    state.interval = iv;
+    state.endOffset = 0;
+    state.hoverIdx = null;
+    state.pendingPoint = null;
+    document.querySelectorAll("[data-interval]").forEach((p) => {
+      p.classList.toggle("active", p.dataset.interval === iv);
+    });
+    drawChart();
+    fetchLiveBars(state.activeSymbol, iv);
+  }
+
+  function getWatchlistItems() {
+    const tab = state.wlTab;
+    if (tab === "active") {
+      return state.quotes.map((q) => {
+        const meta = state.symbolMap.get(q.symbol);
+        return {
+          ticker: q.symbol,
+          name: (meta && (meta.name_en || meta.name_ar)) || "EGX",
+          price: q.last_close,
+          changePct: q.change_pct,
+        };
+      });
+    }
+    return state.symbols
+      .filter((s) => {
+        if (tab === "egx") return s.type === "egx_stock" && (s.yahoo_intraday || s.yahoo_daily);
+        if (tab === "global") return s.type !== "egx_stock" && s.type !== "egx_index_candidate";
+        return s.type !== "egx_index_candidate";
+      })
+      .map((s) => {
+        const q = state.quoteMap.get(s.ticker);
+        return {
+          ticker: s.ticker,
+          name: s.name_en || s.name_ar || s.type,
+          price: q ? q.last_close : null,
+          changePct: q ? q.change_pct : null,
+        };
+      });
   }
 
   function renderWatchlist() {
@@ -432,41 +715,38 @@
     const filter = (document.getElementById("wlFilter").value || "").trim().toLowerCase();
     listEl.textContent = "";
 
-    const items = state.quotes.filter((q) => {
+    const items = getWatchlistItems().filter((it) => {
       if (!filter) return true;
-      const meta = state.symbolMap.get(q.symbol);
-      const hay = `${q.symbol} ${meta ? meta.name_en + " " + meta.name_ar : ""}`.toLowerCase();
-      return hay.includes(filter);
+      return `${it.ticker} ${it.name}`.toLowerCase().includes(filter);
     });
 
-    for (const q of items) {
-      const meta = state.symbolMap.get(q.symbol);
+    for (const it of items) {
       const row = document.createElement("div");
-      row.className = "wl-row" + (q.symbol === state.activeSymbol ? " active" : "");
+      row.className = "wl-row" + (it.ticker === state.activeSymbol ? " active" : "");
 
       const left = document.createElement("div");
       const symEl = document.createElement("div");
       symEl.className = "wl-sym";
-      symEl.textContent = q.symbol;
+      symEl.textContent = it.ticker;
       const subEl = document.createElement("div");
       subEl.className = "wl-sub";
-      subEl.textContent = (meta && (meta.name_en || meta.name_ar)) || "EGX";
+      subEl.textContent = it.name;
       left.appendChild(symEl);
       left.appendChild(subEl);
 
       const priceEl = document.createElement("div");
       priceEl.className = "wl-price";
-      priceEl.textContent = fmt(q.last_close);
+      priceEl.textContent = it.price !== null ? fmt(it.price) : "—";
 
-      const chg = Number(q.change_pct);
+      const chg = it.changePct !== null ? Number(it.changePct) : NaN;
       const chgEl = document.createElement("div");
       chgEl.className = "wl-chg " + (chg > 0 ? "up" : chg < 0 ? "down" : "flat");
-      chgEl.textContent = fmtPct(chg);
+      chgEl.textContent = Number.isFinite(chg) ? fmtPct(chg) : "—";
 
       row.appendChild(left);
       row.appendChild(priceEl);
       row.appendChild(chgEl);
-      row.addEventListener("click", () => selectSymbol(q.symbol));
+      row.addEventListener("click", () => selectSymbol(it.ticker));
       listEl.appendChild(row);
     }
   }
@@ -478,12 +758,13 @@
     out.textContent = "";
 
     const matches = state.symbols.filter((s) => {
-      if (state.marketFilter === "watchlist" && !s.in_tradelens_watchlist) return false;
+      if (s.type === "egx_index_candidate") return false;
       if (state.marketFilter === "egx_stock" && s.type !== "egx_stock") return false;
-      if (state.marketFilter === "index" && !String(s.type).includes("index")) return false;
+      if (state.marketFilter === "intraday" && !s.yahoo_intraday) return false;
+      if (state.marketFilter === "global" && s.type === "egx_stock") return false;
       if (!q) return true;
       return `${s.ticker} ${s.name_en} ${s.name_ar} ${s.isin}`.toLowerCase().includes(q);
-    }).slice(0, 80);
+    });
 
     for (const s of matches) {
       const row = document.createElement("div");
@@ -501,7 +782,7 @@
 
       const badge = document.createElement("div");
       badge.className = "sr-meta";
-      badge.textContent = state.charts[s.ticker] ? "Chart" : s.type === "egx_stock" ? "EGX" : s.type;
+      badge.textContent = s.type === "egx_stock" ? (s.yahoo_intraday ? "15m" : s.yahoo_daily ? "1D" : "EGX") : s.type.replace(/_/g, " ");
 
       row.appendChild(main);
       row.appendChild(badge);
@@ -533,6 +814,22 @@
     });
   }
 
+  function canvasPointToData(clientX, clientY) {
+    const canvas = document.getElementById("chartCanvas");
+    const rect = canvas.getBoundingClientRect();
+    const geom = getChartGeometry(rect.width, rect.height);
+    const allBars = getAllBars();
+    const win = getWindowInfo(allBars);
+    if (!win.bars.length) return null;
+    const scale = computeScale(win.bars);
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || x > geom.plotW || y < geom.topPad || y > geom.topPad + geom.priceH) return null;
+    const relIdx = Math.min(win.bars.length - 1, Math.max(0, Math.floor((x / geom.plotW) * win.bars.length)));
+    const price = scale.hi - ((y - geom.topPad) / geom.priceH) * (scale.hi - scale.lo);
+    return { absIdx: win.start + relIdx, relIdx, price };
+  }
+
   function bindEvents() {
     document.getElementById("themeToggle").addEventListener("click", () => {
       applyTheme(getTheme() === "dark" ? "light" : "dark");
@@ -557,23 +854,24 @@
       requestAnimationFrame(drawChart);
     });
 
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", closeModals);
-    });
+    document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeModals));
     document.querySelectorAll(".modal-backdrop").forEach((bd) => {
       bd.addEventListener("click", (e) => {
         if (e.target === bd) closeModals();
       });
     });
 
-    document.querySelectorAll("[data-bars]").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        document.querySelectorAll("[data-bars]").forEach((p) => p.classList.remove("active"));
-        pill.classList.add("active");
-        state.visibleBars = Number(pill.dataset.bars) || 95;
-        state.hoverIdx = null;
-        drawChart();
-      });
+    document.querySelectorAll("[data-interval]").forEach((pill) => {
+      pill.addEventListener("click", () => setIntervalTf(pill.dataset.interval));
+    });
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      state.visibleCount = Math.max(20, Math.round(state.visibleCount * 0.75));
+      drawChart();
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      state.visibleCount = Math.min(400, Math.round(state.visibleCount * 1.35));
+      drawChart();
     });
 
     document.querySelectorAll(".rail-btn[data-tool]").forEach((btn) => {
@@ -581,15 +879,21 @@
         document.querySelectorAll(".rail-btn[data-tool]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         state.activeTool = btn.dataset.tool;
+        state.pendingPoint = null;
       });
     });
 
+    document.getElementById("clearDrawBtn").addEventListener("click", () => {
+      delete state.drawings[state.activeSymbol];
+      state.pendingPoint = null;
+      saveDrawings();
+      drawChart();
+    });
+
     document.getElementById("resetChartBtn").addEventListener("click", () => {
-      state.visibleBars = 95;
+      state.visibleCount = 90;
+      state.endOffset = 0;
       state.hoverIdx = null;
-      document.querySelectorAll("[data-bars]").forEach((p) => {
-        p.classList.toggle("active", p.dataset.bars === "95");
-      });
       drawChart();
     });
 
@@ -599,6 +903,15 @@
         state.indicators[key] = !state.indicators[key];
         row.querySelector(".switch").classList.toggle("on", state.indicators[key]);
         drawChart();
+      });
+    });
+
+    document.querySelectorAll("#wlTabs [data-wl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#wlTabs [data-wl]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.wlTab = btn.dataset.wl;
+        renderWatchlist();
       });
     });
 
@@ -640,22 +953,85 @@
     });
 
     const canvas = document.getElementById("chartCanvas");
-    canvas.addEventListener("mousemove", (e) => {
-      const bars = getActiveBars();
-      if (!bars.length) return;
-      const rect = canvas.getBoundingClientRect();
-      const plotW = Math.max(10, rect.width - 68);
-      const x = e.clientX - rect.left;
-      if (x < 0 || x > plotW) {
-        state.hoverIdx = null;
-      } else {
-        state.hoverIdx = Math.min(bars.length - 1, Math.max(0, Math.floor((x / plotW) * bars.length)));
+
+    // Mouse draw / pan / hover
+    canvas.addEventListener("mousedown", (e) => {
+      if (state.activeTool === "cross") {
+        state.isPanning = true;
+        state.panStartX = e.clientX;
+        state.panStartOffset = state.endOffset;
+        return;
       }
+      const pt = canvasPointToData(e.clientX, e.clientY);
+      if (!pt) return;
+      const list = state.drawings[state.activeSymbol] || [];
+      if (state.activeTool === "hline") {
+        list.push({ type: "hline", price: pt.price });
+        state.drawings[state.activeSymbol] = list;
+        saveDrawings();
+        drawChart();
+      } else if (!state.pendingPoint) {
+        state.pendingPoint = pt;
+      } else {
+        list.push({
+          type: state.activeTool,
+          i1: state.pendingPoint.absIdx,
+          p1: state.pendingPoint.price,
+          i2: pt.absIdx,
+          p2: pt.price,
+        });
+        state.drawings[state.activeSymbol] = list;
+        state.pendingPoint = null;
+        saveDrawings();
+        drawChart();
+      }
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (state.isPanning) {
+        const rect = canvas.getBoundingClientRect();
+        const geom = getChartGeometry(rect.width, rect.height);
+        const barPx = geom.plotW / Math.max(1, state.visibleCount);
+        const deltaBars = Math.round((e.clientX - state.panStartX) / Math.max(2, barPx));
+        state.endOffset = state.panStartOffset + deltaBars;
+        drawChart();
+        return;
+      }
+      const pt = canvasPointToData(e.clientX, e.clientY);
+      state.hoverIdx = pt ? pt.relIdx : null;
       drawChart();
     });
-    canvas.addEventListener("mouseleave", () => {
-      state.hoverIdx = null;
+
+    window.addEventListener("mouseup", () => {
+      state.isPanning = false;
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 1.15 : 0.87;
+      state.visibleCount = Math.min(400, Math.max(20, Math.round(state.visibleCount * factor)));
       drawChart();
+    }, { passive: false });
+
+    // Touch pan
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        state.isPanning = true;
+        state.panStartX = e.touches[0].clientX;
+        state.panStartOffset = state.endOffset;
+      }
+    }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => {
+      if (!state.isPanning || e.touches.length !== 1) return;
+      const rect = canvas.getBoundingClientRect();
+      const geom = getChartGeometry(rect.width, rect.height);
+      const barPx = geom.plotW / Math.max(1, state.visibleCount);
+      const deltaBars = Math.round((e.touches[0].clientX - state.panStartX) / Math.max(2, barPx));
+      state.endOffset = state.panStartOffset + deltaBars;
+      drawChart();
+    }, { passive: true });
+    canvas.addEventListener("touchend", () => {
+      state.isPanning = false;
     });
 
     window.addEventListener("resize", drawChart);
@@ -680,7 +1056,7 @@
       if (sigRes.ok) {
         const sigData = await sigRes.json();
         state.quotes = Array.isArray(sigData.quotes) ? sigData.quotes : [];
-        state.charts = sigData.charts && typeof sigData.charts === "object" ? sigData.charts : {};
+        state.staticCharts = sigData.charts && typeof sigData.charts === "object" ? sigData.charts : {};
         for (const q of state.quotes) {
           if (q && q.symbol) state.quoteMap.set(String(q.symbol).toUpperCase(), q);
         }
@@ -693,16 +1069,12 @@
         }
       }
     } catch (_err) {
-      // show empty state gracefully if fetch fails
-    }
-
-    if (!state.charts[state.activeSymbol] && state.quotes.length) {
-      const fallback = state.quotes.find((q) => state.charts[q.symbol]);
-      if (fallback) state.activeSymbol = fallback.symbol;
+      // handled gracefully by live fetch
     }
 
     renderWatchlist();
     drawChart();
+    fetchLiveBars(state.activeSymbol, state.interval);
   }
 
   boot();

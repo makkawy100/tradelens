@@ -352,6 +352,16 @@ body {
 }
 .wl-search:focus { border-color: var(--accent); }
 
+.wl-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 0 12px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wl-tabs::-webkit-scrollbar { display: none; }
+.wl-tabs .tb-pill { padding: 4px 8px; font-size: 11px; flex: 1; text-align: center; }
+
 .wl-cols {
   display: grid;
   grid-template-columns: 1.5fr 1fr 0.9fr;

@@ -524,6 +524,150 @@ async function handleAi(request, env, url) {
   return json({ error: 'AI service temporarily unavailable. Please try again.' }, 502);
 }
 
+const CHART_SYMBOL_RE = /^[\^A-Z0-9.=_-]{1,20}$/;
+const ALLOWED_INTERVALS = new Set(['5m', '15m', '60m', '1d', '1wk']);
+const ALLOWED_RANGES = new Set(['5d', '1mo', '3mo', '6mo', '1y', '2y', '5y']);
+
+function parseYahooBars(data) {
+  const result = data?.chart?.result?.[0];
+  if (!result) return { bars: [], currency: null, symbol: null };
+  const timestamps = Array.isArray(result.timestamp) ? result.timestamp : [];
+  const quote = result.indicators?.quote?.[0] || {};
+  const opens = Array.isArray(quote.open) ? quote.open : [];
+  const highs = Array.isArray(quote.high) ? quote.high : [];
+  const lows = Array.isArray(quote.low) ? quote.low : [];
+  const closes = Array.isArray(quote.close) ? quote.close : [];
+  const volumes = Array.isArray(quote.volume) ? quote.volume : [];
+  const bars = [];
+  for (let i = 0; i < timestamps.length; i++) {
+    const t = Number(timestamps[i]);
+    const o = Number(opens[i]);
+    const h = Number(highs[i]);
+    const l = Number(lows[i]);
+    const c = Number(closes[i]);
+    const v = Number(volumes[i] ?? 0);
+    if (![t, o, h, l, c].every(Number.isFinite) || c <= 0) continue;
+    bars.push({
+      time: t,
+      open: o,
+      high: h,
+      low: l,
+      close: c,
+      volume: Number.isFinite(v) && v > 0 ? v : 0,
+    });
+  }
+  return {
+    bars,
+    currency: result.meta?.currency || null,
+    symbol: result.meta?.symbol || null,
+  };
+}
+
+function isFrozenCloseSeries(bars, windowSize = 20) {
+  if (!Array.isArray(bars) || bars.length < windowSize) return false;
+  const tail = bars.slice(-windowSize);
+  const first = tail[0].close;
+  return tail.every((b) => b.close === first && b.volume === 0);
+}
+
+function aggregateHourlyToDaily(hourlyBars) {
+  const byDay = new Map();
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
+  for (const b of hourlyBars) {
+    const dayKey = fmt.format(new Date(b.time * 1000));
+    const existing = byDay.get(dayKey);
+    if (!existing) {
+      byDay.set(dayKey, { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume });
+    } else {
+      existing.high = Math.max(existing.high, b.high);
+      existing.low = Math.min(existing.low, b.low);
+      existing.close = b.close;
+      existing.volume += b.volume;
+    }
+  }
+  return Array.from(byDay.values());
+}
+
+async function fetchYahooChart(yahooSymbol, interval, range) {
+  const endpoint = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=${encodeURIComponent(interval)}&range=${encodeURIComponent(range)}`;
+  const res = await fetch(endpoint, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      Accept: 'application/json',
+    },
+    signal: AbortSignal.timeout(7000),
+  });
+  if (!res.ok) return { bars: [], currency: null, symbol: yahooSymbol, status: res.status };
+  const data = await res.json().catch(() => null);
+  return parseYahooBars(data);
+}
+
+async function handleChart(request, url, ctx) {
+  const rawSym = String(url.searchParams.get('symbol') || '').trim().toUpperCase();
+  const rawIsin = String(url.searchParams.get('isin') || '').trim().toUpperCase();
+  const type = String(url.searchParams.get('type') || 'egx_stock').trim().toLowerCase();
+  const intervalReq = String(url.searchParams.get('interval') || '1d').trim();
+  const rangeReq = String(url.searchParams.get('range') || '').trim();
+
+  if (!CHART_SYMBOL_RE.test(rawSym)) {
+    return json({ error: 'Invalid symbol.' }, 400);
+  }
+  const interval = ALLOWED_INTERVALS.has(intervalReq) ? intervalReq : '1d';
+  const defaultRange = interval === '5m' ? '5d' : interval === '15m' ? '1mo' : interval === '60m' ? '3mo' : interval === '1wk' ? '5y' : '1y';
+  const range = ALLOWED_RANGES.has(rangeReq) ? rangeReq : defaultRange;
+  const isIntraday = interval === '5m' || interval === '15m' || interval === '60m';
+  const cacheTtl = isIntraday ? 60 : 900;
+
+  return withEdgeCache(request, ctx, cacheTtl, async () => {
+    const isEgxStock = type === 'egx_stock' && !rawSym.startsWith('^') && !rawSym.includes('=') && !rawSym.includes('-');
+    const cleanTicker = rawSym.replace(/\.CA$/i, '');
+    const tickerYahoo = isEgxStock ? `${cleanTicker}.CA` : rawSym;
+    const isinYahoo = isEgxStock && rawIsin && /^[A-Z0-9]{10,14}$/.test(rawIsin) ? `${rawIsin}.CA` : null;
+
+    let parsed = { bars: [], currency: isEgxStock ? 'EGP' : null, symbol: tickerYahoo };
+    let usedSymbol = tickerYahoo;
+    let rebuiltDaily = false;
+
+    if (isEgxStock && isIntraday && isinYahoo) {
+      usedSymbol = isinYahoo;
+      parsed = await fetchYahooChart(isinYahoo, interval, range);
+    } else {
+      parsed = await fetchYahooChart(tickerYahoo, interval, range);
+      const needsDailyFallback = (interval === '1d' || interval === '1wk') && (
+        parsed.bars.length <= 2 || (isEgxStock && isFrozenCloseSeries(parsed.bars, 20))
+      );
+      if (needsDailyFallback && (isinYahoo || rawSym.startsWith('^'))) {
+        const hourlySym = isinYahoo || rawSym;
+        const hourly = await fetchYahooChart(hourlySym, '60m', isinYahoo ? '1y' : '3mo');
+        if (hourly.bars.length > 0) {
+          parsed = {
+            bars: aggregateHourlyToDaily(hourly.bars),
+            currency: hourly.currency || parsed.currency,
+            symbol: hourlySym,
+          };
+          usedSymbol = hourlySym;
+          rebuiltDaily = true;
+        }
+      }
+    }
+
+    if (!parsed.bars.length) {
+      return json({ error: 'No chart data available.', symbol: rawSym, interval, range }, 404, 60);
+    }
+
+    return json({
+      symbol: rawSym,
+      yahooSymbol: usedSymbol,
+      interval,
+      range,
+      currency: parsed.currency || (isEgxStock ? 'EGP' : 'USD'),
+      rebuiltDaily,
+      bars: parsed.bars,
+      fetchedAt: Date.now(),
+    }, 200, cacheTtl);
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -535,6 +679,9 @@ export default {
     }
     if (url.pathname === '/api/prices' && request.method === 'GET') {
       return handlePricesBatch(request, url, ctx);
+    }
+    if (url.pathname === '/api/chart' && request.method === 'GET') {
+      return handleChart(request, url, ctx);
     }
     if (url.pathname === '/api/rates' && request.method === 'GET') {
       return handleRates(request, url, ctx);
