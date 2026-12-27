@@ -21,7 +21,7 @@ python3 openbar-egx/data/build_unified_dataset.py
 | EGX stocks | 331 |
 | EGX stocks with ISIN | 309 |
 | EGX stocks with Arabic name | 312 |
-| Yahoo daily OK (`{ticker}.CA`) | 211 |
+| Yahoo daily OK (`{ticker}.CA`) | 210 |
 | Yahoo intraday OK (`{isin}.CA`, 15m) | 244 |
 | Yahoo 1m OK (`{isin}.CA`) | 238 |
 | TradeLens watchlist matched | 41 / 41 |

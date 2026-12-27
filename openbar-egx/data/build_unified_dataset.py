@@ -102,11 +102,14 @@ def build_rows() -> list[dict]:
         seen.add(ticker)
         isin = (s.get("isin") or "").strip().upper()
         note = s.get("note") or ""
+        yahoo_daily = bool(s.get("yahoo_daily"))
+        yahoo_intraday = bool(s.get("yahoo_intraday"))
+        yahoo_1m = bool(s.get("yahoo_1m"))
         if ticker == "ORAS":
+            yahoo_daily = False
             note = (
-                "ORAS.CA ticker daily can appear frozen/stale (~71.05); "
-                "EGS95001C011.CA 15m intraday reflects current market price (~738.00). "
-                "Verified 2026-12-27."
+                "ORAS.CA ticker daily is frozen/stale (~71.05) — marked yahoo_daily=false. "
+                "Use EGS95001C011.CA 15m/60m intraday (~738.00). Verified 2026-12-27."
             )
         rows.append(
             {
@@ -116,9 +119,9 @@ def build_rows() -> list[dict]:
                 "name_ar": (s.get("name_ar") or "").strip(),
                 "type": "egx_stock",
                 "in_tradelens_watchlist": ticker in watchlist,
-                "yahoo_daily": bool(s.get("yahoo_daily")),
-                "yahoo_intraday": bool(s.get("yahoo_intraday")),
-                "yahoo_1m": bool(s.get("yahoo_1m")),
+                "yahoo_daily": yahoo_daily,
+                "yahoo_intraday": yahoo_intraday,
+                "yahoo_1m": yahoo_1m,
                 "source": (s.get("source") or "").strip(),
                 "verified_at": VERIFIED_AT,
                 "note": note,

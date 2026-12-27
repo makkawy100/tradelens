@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T18:33:40Z",
+  "generated_at": "2026-12-27T19:07:22Z",
   "verified_at": "2026-12-27",
   "counts": {
     "total": 354,
     "egx_stocks": 331,
     "egx_with_isin": 309,
     "egx_with_arabic": 312,
-    "egx_yahoo_daily": 211,
+    "egx_yahoo_daily": 210,
     "egx_yahoo_intraday": 244,
     "egx_yahoo_1m": 238,
     "tradelens_watchlist_matched": 41,
@@ -3499,12 +3499,12 @@
       "name_ar": "اوراسكوم كونستراكشون بي ال سي",
       "type": "egx_stock",
       "in_tradelens_watchlist": true,
-      "yahoo_daily": true,
+      "yahoo_daily": false,
       "yahoo_intraday": true,
       "yahoo_1m": true,
       "source": "tradingview",
       "verified_at": "2026-12-27",
-      "note": "ORAS.CA ticker daily can appear frozen/stale (~71.05); EGS95001C011.CA 15m intraday reflects current market price (~738.00). Verified 2026-12-27."
+      "note": "ORAS.CA ticker daily is frozen/stale (~71.05) — marked yahoo_daily=false. Use EGS95001C011.CA 15m/60m intraday (~738.00). Verified 2026-12-27."
     },
     {
       "ticker": "ORHD",

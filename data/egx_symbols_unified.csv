@@ -247,7 +247,7 @@ ODIN,EGS67181C015,ODIN Investments,اودن للاستثمارات المالي�
 OFH,EGS696S1C016,O B Financial Holding,او بي المالية القابضة,egx_stock,False,True,True,True,tradingview,2026-12-27,
 OIH,EGS693V1C014,Orascom Investment Holding SAE,اوراسكوم للاستثمار القابضه,egx_stock,True,True,True,True,tradingview,2026-12-27,
 OLFI,EGS30AL1C012,Obour Land for Food Industries,عبور لاند للصناعات الغذائية,egx_stock,False,True,True,True,tradingview,2026-12-27,
-ORAS,EGS95001C011,Orascom Construction Plc,اوراسكوم كونستراكشون بي ال سي,egx_stock,True,True,True,True,tradingview,2026-12-27,ORAS.CA ticker daily can appear frozen/stale (~71.05); EGS95001C011.CA 15m intraday reflects current market price (~738.00). Verified 2026-12-27.
+ORAS,EGS95001C011,Orascom Construction Plc,اوراسكوم كونستراكشون بي ال سي,egx_stock,True,False,True,True,tradingview,2026-12-27,ORAS.CA ticker daily is frozen/stale (~71.05) — marked yahoo_daily=false. Use EGS95001C011.CA 15m/60m intraday (~738.00). Verified 2026-12-27.
 ORHD,EGS70321C012,Orascom Development Egypt (S.A.E),اوراسكوم للتنمية مصر,egx_stock,False,True,True,True,tradingview,2026-12-27,
 ORMT,,Orascom Investment Holding,,egx_stock,False,False,False,False,stocksummer,2026-12-27,
 ORWE,EGS33041C012,Oriental Weavers Carpet,النساجون الشرقيون للسجاد,egx_stock,True,True,True,True,tradingview,2026-12-27,
