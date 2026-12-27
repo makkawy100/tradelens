@@ -812,12 +812,13 @@
     const initialRightOffset = window.innerWidth <= 640 ? 12 : 4;
     state.lastRightOffset = initialRightOffset;
     state.lastChartWidth = width;
+    const pal = getChartPalette();
     const chart = window.LightweightCharts.createChart(container, {
-      layout: { background: { color: "#121a24" }, textColor: "#8fa3b8" },
-      grid: { vertLines: { color: "#1b2733" }, horzLines: { color: "#1b2733" } },
-      rightPriceScale: { borderColor: "#22303f" },
+      layout: { background: { color: pal.bg }, textColor: pal.text },
+      grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
+      rightPriceScale: { borderColor: pal.border },
       timeScale: {
-        borderColor: "#22303f",
+        borderColor: pal.border,
         timeVisible: state.isIntraday,
         secondsVisible: false,
         fixLeftEdge: true,
@@ -843,25 +844,25 @@
     });
 
     state.candle = chart.addCandlestickSeries({
-      upColor: "#2fbf71",
-      downColor: "#e5484d",
-      borderUpColor: "#2fbf71",
-      borderDownColor: "#e5484d",
-      wickUpColor: "#2fbf71",
-      wickDownColor: "#e5484d",
+      upColor: pal.up,
+      downColor: pal.down,
+      borderUpColor: pal.up,
+      borderDownColor: pal.down,
+      wickUpColor: pal.up,
+      wickDownColor: pal.down,
     });
     state.candle.priceScale().applyOptions({
       scaleMargins: { top: 0.08, bottom: 0.24 },
     });
 
     state.ema20 = chart.addLineSeries({
-      color: "#4a9eff",
+      color: pal.accent,
       lineWidth: 2,
       priceLineVisible: false,
       lastValueVisible: false,
     });
     state.ema50 = chart.addLineSeries({
-      color: "#f5a524",
+      color: pal.warn,
       lineWidth: 2,
       priceLineVisible: false,
       lastValueVisible: false,
@@ -1221,7 +1222,90 @@
     drawChart();
   }
 
+  const THEME_STORAGE_KEY = "portfolio_theme";
+
+  function getActiveTheme() {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+    } catch (_err) {
+      return "dark";
+    }
+  }
+
+  function getChartPalette() {
+    const isLight = getActiveTheme() === "light";
+    if (isLight) {
+      return {
+        bg: "#ffffff",
+        text: "#4f5968",
+        grid: "rgba(17, 22, 31, 0.06)",
+        border: "#e1e6ee",
+        up: "#059669",
+        down: "#dc2626",
+        accent: "#059669",
+        warn: "#d97706",
+      };
+    }
+    return {
+      bg: "#12151b",
+      text: "#9aa3b2",
+      grid: "rgba(255, 255, 255, 0.05)",
+      border: "#222834",
+      up: "#00d97e",
+      down: "#ff5457",
+      accent: "#00d97e",
+      warn: "#ffb800",
+    };
+  }
+
+  function applyTheme(next) {
+    const valid = next === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", valid);
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    if (metaScheme) metaScheme.setAttribute("content", valid);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, valid);
+    } catch (_err) {
+      // ignore storage errors
+    }
+    const btn = document.getElementById("themeToggle");
+    if (btn) {
+      btn.textContent = valid === "dark" ? "☀️ المظهر الفاتح" : "🌙 المظهر الداكن";
+    }
+    if (state.chart) {
+      const pal = getChartPalette();
+      state.chart.applyOptions({
+        layout: { background: { color: pal.bg }, textColor: pal.text },
+        grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
+        rightPriceScale: { borderColor: pal.border },
+        timeScale: { borderColor: pal.border },
+      });
+      if (state.candle) {
+        state.candle.applyOptions({
+          upColor: pal.up,
+          downColor: pal.down,
+          borderUpColor: pal.up,
+          borderDownColor: pal.down,
+          wickUpColor: pal.up,
+          wickDownColor: pal.down,
+        });
+      }
+      if (state.ema20) state.ema20.applyOptions({ color: pal.accent });
+      if (state.ema50) state.ema50.applyOptions({ color: pal.warn });
+    }
+  }
+
+  function bindThemeToggle() {
+    applyTheme(getActiveTheme());
+    const btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      applyTheme(getActiveTheme() === "dark" ? "light" : "dark");
+    });
+  }
+
   function loadDataAndBoot() {
+    bindThemeToggle();
     maybeShowBackLink();
     bindControls();
 
