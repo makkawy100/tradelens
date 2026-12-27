@@ -1,0 +1,3312 @@
+[
+ {
+  "ticker": "AALR",
+  "name_en": "General Co. for Land Reclamation Development & Reconstruction",
+  "name_ar": "العامة لاستصلاح الاراضي و التنمية و التعمير",
+  "isin": "EGS01081C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ABUK",
+  "name_en": "Abou Kir Fertilizers & Chemical Industries Co.",
+  "name_ar": "أبو قير للأسمدة والصناعات الكيماوية",
+  "isin": "EGS38191C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ACAMD",
+  "name_en": "Arab Co. for Asset Management & Development",
+  "name_ar": "الشركة العربية لادارة وتطوير الاصول",
+  "isin": "EGS72AQ1C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ACAP",
+  "name_en": "A Capital Holding",
+  "name_ar": "اية كابيتال القابضة",
+  "isin": "EGS697S1C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ACFR",
+  "name_en": "Alexandria Company For Refractories",
+  "name_ar": "الإسكندرية للحراريات",
+  "isin": "EGS3E2F1C011",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ACGC",
+  "name_en": "Arab Cotton Ginning Co.",
+  "name_ar": "العربية لحليج الأقطان",
+  "isin": "EGS32221C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ACRO",
+  "name_en": "Acrow Misr",
+  "name_ar": "اكرومصر للشدات والسقالات المعدنية",
+  "isin": "EGS3E071C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ACTF",
+  "name_en": "Act Financial",
+  "name_ar": "اكت فاينانشال للاستشارات",
+  "isin": "EGS7D5P1C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ADCI",
+  "name_en": "Arab Pharmaceuticals",
+  "name_ar": "العربية للادوية والصناعات الكيماوية",
+  "isin": "EGS38321C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ADIB",
+  "name_en": "Abu Dhabi Islamic Bank-Egypt",
+  "name_ar": "مصرف أبو ظبي الأسلامي- مصر",
+  "isin": "EGS60111C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ADPC",
+  "name_en": "Arab Dairy Products Co. Arab Dairy - Panda",
+  "name_ar": "العربية لمنتجات الألبان آراب ديرى - باندا",
+  "isin": "EGS30221C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ADRI",
+  "name_en": "Arab Development & Real Estate Investment",
+  "name_ar": "اراب للتنمية والاستثمار العقاري",
+  "isin": "EGS65AN1C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AFDI",
+  "name_en": "Alahly For Development & Investment",
+  "name_ar": "الاهلي للتنمية والاستثمار",
+  "isin": "EGS69021C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AFMC",
+  "name_en": "Alexandria Flour Mills Co.",
+  "name_ar": "مطاحن ومخابز الاسكندرية",
+  "isin": "EGS30471C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AGIG",
+  "name_en": "Arab Moltaka Investments Co",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "AIDC",
+  "name_en": "Arabia for Investment and Development",
+  "name_ar": "ارابيا للاستثمار والتنمية",
+  "isin": "EGS65R01C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AIFI",
+  "name_en": "Atlas for Investment & Food Industries SAE",
+  "name_ar": "اطلس للاستثمار والصناعات الغذائية",
+  "isin": "EGS071L1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AIH",
+  "name_en": "Arabia Investments Holding SAE",
+  "name_ar": "ارابيا انفستمنتس هولدنج",
+  "isin": "EGS21351C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AIHC",
+  "name_en": "Arabia Investments Holding",
+  "name_ar": "ارابيا انفستمنتس هولدنج",
+  "isin": "EGS21351C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "AIND",
+  "name_en": "Arabia Investments Holding",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "AIVCB",
+  "name_en": "Al Arafa Investment And Consulting in EGP",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "AJWA",
+  "name_en": "Ajwa for Food Industries Co. Egypt",
+  "name_ar": "اجواء للصناعات الغذائية - مصر",
+  "isin": "EGS30211C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ALCN",
+  "name_en": "Alexandria Containers & Goods",
+  "name_ar": "الاسكندرية لتداول الحاويات والبضائع",
+  "isin": "EGS42111C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ALEX",
+  "name_en": "Alexandria Cement Co.",
+  "name_ar": "الاسكندرية لاسمنت بورتلاند",
+  "isin": "EGS3H051C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ALRA",
+  "name_en": "Atlas For Investment and Food Industries",
+  "name_ar": "اطلس للاستثمار والصناعات الغذائية",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "ALUM",
+  "name_en": "Arab Aluminum Co. SAE",
+  "name_ar": "الالومنيوم العربية",
+  "isin": "EGS3D031C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ALXD",
+  "name_en": "Alexandria For Investment and Urban Development",
+  "name_ar": "الإسكندرية للاستثمار والتنمية العمرانية",
+  "isin": "EGS66DU1C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AMER",
+  "name_en": "Amer Group Holding",
+  "name_ar": "(مجموعة عامر القابضة (عامر جروب",
+  "isin": "EGS675S1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AMES",
+  "name_en": "Alexandria New Medical Center Co.",
+  "name_ar": "الاسكندرية للخدمات الطبية - المركز الطبى الجديد - الاسكندرية",
+  "isin": "EGS72081C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AMIA",
+  "name_en": "Arab Moltaqa Investments Company",
+  "name_ar": "الملتقي العربي للاستثمارات",
+  "isin": "EGS67221C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AMII",
+  "name_en": "Arabian Metal Industries and Industrial Investments",
+  "name_ar": "العربية للصناعات المعدنية والاستثمارات الصناعية",
+  "isin": "EGS3E1E1C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AMOC",
+  "name_en": "Alexandria Mineral Oils Co.",
+  "name_ar": "الإسكندرية للزيوت المعدنية",
+  "isin": "EGS380P1C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AMPI",
+  "name_en": "AL Moasher Pay for Electronic Payment and Collection (S.A.E)",
+  "name_ar": "نوفيدا للإستثمار والتكنولوجيا",
+  "isin": "EGS745W1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ANCC",
+  "name_en": "ALNAHDA Industrial Co.",
+  "name_ar": "النهضة للصناعات",
+  "isin": "EGS3C6P1C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ANFI",
+  "name_en": "Alexandria National Company for Financial Investment",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "APPC",
+  "name_en": "Advanced Pharmaceutical Packaging Co.",
+  "name_ar": "العبوات الدوائية المتطورة",
+  "isin": "EGS38461C017",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "APPF",
+  "name_en": "Alamal Alsharif for Plastics",
+  "name_ar": "الامل الشريف للبلاستيك",
+  "isin": "EGS3A0Y1C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "APSW",
+  "name_en": "Arab Polvara Spinning & Weaving Co.",
+  "name_ar": "العربيه وبولفارا للغزل والنسيج - يونيراب",
+  "isin": "EGS32331C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ARAB",
+  "name_en": "Arab Developers Holding",
+  "name_ar": "المطورون العرب القابضة",
+  "isin": "EGS694A1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ARCC",
+  "name_en": "Arabian Cement Company",
+  "name_ar": "العربية للاسمنت",
+  "isin": "EGS3C0O1C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AREH",
+  "name_en": "Egyptian Real Estate Group",
+  "name_ar": "المجموعه المصريه العقاريه",
+  "isin": "EGS65211C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AREHA",
+  "name_en": "Egyptian Real Estate Group Bearer Shares",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "ARVA",
+  "name_en": "Arab Valves Company",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "ASCM",
+  "name_en": "ASEC Co. for Mining",
+  "name_ar": "اسيك للتعدين - اسكوم",
+  "isin": "EGS10001C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ASPI",
+  "name_en": "Aspire Capital Holding for Financial Investments",
+  "name_ar": "اسباير كابيتال القابضة للاستثمارات المالية",
+  "isin": "EGS691L1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ATLC",
+  "name_en": "Al Tawfeek Leasing Company-A.T.LEASE",
+  "name_ar": "A.T.LEASEالتوفيق للتأجير التمويلي -أية.تي.ليس",
+  "isin": "EGS676N1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ATQA",
+  "name_en": "Misr National Steel",
+  "name_ar": "مصر الوطنية للصلب - عتاقة",
+  "isin": "EGS3D0C1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "AUTO",
+  "name_en": "GB Corp",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "AXPH",
+  "name_en": "Alexandria Company for Pharmaceuticals and Chemical Industries",
+  "name_ar": "الاسكندرية للادوية والصناعات الكيماوية",
+  "isin": "EGS38341C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "BCAP",
+  "name_en": "B Investments Holding",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "BIDI",
+  "name_en": "El Badr Investment and Development - BID",
+  "name_ar": "بي اي دي- البدر للاستثمار والتنمية",
+  "isin": "EGS3A2Z1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "BIGP",
+  "name_en": "ElBarbary Investment Group",
+  "name_ar": "بى اى جى للتجارة والاستثمار",
+  "isin": "EGS551D1C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "BINV",
+  "name_en": "B Investments Holding SAE",
+  "name_ar": "بى انفستمنتس القابضه",
+  "isin": "EGS691T1C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "BIOC",
+  "name_en": "GlaxoSmithKline S.A.E.",
+  "name_ar": "جلاكسو سميثكلاين",
+  "isin": "EGS38171C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "BONY",
+  "name_en": "Bonyan for Development and Trade",
+  "name_ar": "بنيان للتنمية والتجارة",
+  "isin": "EGS656M1C010",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "BQDC",
+  "name_en": "Banque du Caire",
+  "name_ar": "بنك القاهرة",
+  "isin": "EGS600K1C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "BTFH",
+  "name_en": "Beltone Holding",
+  "name_ar": "بلتون القابضة",
+  "isin": "EGS691G1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CAED",
+  "name_en": "Cairo Educational Services",
+  "name_ar": "القاهرة للخدمات التعليمية",
+  "isin": "EGS72201C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CANA",
+  "name_en": "Suez Canal Bank SAE",
+  "name_ar": "بنك قناة السويس شركة مساهمة مصرية",
+  "isin": "EGS60231C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CCAP",
+  "name_en": "QALA For Financial Investments",
+  "name_ar": "القلعة للاستثمارات المالية",
+  "isin": "EGS73541C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CCAPP",
+  "name_en": "QALA For Financial Investments Preferred Shares",
+  "name_ar": "القلعة",
+  "isin": "EGS73541P048",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "CCRS",
+  "name_en": "Gulf Canadian Real Estate Investment Co.",
+  "name_ar": "الخليجية الكندية للاستثمار العقاري العربي",
+  "isin": "EGS651B1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CEFM",
+  "name_en": "Middle Egypt Flour Mills",
+  "name_ar": "مطاحن مصر الوسطي",
+  "isin": "EGS30401C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CERA",
+  "name_en": "Arab Ceramic Co. - Ceramica Remas",
+  "name_ar": "العربية للخزف - سيراميكا ريماس",
+  "isin": "EGS3C151C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CFGH",
+  "name_en": "Concrete Fashion Group for Commercial and Industrial Investments S.A.E",
+  "name_ar": "كونكريت فاشون جروب للاستثمارات التجارية والصناعية",
+  "isin": "EGS672I2C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CICH",
+  "name_en": "CI Capital Holding for Financial Investments",
+  "name_ar": "سى اى كابيتال القابضة للاستثمارات المالية",
+  "isin": "EGS691D1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CID",
+  "name_en": "Chemical Development Industries (CID)",
+  "name_ar": "تنمية الصناعات الكيماوية - سيد",
+  "isin": "EGS38361C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CIEB",
+  "name_en": "Credit Agricole Egypt",
+  "name_ar": "بنك كريدي اجريكول مصر",
+  "isin": "EGS60041C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CILB",
+  "name_en": "City Lab",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "CIRA",
+  "name_en": "Cairo For Investment And Real Estate Developments -CIRA Education",
+  "name_ar": "القاهره للإستثمار و التنمية العقاريه سيرا للتعليم",
+  "isin": "EGS65541C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CIRF",
+  "name_en": "Cairo For Investment And Real Estate Development",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "CLHO",
+  "name_en": "Cleopatra Hospital Company",
+  "name_ar": "شركة مستشفي كليوباترا",
+  "isin": "EGS729J1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CNFN",
+  "name_en": "Contact Financial Holding SAE",
+  "name_ar": "كونتكت المالية القابضة",
+  "isin": "EGS738I1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "COMI",
+  "name_en": "Commercial International Bank - Egypt (CIB) S.A.E.",
+  "name_ar": "البنك التجاري الدولي - مصر",
+  "isin": "EGS60121C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "COPR",
+  "name_en": "Cooper for Commercial Investment & Real Estate Development",
+  "name_ar": "كوبر للاستثمار التجارى و التطوير العقارى",
+  "isin": "EGS65511C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "COSG",
+  "name_en": "Cairo Oils & Soap",
+  "name_ar": "القاهرة للزيوت والصابون",
+  "isin": "EGS30581C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CPCI",
+  "name_en": "Kahira Pharmaceuticals & Chemical Industries Co.",
+  "name_ar": "القاهرة للادوية والصناعات الكيماوية",
+  "isin": "EGS38391C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CPME",
+  "name_en": "Catalyst Partners Middle East",
+  "name_ar": "كاتليست بارتنرز ميديل ايست",
+  "isin": "EGS698X1C017",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CRST",
+  "name_en": "Creast Mark For Contracting And Real Estate Development",
+  "name_ar": "كرستمارك للمقاولات والتطوير العقاري",
+  "isin": "EGS23141C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "CSAG",
+  "name_en": "Canal Shipping Agencies Co.",
+  "name_ar": "القناة للتوكيلات الملاحية",
+  "isin": "EGS44031C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DAPH",
+  "name_en": "Development & Engineering Consultants",
+  "name_ar": "التعمير والاستشارات الهندسية",
+  "isin": "EGS65081C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DCCC",
+  "name_en": "Damietta Container and Cargo Handling",
+  "name_ar": "دمياط لتداول الحاويات و البضائع",
+  "isin": "EGS42121C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DCRC",
+  "name_en": "Delta Construction & Rebuilding Co.",
+  "name_ar": "دلتا للانشاء والتعمير",
+  "isin": "EGS21451C017",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DEIN",
+  "name_en": "Delta Insurance",
+  "name_ar": "الدلتا للتأمين",
+  "isin": "EGS63031C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DGTZ",
+  "name_en": "Digitize for Investment And Technology",
+  "name_ar": "ديجيتايز للاستثمار والتقنية",
+  "isin": "EGS74F71C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DIFC",
+  "name_en": "International Dry Ice Co.",
+  "name_ar": "الدولية للثلج الجاف - ديفكو 2",
+  "isin": "EGS30AJ1C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DOMT",
+  "name_en": "Arabian Food Industries Co.",
+  "name_ar": "الصناعات الغذائية العربية-دومتى",
+  "isin": "EGS30031C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DSCW",
+  "name_en": "Dice Sports & Casual Wear Manufacturers SAE",
+  "name_ar": "دايس للملابس الجاهزة",
+  "isin": "EGS33321C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "DTPP",
+  "name_en": "Delta for Printing & Packaging",
+  "name_ar": "دلتا للطباعة والتغليف",
+  "isin": "EGS370W1C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EALR",
+  "name_en": "El Arabia for Land Reclamation",
+  "name_ar": "العربية لاستصلاح الاراضي",
+  "isin": "EGS65771C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EASB",
+  "name_en": "Egyptian Arabian Company for Securities Brokerage EAC",
+  "name_ar": "EAC المصرية العربية (ثمار) لتداول الاوراق المالية والسندات",
+  "isin": "EGS681D1C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EAST",
+  "name_en": "Eastern Company",
+  "name_ar": "الشرقية - ايسترن كومباني",
+  "isin": "EGS37091C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EBSC",
+  "name_en": "Osool ESB Securities Brokerage",
+  "name_ar": "اصول E.S.B. للوساطة في الاوراق المالية",
+  "isin": "EGS68181C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ECAP",
+  "name_en": "El Ezz Ceramics & Porcelain Co. (Gemma)",
+  "name_ar": "العز للسيراميك و البورسلين - الجوهره",
+  "isin": "EGS3C071C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EDBM",
+  "name_en": "The Egyptian Company for Construction Development-Lift Slab",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "EDFM",
+  "name_en": "East Delta Flour Mills Co.",
+  "name_ar": "مطاحن شرق الدلتا",
+  "isin": "EGS30351C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EEII",
+  "name_en": "El Arabia Engineering Industries",
+  "name_ar": "العربية للصناعات الهندسية",
+  "isin": "EGS3G111C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EEP",
+  "name_en": "Egypt Education Platform - EEP",
+  "name_ar": "منصة مصر للتعليم",
+  "isin": "EGS72FL1C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EEPM",
+  "name_en": "Egypt Education Platform",
+  "name_ar": "منصة مصر للتعليم",
+  "isin": "EGS72FL1C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "EFAC",
+  "name_en": "Egyptian Ferro All Egp10",
+  "name_ar": "الشركة المصرية للسبائك الحديدية",
+  "isin": "EGS3D0A1C010",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EFIC",
+  "name_en": "Egyptian Financial & Industrial Co.",
+  "name_ar": "المالية و الصناعية المصرية",
+  "isin": "EGS38381C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EFID",
+  "name_en": "Edita Food Industries SAE",
+  "name_ar": "ايديتا للصناعات الغذائية",
+  "isin": "EGS305I1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EFIH",
+  "name_en": "e-finance for Digital and Financial Investments S.A.E.",
+  "name_ar": "اي فاينانس للاستثمارات المالية والرقمية",
+  "isin": "EGS743O1C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGAL",
+  "name_en": "Egypt Aluminum",
+  "name_ar": "مصر للالومنيوم",
+  "isin": "EGS3E181C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGAS",
+  "name_en": "Egypt Gas Co.",
+  "name_ar": "غاز مصر",
+  "isin": "EGS39011C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGBE",
+  "name_en": "Egyptian Gulf Bank",
+  "name_ar": "البنك المصري الخليجي",
+  "isin": "EGS60182C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGCH",
+  "name_en": "Egyptian Chemical Industries",
+  "name_ar": "الصناعات الكيماوية المصرية - كيما",
+  "isin": "EGS38201C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGCN",
+  "name_en": "Egyptian Contracting Co.-AL- ABD",
+  "name_ar": "الشركة المساهمه المصريه للمقاولات - العبد",
+  "isin": "EGS65861C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGOT",
+  "name_en": "Egyptian General Company for Tourism and Hotels",
+  "name_ar": "المصرية العامة للسياحة والفنادق - ايجوث",
+  "isin": "EGS70311C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "EGOTH",
+  "name_en": "El Masreyah Touris Egp100",
+  "name_ar": "المصرية العامة للسياحة والفنادق - ايجوث",
+  "isin": "EGS70311C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGREF",
+  "name_en": "Egyptians Real Estate Fund",
+  "name_ar": "وثائق شركة صندوق استثمار المصريين للاستثمار العقارى",
+  "isin": "EGS694B1C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGSA",
+  "name_en": "Egyptian Satellite Co.",
+  "name_ar": "المصرية للأقمار الصناعية (نايل سات)",
+  "isin": "EGS48022C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGTS",
+  "name_en": "Egyptian for Tourism Resorts",
+  "name_ar": "المصرية للمنتجعات السياحية",
+  "isin": "EGS70431C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGWA",
+  "name_en": "General Warehouses of Egypt",
+  "name_ar": "المستودعات المصرية العامة",
+  "isin": "EGS42091C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EGX30ETF",
+  "name_en": "EGX 30 Index ETF",
+  "name_ar": "EGX 30 INDEX ETF-وثائق استثمار شركة صناديق المؤشرات",
+  "isin": "EGS69491M015",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "estesmarak"
+ },
+ {
+  "ticker": "EHDR",
+  "name_en": "Egyptians Housing Development & Reconstruction",
+  "name_ar": "المصريين للاسكان والتنمية والتعمير",
+  "isin": "EGS65341C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EITP",
+  "name_en": "Egyptian International Tourism Projects",
+  "name_ar": "المصرية للمشروعات السياحية العالمية",
+  "isin": "EGS70011C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EKHOA",
+  "name_en": "Egyptian Kuwaiti Holding-EGP",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "ELAB",
+  "name_en": "Egyptian Linear Alkyl Benzene Company",
+  "name_ar": "المصرية لإنتاج الألكيل بنزين الخطي – إيلاب",
+  "isin": "EGS3E1Z2C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ELEC",
+  "name_en": "Electro Cable Egypt",
+  "name_ar": "الكابلات الكهربائية المصرية",
+  "isin": "EGS3G231C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ELKA",
+  "name_en": "El Kahera Housing",
+  "name_ar": "القاهرة للاسكان والتعمير",
+  "isin": "EGS65071C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ELNA",
+  "name_en": "El Nasr for Manufacturing Agricultural Crops",
+  "name_ar": "النصر لتصنيع الحاصلات الزراعية",
+  "isin": "EGS300L1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ELSH",
+  "name_en": "El-Shams Housing & Development SA",
+  "name_ar": "الشمس للاسكان والتعمير",
+  "isin": "EGS65091C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ELWA",
+  "name_en": "Elwadi for International Investment & Development",
+  "name_ar": "الوادى العالمية للاستثمار و التنمية",
+  "isin": "EGS70R91C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EMFD",
+  "name_en": "Emaar Misr for Development SAE",
+  "name_ar": "إعمار مصر للتنمية",
+  "isin": "EGS673Y1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ENGC",
+  "name_en": "Industrial Engineering Co. for Construction & Development",
+  "name_ar": "الصناعات الهندسية المعمارية للانشاء والتعمير - ايكون",
+  "isin": "EGS3F021C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ENHD",
+  "name_en": "El Nasr Housing & Egp5",
+  "name_ar": "النصر للاسكان والتعمير",
+  "isin": "EGS65621C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ENPI",
+  "name_en": "Engineering for the Petroleum and Process Industries",
+  "name_ar": "الهندسية للصناعات البترولية والكيماوية – إنبي",
+  "isin": "EGS39022C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EOSB",
+  "name_en": "El Orouba Securities Brokerage",
+  "name_ar": "العروبة للسمسرة فى الأوراق المالية",
+  "isin": "EGS681I1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EPCO",
+  "name_en": "Egypt for Poultry Co.",
+  "name_ar": "المصرية للدواجن",
+  "isin": "EGS02211C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EPPK",
+  "name_en": "El Ahram Co. for Printing & Packing",
+  "name_ar": "الاهرام للطباعة و التغليف",
+  "isin": "EGS360A1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ESAC",
+  "name_en": "Egypt - South Africa for Communication",
+  "name_ar": "مصر جنوب افريقيا للاتصالات",
+  "isin": "EGS48271C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ESRS",
+  "name_en": "Ezz Steel",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "ETEL",
+  "name_en": "Telecom Egypt",
+  "name_ar": "المصرية للاتصالات",
+  "isin": "EGS48031C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ETRS",
+  "name_en": "Egyptian Transport And Commercial Services Co. (Egytrans Nosco)",
+  "name_ar": "المصرية لخدمات النقل والتجارة ايجيترانس نوسكو",
+  "isin": "EGS42051C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "EXPA",
+  "name_en": "Export Development Bank of Egypt",
+  "name_ar": "البنك المصري لتنمية الصادرات",
+  "isin": "EGS60241C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "FAIT",
+  "name_en": "Faisal Islamic Bank of Egypt",
+  "name_ar": "بنك فيصل الاسلامي المصرية بالجنية",
+  "isin": "EGS60321C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "FAITA",
+  "name_en": "Faisal Islamic Bank of Egypt",
+  "name_ar": "بنك فيصل الاسلامي المصري - بالدولار",
+  "isin": "EGS60322C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "FCMD",
+  "name_en": "Future Care For Medical Industries",
+  "name_ar": "فيوتشر كير للصناعات الطبية",
+  "isin": "EGS3I0S1C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "FERC",
+  "name_en": "Ferchem Misr Co. for Fertilizers & Chemicals",
+  "name_ar": "فيركيم مصر للاسمدة والكيماويات",
+  "isin": "EGS385S1C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "FIRE",
+  "name_en": "First Investment & Real Estate Development",
+  "name_ar": "الاولي للاستثمار والتنمية العقارية",
+  "isin": "EGS65AL1C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "FNAR",
+  "name_en": "Al Fanar Contracting Construction Trade Import & Export Co.",
+  "name_ar": "الفنار للمقاولات العمومية والإنشاءات والتجارة والاستيراد",
+  "isin": "EGS221U1C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "FTNS",
+  "name_en": "Fitness Prime",
+  "name_ar": "فتنس برايم للاندية الصحية",
+  "isin": "EGS774M1C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "FWRY",
+  "name_en": "Fawry For Banking Technology And Electronic Payment",
+  "name_ar": "فوري لتكنولوجيا البنوك والمدفوعات الالكترونية",
+  "isin": "EGS745L1C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GBCO",
+  "name_en": "GB Corp",
+  "name_ar": "جى بى كوربوريشن",
+  "isin": "EGS673T1C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GDWA",
+  "name_en": "Gadwa For Industrial Development",
+  "name_ar": "جدوى للتنمية الصناعية",
+  "isin": "EGS3JM11C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GEOS",
+  "name_en": "Geos for trading and contracting",
+  "name_ar": "جيوس للتجارة والمقاولات",
+  "isin": "EGS51LQ1C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GGCC",
+  "name_en": "Giza General Contracting & Real Estate Investment",
+  "name_ar": "الجيزةالعامة للمقاولات والاستثمارالعقارى",
+  "isin": "EGS21541C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GGRN",
+  "name_en": "Gogreen for Agricultural Investment and Development Company",
+  "name_ar": "جو جرين للاستثمار الزراعى والتنمية",
+  "isin": "EGS07DR1C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GIHD",
+  "name_en": "Gharbia Islamic Housing Development",
+  "name_ar": "الغربية الاسلامية للتنمية العمرانية",
+  "isin": "EGS65461C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GMCI",
+  "name_en": "GMC Group for Industrial Commercial & Financial Investments",
+  "name_ar": "مجموعة جى . أم . سى للاستثمارات الصناعية و التجارية المالية",
+  "isin": "EGS46051C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GOUR",
+  "name_en": "Gourmet Egypt.Com Foods",
+  "name_ar": "جورميه ايجيبت دوت كوم للاغذية",
+  "isin": "EGS540S1C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GPIM",
+  "name_en": "GPI For Urban Growth",
+  "name_ar": "جى بى اى للنمو العمرانى",
+  "isin": "EGS213S1C010",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GPPL",
+  "name_en": "Golden Pyramids Plaza",
+  "name_ar": "جولدن بيراميدز بلازا",
+  "isin": "EGS70342C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GRCA",
+  "name_en": "Grand Investment Capital",
+  "name_ar": "جراند انفستمنت القابضة للاستثمارات المالية",
+  "isin": "EGS69261C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GROV",
+  "name_en": "Grova Special Purpose Acquisition Company",
+  "name_ar": "جروفا ذات غرض الاستحواذ",
+  "isin": "EGS69921C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GSSC",
+  "name_en": "General Silos & Storage Co.",
+  "name_ar": "العامة للصوامع والتخزين",
+  "isin": "EGS30441C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GTEX",
+  "name_en": "G-TEX for Commercial and Industrial Investments S.A.E",
+  "name_ar": "جيتكس للاستثمارات التجارية والصناعية",
+  "isin": "EGS59U92C011",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GTHE",
+  "name_en": "Global Telecom Holding S.A.E.",
+  "name_ar": "جلوبال تيلكوم القابضة",
+  "isin": "EGS74081C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "GTWL",
+  "name_en": "Golden Textiles & Clothes Wool",
+  "name_ar": "جولدن تكس للاصواف",
+  "isin": "EGS32161C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "HALN",
+  "name_en": "MNT-Halan",
+  "name_ar": "إم إن تي تك القابضة للاستثمارات المالية – حالاً",
+  "isin": "EGS59231C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "HAVC",
+  "name_en": "Hassan Allam Investments and Venture Capital",
+  "name_ar": "حسن علام للاستثمار ورأس مال المخاطر",
+  "isin": "EGS69921C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "HBCO",
+  "name_en": "Heibco for Commercial Investments & Real Estate Development",
+  "name_ar": "هيبكو للاستثمارات التجارية والتنمية العقارية",
+  "isin": "EGS23OD1C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "HCFI",
+  "name_en": "The Holding Company for Financial Investment - Lakah Group",
+  "name_ar": "القابضه للاستثمارات الماليه - ل.ك.ح جروب",
+  "isin": "EGS69071C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "HDBK",
+  "name_en": "Housing & Development Bank",
+  "name_ar": "بنك التعمير والاسكان",
+  "isin": "EGS60301C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "HDST",
+  "name_en": "HEDGESTONE INVESTMENT",
+  "name_ar": "هيدجستون للاستثمار",
+  "isin": "EGS751G1C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "HELI",
+  "name_en": "Heliopolis Housing",
+  "name_ar": "مصر الجديدة للاسكان والتعمير",
+  "isin": "EGS65591C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "HRHO",
+  "name_en": "EFG Holding S.A.E.",
+  "name_ar": "مجموعة اي اف جي القابضة",
+  "isin": "EGS69101C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "IBCT",
+  "name_en": "International Business Corp. for Trading & Agencies",
+  "name_ar": "انترناشيونال بزنيس كوربوريشن للتجارة والتوكيلات التجارية",
+  "isin": "EGS550K1C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ICFC",
+  "name_en": "International Co. for Fertilizers & Chemicals",
+  "name_ar": "الدولية للأسمدة والكيماويات",
+  "isin": "EGS520D1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ICID",
+  "name_en": "International Company for Investment & Development",
+  "name_ar": "العالمية للاستثمار والتنمية",
+  "isin": "EGS67191C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ICLE",
+  "name_en": "International Co. for Leasing SAE",
+  "name_ar": "الدولية للتأجير التمويلي (إنكوليس)",
+  "isin": "EGS67001C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "IDRE",
+  "name_en": "Ismailia Development & Real Estate Co.",
+  "name_ar": "الاسماعيلية الجديدة للتطوير والتنمية العمرانية-شركة منقسمة",
+  "isin": "EGS214Q1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "IEEC",
+  "name_en": "Industrial & Engineering Enterprises Co.",
+  "name_ar": "المشروعات الصناعية والهندسية",
+  "isin": "EGS22171C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "IFAP",
+  "name_en": "International Agricultural Products",
+  "name_ar": "الدوليه للمحاصيل الزراعيه",
+  "isin": "EGS07061C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "INEG",
+  "name_en": "Integrated Engineering Group S.A.E",
+  "name_ar": "المجموعة المتكاملة للأعمال الهندسية",
+  "isin": "EGS3E3B1C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "INFI",
+  "name_en": "Ismailia National Food Industries",
+  "name_ar": "الاسماعيلية الوطنية للصناعات الغذائية (فوديكو)",
+  "isin": "EGS01041C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "IRAX",
+  "name_en": "El Ezz Aldekhela Steel-Alexandria",
+  "name_ar": "العز الدخيلة للصلب - الاسكندرية",
+  "isin": "EGS3D041C017",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "IRON",
+  "name_en": "Egyptian Iron & Steel",
+  "name_ar": "الحديد والصلب المصرية",
+  "isin": "EGS3D061C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ISMA",
+  "name_en": "Ismailia Misr Poultry",
+  "name_ar": "الاسماعيلية مصر للدواجن",
+  "isin": "EGS02021C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ISMQ",
+  "name_en": "Iron & Steel for Mines & Quarries",
+  "name_ar": "الحديد والصلب للمناجم والمحاجر",
+  "isin": "EGS102S1C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ISPH",
+  "name_en": "Ibnsina Pharma",
+  "name_ar": "ابن سينا فارما",
+  "isin": "EGS512O1C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "JUFO",
+  "name_en": "Juhayna Food Industries",
+  "name_ar": "جهينة للصناعات الغذائية",
+  "isin": "EGS30901C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "KABO",
+  "name_en": "El Nasr Clothing & Textiles Co.",
+  "name_ar": "النصر للملابس والمنسوجات - كابو",
+  "isin": "EGS33061C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "KASABF",
+  "name_en": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
+  "name_ar": "وثائق صندوق استثمار أودن للاستثمار في الاسهم المصرية -كسب",
+  "isin": "EGS696Z1C017",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "KNGC",
+  "name_en": "EL- Nasr Glass And Crystal",
+  "name_ar": "النصر لصناعة الزجاج والبللور",
+  "isin": "EGS3C6Q1C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "KORA",
+  "name_en": "KORRA",
+  "name_ar": "قرة لمشروعات الطاقة والاستثمار",
+  "isin": "EGS07911C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "KRDI",
+  "name_en": "Al Khair River for Development Agriculture Investment and Environmental Services",
+  "name_ar": "نهر الخير للتنمية والأستثمار الزراعى والخدمات البيئية",
+  "isin": "EGS02291C010",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "KWIN",
+  "name_en": "El Kahera El Watania Investment",
+  "name_ar": "القاهرة الوطنية للاستثمار والاوراق المالية",
+  "isin": "EGS69011C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "KZPC",
+  "name_en": "Kafr El Zayat Pesticides & Chemical Co.",
+  "name_ar": "كفر الزيات للمبيدات والكيماويات",
+  "isin": "EGS38411C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "LCSW",
+  "name_en": "Lecico Egypt SAE",
+  "name_ar": "ليسيكو مصر",
+  "isin": "EGS3C161C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "LKGP",
+  "name_en": "The Holding Company for Financial Investment - The Lakah Group",
+  "name_ar": "القابضه للاستثمارات الماليه - ل.ك.ح جروب",
+  "isin": "EGS69071C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "LUTS",
+  "name_en": "Lotus For Agricultural Investments And Development",
+  "name_ar": "لوتس للتنمية والاستثمار الزراعى",
+  "isin": "EGS07661C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MAAL",
+  "name_en": "Marseilla Al Masreia Al Khalegeya for Holding Investment",
+  "name_ar": "مرسيليا المصرية الخليجية للاستثمار العقارى",
+  "isin": "EGS739Z1C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MASR",
+  "name_en": "Madinet Masr for Housing & Development",
+  "name_ar": "مدينة مصر للاسكان والتعمير",
+  "isin": "EGS65571C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MATD",
+  "name_en": "Marsa Marsa Alam For Tourism Development",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "MBEG",
+  "name_en": "MB for Engineering & Contracting",
+  "name_ar": "أم بي للهندسةM.B",
+  "isin": "EGS221V1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MBSC",
+  "name_en": "Misr Beni Suef Cement Co. SAE",
+  "name_ar": "مصر بنى سويف للاسمنت",
+  "isin": "EGS3C371C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MCQE",
+  "name_en": "Misr Cement Co. (Qena)",
+  "name_ar": "مصر للاسمنت - قنا",
+  "isin": "EGS3C391C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MCRO",
+  "name_en": "Macro Group Pharmaceutical S.A.E.",
+  "name_ar": "ماكرو جروب للمستحضرات الطبية-ماكرو كابيتال",
+  "isin": "EGS7D971C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MEDP",
+  "name_en": "Medical Packaging Company",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "MEGM",
+  "name_en": "Middle East Glass Manufacturing SAE",
+  "name_ar": "الشرق الأوسط لصناعة الزجاج",
+  "isin": "EGS3C001C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MENA",
+  "name_en": "Mena Touristic & Real Estate Investment",
+  "name_ar": "مينا للاستثمار السياحي والعقاري",
+  "isin": "EGS65441C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MEPA",
+  "name_en": "Medical Packaging Company",
+  "name_ar": "العبوات الطبية",
+  "isin": "EGS3C4L1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MFPC",
+  "name_en": "Misr Fertilizers Production Company MOPCO",
+  "name_ar": "مصر لإنتاج الأسمدة - موبكو",
+  "isin": "EGS39061C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MFSC",
+  "name_en": "Misr Duty Free Shops Co.",
+  "name_ar": "مصر للاسواق الحرة",
+  "isin": "EGS53051C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MHOT",
+  "name_en": "Misr Hotels Co.",
+  "name_ar": "مصر للفنادق",
+  "isin": "EGS70081C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MICH",
+  "name_en": "Misr Chemical Industries Ltd.",
+  "name_ar": "مصر لصناعة الكيماويات",
+  "isin": "EGS38211C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MILS",
+  "name_en": "North Cairo Mills Co.",
+  "name_ar": "مطاحن ومخابز شمال القاهرة",
+  "isin": "EGS30361C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MIPH",
+  "name_en": "Minapharm Pharmaceuticals",
+  "name_ar": "مينا فارم للأدوية و الصناعات الكيماوية",
+  "isin": "EGS380G1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MISR",
+  "name_en": "MISR Intercontinental for Granite & Marble",
+  "name_ar": "(مصر انتركوننتال لصناعة الجرانيت والرخام (ايجى ستون",
+  "isin": "EGS3C4P1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MITR",
+  "name_en": "Misr Travel&Touris Egp6",
+  "name_ar": "مصر للسياحة",
+  "isin": "EGS79031C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MKIT",
+  "name_en": "Misr Kuwait Investment & Trading Co.",
+  "name_ar": "المصرية الكويتية للأستثمار والتجارة",
+  "isin": "EGS659O1C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MLIC",
+  "name_en": "Misr Life Insurance",
+  "name_ar": "مصر لتأمينات الحياة",
+  "isin": "EGS632D1C010",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MMAT",
+  "name_en": "Marsa Marsa Alam for Tourism Development",
+  "name_ar": "مرسى مرسى علم للتنمية السياحية",
+  "isin": "EGS70P91C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MMHC",
+  "name_en": "El Mamoura Company For Construction & Tourism Development",
+  "name_ar": "المعمورة للتعمير والتنمية السياحية",
+  "isin": "EGS651F1C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MOED",
+  "name_en": "Egyptian Modern Education Systems",
+  "name_ar": "المصرية لنظم التعليم الحديثة",
+  "isin": "EGS729F1C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MOIL",
+  "name_en": "Maridive & Oil Services SAE",
+  "name_ar": "الخدمات الملاحية والبترولية - ماريديف",
+  "isin": "EGS44012C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MOIN",
+  "name_en": "Mohandes Insurance Co.",
+  "name_ar": "المهندس للتأمين",
+  "isin": "EGS63041C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MOSC",
+  "name_en": "Misr Oils & Soap Co.",
+  "name_ar": "مصر للزيوت و الصابون",
+  "isin": "EGS38421C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MPCI",
+  "name_en": "Memphis Pharmaceutical & Chemical Industries",
+  "name_ar": "ممفيس للادوية والصناعات الكيماوية",
+  "isin": "EGS38351C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MPCO",
+  "name_en": "Mansourah Poultry Co.",
+  "name_ar": "المنصورة للدواجن",
+  "isin": "EGS02091C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MPRC",
+  "name_en": "Egyptian Media Production City",
+  "name_ar": "المصريه لمدينة الانتاج الاعلامى",
+  "isin": "EGS78021C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "MTIE",
+  "name_en": "MM Group for Industry & International Trade",
+  "name_ar": "ام.ام جروب للصناعة والتجارة العالمية",
+  "isin": "EGS75011C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NAHO",
+  "name_en": "Naeem Holding Co.",
+  "name_ar": "النعيم القابضة للاستثمارات",
+  "isin": "EGS69182C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NAMI",
+  "name_en": "National Asset Management And Investment",
+  "name_ar": "الشركة القومية لإدارة الأصول والاستثمار",
+  "isin": "EGS73M81C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NAPR",
+  "name_en": "National Printing",
+  "name_ar": "الوطنية للطباعة",
+  "isin": "EGS370O1C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NARE",
+  "name_en": "Naeem Real Estate Holding Group",
+  "name_ar": "مجموعة النعيم العقارية القابضة",
+  "isin": "EGS69191C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NBCC",
+  "name_en": "ALNASR For Building And Construction Company",
+  "name_ar": "النصر للمباني والإنشاءات – إيجيكو",
+  "isin": "EGS220N1C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NBKE",
+  "name_en": "National Bank of Kuwait - Egypt",
+  "name_ar": "بنك الكويت الوطنى - مصر",
+  "isin": "EGS60171C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NCCW",
+  "name_en": "Nasr Co. for Civil Works",
+  "name_ar": "شركة النصر للأعمال المدنية",
+  "isin": "EGS23111C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NCGC",
+  "name_en": "Nile Cotton Ginning",
+  "name_ar": "النيل لحليج الاقطان",
+  "isin": "EGS32131C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NDRL",
+  "name_en": "National Drilling Co.",
+  "name_ar": "الحفر الوطنية",
+  "isin": "EGS735N2C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NEDA",
+  "name_en": "Northern Upper Egypt Development & Agricultural Production",
+  "name_ar": "شمال الصعيد للتنمية والانتاج الزراعى (نيوداب)",
+  "isin": "EGS52041C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NFCI",
+  "name_en": "ELNASR Co For Fertilizers And Chemical Industries",
+  "name_ar": "النصر للاسمدة والصناعات الكيماوية",
+  "isin": "EGS5ACC1C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NHPS",
+  "name_en": "National Housing for Professional Syndicates",
+  "name_ar": "الوطنية للاسكان للنقابات المهنية",
+  "isin": "EGS65131C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NINH",
+  "name_en": "Nozha International Hospital",
+  "name_ar": "مستشفى النزهه الدولي",
+  "isin": "EGS72011C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NIPH",
+  "name_en": "El-Nile Co. for Pharmaceuticals & Chemical Industries",
+  "name_ar": "النيل للادوية والصناعات الكيماوية - النيل",
+  "isin": "EGS38331C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NIRE",
+  "name_en": "National Investment & Reconstruction",
+  "name_ar": "الاهلية للاستثمار والتعمير - نيركو",
+  "isin": "EGS65101C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "NMIN",
+  "name_en": "El Nasr Mining Co Egp10",
+  "name_ar": "النصر للتعدين",
+  "isin": "EGS14041C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "OBRI",
+  "name_en": "El Obour Real Estate Investment",
+  "name_ar": "العبور للاستثمار العقارى",
+  "isin": "EGS65551C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "OCAP",
+  "name_en": "OG Capital For Investments SPAC",
+  "name_ar": "او جى كابيتال للاستثمارات ذات غرض اللاستحواذ",
+  "isin": "EGS699Z1C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "OCDI",
+  "name_en": "Six of October Development & Investment (SODIC)",
+  "name_ar": "السادس من اكتوبر للتنميه والاستثمار- سوديك",
+  "isin": "EGS65851C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "OCPH",
+  "name_en": "October Pharma Co.",
+  "name_ar": "اكتوبر فارما",
+  "isin": "EGS380R1C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ODIN",
+  "name_en": "ODIN Investments",
+  "name_ar": "اودن للاستثمارات المالية",
+  "isin": "EGS67181C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "OFH",
+  "name_en": "O B Financial Holding",
+  "name_ar": "او بي المالية القابضة",
+  "isin": "EGS696S1C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "OIH",
+  "name_en": "Orascom Investment Holding SAE",
+  "name_ar": "اوراسكوم للاستثمار القابضه",
+  "isin": "EGS693V1C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "OLFI",
+  "name_en": "Obour Land for Food Industries",
+  "name_ar": "عبور لاند للصناعات الغذائية",
+  "isin": "EGS30AL1C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ORAS",
+  "name_en": "Orascom Construction Plc",
+  "name_ar": "اوراسكوم كونستراكشون بي ال سي",
+  "isin": "EGS95001C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ORHD",
+  "name_en": "Orascom Development Egypt (S.A.E)",
+  "name_ar": "اوراسكوم للتنمية مصر",
+  "isin": "EGS70321C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ORMT",
+  "name_en": "Orascom Investment Holding",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "ORWE",
+  "name_en": "Oriental Weavers Carpet",
+  "name_ar": "النساجون الشرقيون للسجاد",
+  "isin": "EGS33041C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PACH",
+  "name_en": "Paints & Chemical Industries Co.",
+  "name_ar": "البويات والصناعات الكيماوية - باكين",
+  "isin": "EGS38311C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PHAR",
+  "name_en": "Egyptian International Pharmaceutical Industries Co.",
+  "name_ar": "المصرية الدولية للصناعات الدوائية - ايبيكو",
+  "isin": "EGS38081C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PHDC",
+  "name_en": "Palm Hills Development Co.",
+  "name_ar": "بالم هيلز للتعمير",
+  "isin": "EGS655L1C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PHGC",
+  "name_en": "Premium Healthcare Group",
+  "name_ar": "بريميم هيلثكير جروب",
+  "isin": "EGS72XL1C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PHTV",
+  "name_en": "Pyramisa Hotels",
+  "name_ar": "بيراميزا للفنادق والقرى السياحية - بيراميزا",
+  "isin": "EGS70331C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PIOH",
+  "name_en": "Pioneers Holding",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "PMSC",
+  "name_en": "Petroleum Marine Services Company",
+  "name_ar": "خدمات البترول البحرية",
+  "isin": "EGS3J7D2C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "POCO",
+  "name_en": "Port Said Container And Cargo Handling",
+  "name_ar": "بورسعيد لتداول الحاويات والبضائع",
+  "isin": "EGS42101C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "POUL",
+  "name_en": "Cairo Poultry Co.",
+  "name_ar": "القاهرة للدواجن",
+  "isin": "EGS02051C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PRCL",
+  "name_en": "General Co. for Ceramic & Porcelain Products",
+  "name_ar": "العامة لمنتجات الخزف والصيني",
+  "isin": "EGS3C111C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PRDC",
+  "name_en": "Pioneers Properties for Urban Development",
+  "name_ar": "بايونيرز بروبرتيز للتنمية العمرانية بي ار اي جروب",
+  "isin": "EGS21FW1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "PRMH",
+  "name_en": "Prime Holding",
+  "name_ar": "برايم القابضة للاستثمارات المالية",
+  "isin": "EGS691A1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "QNBA",
+  "name_en": "Qatar National Bank",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "QNBE",
+  "name_en": "Qatar National Bank",
+  "name_ar": "بنك قطر الوطني",
+  "isin": "EGS60081C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RACC",
+  "name_en": "Raya Contact Center",
+  "name_ar": "راية لخدمات مراكز الاتصالات",
+  "isin": "EGS74191C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RAKT",
+  "name_en": "Rakta Paper Manufacturing",
+  "name_ar": "العامة لصناعة الورق - راكتا",
+  "isin": "EGS36021C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RAYA",
+  "name_en": "Raya Holding for Financial Investments SAE",
+  "name_ar": "راية القابضة للأستثمارات المالية",
+  "isin": "EGS690C1C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RKAZ",
+  "name_en": "REKAZ Financial Holding",
+  "name_ar": "ركاز القابضة للاستثمارات المالية",
+  "isin": "EGS521T1C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RMDA",
+  "name_en": "Tenth of Ramadan Pharmaceutical Industries & Diagnostic-Rameda",
+  "name_ar": "العاشر من رمضان للصناعات الدوائية والمستحضرات تشخيصية-راميدا",
+  "isin": "EGS381B1C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RMTV",
+  "name_en": "Rowad Misr Tourism Investment",
+  "name_ar": "رواد مصر",
+  "isin": "EGS70131C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ROTO",
+  "name_en": "Rowad Tourism (Al Rowad) Co",
+  "name_ar": "رواد السياحة - الرواد",
+  "isin": "EGS70281C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RREI",
+  "name_en": "Arab Real Estate Investment Co.",
+  "name_ar": "الاستثمار العقاري العربي - اليكو",
+  "isin": "EGS65011C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RTVC",
+  "name_en": "Remco for Touristic Villages Construction",
+  "name_ar": "رمكو لانشاء القرى السياحيه",
+  "isin": "EGS70271C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "RUBX",
+  "name_en": "Rubex International for Plastic & Acrylic Manufacturing",
+  "name_ar": "روبكس العالميه لتصنيع البلاستيك والاكريلك",
+  "isin": "EGS3A221C018",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SAIB",
+  "name_en": "Societe Arabe Internationale de Banque",
+  "name_ar": "بنك الشركة المصرفية العربية الدولية- شركة مساهمة مصرية",
+  "isin": "EGS60142C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SAUD",
+  "name_en": "Al Baraka Bank Egypt",
+  "name_ar": "بنك البركة مصر",
+  "isin": "EGS60101C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SCEM",
+  "name_en": "Sinai Cement Co.",
+  "name_ar": "اسمنت سيناء",
+  "isin": "EGS3C401C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SCFM",
+  "name_en": "South Cairo & Giza Mills & Bakeries",
+  "name_ar": "مطاحن ومخابز جنوب القاهرة والجيزة",
+  "isin": "EGS30411C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SCTS",
+  "name_en": "Sues Canal Co. for Technology Settling",
+  "name_ar": "قناة السويس لتوطين التكنولوجيا",
+  "isin": "EGS740C1C010",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SDTI",
+  "name_en": "Sharm Dreams Co. for Tourism Investment",
+  "name_ar": "شارم دريمز للاستثمار السياحى",
+  "isin": "EGS70571C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SEIG",
+  "name_en": "Saudi Egyptian Investment & Finance Co. SAE",
+  "name_ar": "السعودية المصرية للاستثمار والتمويل",
+  "isin": "EGS67031C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SEIGA",
+  "name_en": "Saudi Egyptian Investment & Finance $",
+  "name_ar": "السعودية المصرية للاستثمار والتمويل",
+  "isin": "",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "SIDC",
+  "name_en": "Chemical Industries Development - CID",
+  "name_ar": "تنمية الصناعات الكيماوية - سيد",
+  "isin": "EGS38361C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "SIEG",
+  "name_en": "Egyptian Company for Pipes and Cement Products -Siegwart",
+  "name_ar": "الشركة المصرية للمواسير والمنتجات الاسمنتية سيجوار",
+  "isin": "EGS3C9X1C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SIMO",
+  "name_en": "Paper Middle East (Simo)",
+  "name_ar": "الورق للشرق الاوسط - سيمو",
+  "isin": "EGS36091C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "SINA",
+  "name_en": "Sinai Manganese Company",
+  "name_ar": "سيناء للمنجنيز",
+  "isin": "EGS103V1C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SIPC",
+  "name_en": "Sabaa International Company for Pharmaceutial and Chemical Industry",
+  "name_ar": "سبأ الدولية للأدوية والصناعات الكيماوية",
+  "isin": "EGS382M1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SKPC",
+  "name_en": "Sidi Kerir Petrochemicals",
+  "name_ar": "سيدى كرير للبتروكيماويات - سيدبك",
+  "isin": "EGS380S1C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SLAR",
+  "name_en": "SOLARSOL For Energy",
+  "name_ar": "سولار سول للطاقة",
+  "isin": "EGS72L31C011",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SMFR",
+  "name_en": "Samad Misr-EGYFERT",
+  "name_ar": "سماد مصر (ايجيفرت)",
+  "isin": "EGS51191C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SMPP",
+  "name_en": "Modern Shorouk Printing & Packaging",
+  "name_ar": "الشروق الحديثة للطباعة و التغليف",
+  "isin": "EGS3A0A1C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SNFC",
+  "name_en": "Sharkia National Food",
+  "name_ar": "الشرقية الوطنية للامن الغذائي",
+  "isin": "EGS30291C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SNFI",
+  "name_en": "Souhag National Food Industries",
+  "name_ar": "سوهاج الوطنية للصناعات الغذائية",
+  "isin": "EGS30301C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SPHT",
+  "name_en": "El Shams Pyramids Co. for Hotels & Touristic Projects SAE",
+  "name_ar": "الشمس بيراميدز للفنادق والمنشأت السياحية",
+  "isin": "EGS70H02C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SPIN",
+  "name_en": "Alexandria Spinning & Weaving",
+  "name_ar": "الاسكندرية للغزل والنسيج (سبينالكس)",
+  "isin": "EGS32041C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SPMD",
+  "name_en": "Speed Medical SAE",
+  "name_ar": "سبيد ميديكال",
+  "isin": "EGS73BR1C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SPRK",
+  "name_en": "Spark For Acquisition - SPAC",
+  "name_ar": "سبارك ذات غرض الاستحواذ",
+  "isin": "EGS69AC1C017",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SRWA",
+  "name_en": "Sarwa Capital Holding",
+  "name_ar": "",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "stocksummer"
+ },
+ {
+  "ticker": "SUCE",
+  "name_en": "Suez Cement Co.",
+  "name_ar": "السويس للاسمنت",
+  "isin": "EGS3C181C012",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SUGR",
+  "name_en": "Delta Sugar",
+  "name_ar": "الدلتا للسكر",
+  "isin": "EGS30201C015",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SVCE",
+  "name_en": "South Valley Cement Co.",
+  "name_ar": "جنوب الوادى للاسمنت",
+  "isin": "EGS3C351C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "SWDY",
+  "name_en": "El Sewedy Electric Company",
+  "name_ar": "السويدى اليكتريك",
+  "isin": "EGS3G0Z1C014",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TALM",
+  "name_en": "Taaleem Management Services S.A.E",
+  "name_ar": "Taaleem Management Services تعليم لخدمات الإدارة",
+  "isin": "EGS597R1C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TANM",
+  "name_en": "Tanmiya for Real Estate Investment",
+  "name_ar": "تنمية للاستثمار العقاري",
+  "isin": "EGS21EB1C011",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TAQA",
+  "name_en": "TAQA Arabia",
+  "name_ar": "طاقة عربية",
+  "isin": "EGS490S1C014",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TMGH",
+  "name_en": "Talaat Moustafa Group Holding",
+  "name_ar": "مجموعة طلعت مصطفى القابضة",
+  "isin": "EGS691S1C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TORA",
+  "name_en": "Tourah Cement Co",
+  "name_ar": "اسمنت بورتلاند طرة المصرية",
+  "isin": "EGS3C311C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TOUR",
+  "name_en": "Tourism Urbanization",
+  "name_ar": "التعمير السياحي",
+  "isin": "EGS65021C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TRTO",
+  "name_en": "TransOceans Tours",
+  "name_ar": "عبر المحيطات للسياحه",
+  "isin": "EGS79072C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TWSA",
+  "name_en": "Tawasoa Factoring",
+  "name_ar": "توسع للتخصيم",
+  "isin": "EGS7D231C010",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "TYCN",
+  "name_en": "Tycoon Holding Company For Financial Investments",
+  "name_ar": "تايكون انفستمنتس هولدنج",
+  "isin": "EGS67331C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "UASG",
+  "name_en": "United Arab Shipping",
+  "name_ar": "العربية المتحدة للشحن والتفريغ",
+  "isin": "",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "analyzerpro"
+ },
+ {
+  "ticker": "UBEE",
+  "name_en": "United Bank SAE",
+  "name_ar": "المصرف المتحد",
+  "isin": "EGS600M1C017",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "UEFM",
+  "name_en": "Upper Egypt Flour Mills Co.",
+  "name_ar": "مطاحن مصر العليا",
+  "isin": "EGS30451C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "UEGC",
+  "name_en": "El-Saeed Contracting & Real Estate Investment Co. SCCD",
+  "name_ar": "الصعيد العامة للمقاولات والاستثمار العقاري SCCD",
+  "isin": "EGS21531C016",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "UNIP",
+  "name_en": "Universal Co. for Paper & Packaging Materials-Unipack",
+  "name_ar": "يونيفرسال لصناعة مواد التعبئة و التغليف و الورق - يونيباك",
+  "isin": "EGS38161C013",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "UNIT",
+  "name_en": "United Housing Construction SA",
+  "name_ar": "المتحدة للاسكان والتعمير",
+  "isin": "EGS65061C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "UPMS",
+  "name_en": "Union Pharmacist Company For Medical Services And Investment",
+  "name_ar": "الاتحاد الصيدلي للخدمات الطبية والاستثمار",
+  "isin": "EGS3I1D1C015",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "UTOP",
+  "name_en": "Utopia Real Estate Investment & Tourism SAE",
+  "name_ar": "يوتوبيا للاستثمار العقارى والسياحى",
+  "isin": "EGS655Y1C017",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "VALU",
+  "name_en": "U Consumer Finance S.A.E",
+  "name_ar": "يو للتمويل الاستهلاكى",
+  "isin": "EGS505Z1C018",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "VERT",
+  "name_en": "Vertika for Industry & Trade",
+  "name_ar": "فرتيكا للصناعة و التجارة",
+  "isin": "EGS74801C019",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "VLMR",
+  "name_en": "Valmore Holding",
+  "name_ar": "فالمور القابضة للاستثمار",
+  "isin": "EGS69082C013",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "VLMRA",
+  "name_en": "Valmore Holding",
+  "name_ar": "فالمور القابضة للاستثماربالجنية",
+  "isin": "EGS69081C023",
+  "yahoo_daily": false,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "WATP",
+  "name_en": "Modern Co. for Water Proofing",
+  "name_ar": "(لحديثة للمواد العازلة-مودرن (بيتومود",
+  "isin": "EGS3J041C011",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "WCDF",
+  "name_en": "Middle & West Delta Flour Mills Co.",
+  "name_ar": "مطاحن وسط وغرب الدلتا",
+  "isin": "EGS30421C019",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "WKOL",
+  "name_en": "Wadi Kom Ombo Land Reclamation",
+  "name_ar": "وادي كوم امبو لاستصلاح الاراضي",
+  "isin": "EGS01071C017",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "YAYT",
+  "name_en": "Spring & Transportation Needs Manufacturing Co.",
+  "name_ar": "شركة صناعة اليايات ومهمات وسائل النقل",
+  "isin": "EGS3E7F1C016",
+  "yahoo_daily": false,
+  "yahoo_intraday": false,
+  "yahoo_1m": false,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ZEOT",
+  "name_en": "Extracted Oils & Derivatives Co.",
+  "name_ar": "الزيوت المستخلصة ومنتجاتها",
+  "isin": "EGS38251C012",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ },
+ {
+  "ticker": "ZMID",
+  "name_en": "Zahraa Maadi Investment & Development",
+  "name_ar": "زهراء المعادي للاستثمار والتعمير",
+  "isin": "EGS21171C011",
+  "yahoo_daily": true,
+  "yahoo_intraday": true,
+  "yahoo_1m": true,
+  "source": "tradingview"
+ }
+]
