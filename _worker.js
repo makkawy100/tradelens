@@ -635,10 +635,10 @@ async function handleChart(request, url, ctx) {
       parsed = await fetchYahooChart(isinYahoo, interval, range);
     } else {
       parsed = await fetchYahooChart(tickerYahoo, interval, range);
-      const needsDailyFallback = (interval === '1d' || interval === '1wk') && (
+      const isBrokenDaily = (interval === '1d' || interval === '1wk') && (
         parsed.bars.length <= 2 || (isEgxStock && isFrozenCloseSeries(parsed.bars, 20))
       );
-      if (needsDailyFallback && (isinYahoo || rawSym.startsWith('^'))) {
+      if (isBrokenDaily && (isinYahoo || rawSym.startsWith('^'))) {
         const hourlySym = isinYahoo || rawSym;
         const hourly = await fetchYahooChart(hourlySym, '60m', isinYahoo ? '1y' : '3mo');
         if (hourly.bars.length > 0) {
@@ -648,6 +648,26 @@ async function handleChart(request, url, ctx) {
             symbol: hourlySym,
           };
           usedSymbol = hourlySym;
+          rebuiltDaily = true;
+        }
+      } else if (isEgxStock && (interval === '1d' || interval === '1wk') && isinYahoo) {
+        // {TICKER}.CA daily lags behind today's session; merge fresh {ISIN}.CA 60m bars
+        const hourly = await fetchYahooChart(isinYahoo, '60m', '5d');
+        if (hourly.bars.length > 0) {
+          const freshDays = aggregateHourlyToDaily(hourly.bars);
+          const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
+          const byDay = new Map();
+          for (const b of parsed.bars) {
+            byDay.set(dayFmt.format(new Date(b.time * 1000)), b);
+          }
+          for (const fb of freshDays) {
+            const key = dayFmt.format(new Date(fb.time * 1000));
+            const existing = byDay.get(key);
+            if (!existing || fb.time >= existing.time) {
+              byDay.set(key, fb);
+            }
+          }
+          parsed.bars = Array.from(byDay.values()).sort((a, b) => a.time - b.time);
           rebuiltDaily = true;
         }
       }

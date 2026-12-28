@@ -1341,6 +1341,108 @@
     });
   }
 
+  function formatNowCairo() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: CAIRO_TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).formatToParts(new Date());
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+      return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  async function overlayLiveData() {
+    if (typeof window.fetch !== "function" || !isObj(DATA)) return;
+    const quotes = Array.isArray(DATA.quotes) ? DATA.quotes : [];
+    const symbols = quotes.map((q) => q && q.symbol).filter(Boolean);
+    if (!symbols.length) return;
+
+    // 1. Batch-fetch live TradingView Egypt quotes via /api/prices (25 per batch)
+    const chunks = [];
+    for (let i = 0; i < symbols.length; i += 25) {
+      chunks.push(symbols.slice(i, i + 25));
+    }
+    let updatedCount = 0;
+    try {
+      const results = await Promise.all(
+        chunks.map((chunk) =>
+          window.fetch(`/api/prices?symbols=${encodeURIComponent(chunk.join(","))}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+        )
+      );
+      const liveMap = new Map();
+      for (const res of results) {
+        const list = res && Array.isArray(res.prices) ? res.prices : res && isObj(res.prices) ? Object.values(res.prices) : [];
+        for (const item of list) {
+          if (item && item.symbol && isFiniteNum(item.price)) {
+            liveMap.set(String(item.symbol).toUpperCase(), item);
+          }
+        }
+      }
+      for (const q of quotes) {
+        const hit = liveMap.get(String(q.symbol).toUpperCase());
+        if (!hit) continue;
+        q.last_close = Number(hit.price);
+        if (isFiniteNum(hit.changePct)) q.change_pct = Number(hit.changePct);
+        q.price_source = "tradingview";
+        updatedCount += 1;
+      }
+    } catch (_err) {
+      // keep snapshot data gracefully
+    }
+
+    // 2. Fetch live daily bars (merged with {ISIN}.CA 60m) for the active chart symbol
+    try {
+      const symRes = await window.fetch("../data/egx_symbols_unified.json", { cache: "no-store" });
+      const symJson = symRes.ok ? await symRes.json() : null;
+      const isinMap = new Map();
+      if (symJson && Array.isArray(symJson.symbols)) {
+        for (const s of symJson.symbols) {
+          if (s && s.ticker && s.isin) isinMap.set(String(s.ticker).toUpperCase(), String(s.isin).toUpperCase());
+        }
+      }
+      const activeSym = state.symbol || (quotes[0] && quotes[0].symbol) || "COMI";
+      const qs = new URLSearchParams({ symbol: activeSym, interval: "1d", type: "egx_stock" });
+      if (isinMap.has(activeSym)) qs.set("isin", isinMap.get(activeSym));
+      const chartRes = await window.fetch(`/api/chart?${qs.toString()}`);
+      if (chartRes.ok) {
+        const cj = await chartRes.json();
+        if (cj && Array.isArray(cj.bars) && cj.bars.length) {
+          if (!isObj(DATA.charts)) DATA.charts = {};
+          const existing = isObj(DATA.charts[activeSym]) ? DATA.charts[activeSym] : {};
+          DATA.charts[activeSym] = { ...existing, bars: cj.bars, source: "yahoo+isin" };
+          const lastBar = cj.bars[cj.bars.length - 1];
+          const dtLabel = cairoFmt.formatFull(lastBar.time);
+          if (isObj(DATA.freshness) && dtLabel) {
+            DATA.freshness.bar_time_label = dtLabel;
+            DATA.freshness.bar_age_minutes = Math.max(0, Math.round((Date.now() / 1000 - lastBar.time) / 60));
+          }
+          const aq = quotes.find((x) => x.symbol === activeSym);
+          if (aq && dtLabel) aq.bar_time_label = dtLabel;
+          updatedCount += 1;
+        }
+      }
+    } catch (_err) {
+      // keep snapshot chart gracefully
+    }
+
+    if (updatedCount > 0) {
+      const genEl = document.getElementById("generated-at");
+      const nowLabel = formatNowCairo();
+      if (genEl && nowLabel) genEl.textContent = nowLabel;
+      renderAll();
+    }
+  }
+
   function loadDataAndBoot() {
     bindThemeToggle();
     maybeShowBackLink();
@@ -1350,6 +1452,7 @@
       DATA = window.__DATA__;
       hideError();
       renderAll();
+      overlayLiveData();
       return;
     }
 
@@ -1371,6 +1474,7 @@
         DATA = json;
         hideError();
         renderAll();
+        overlayLiveData();
       })
       .catch(() => {
         DATA = {};
