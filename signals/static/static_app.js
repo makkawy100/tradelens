@@ -258,45 +258,10 @@
 
   const cairoFmt = createCairoFormatters();
 
-  function computeLiveEgxMarket() {
-    try {
-      const now = new Date();
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: CAIRO_TZ,
-        weekday: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).formatToParts(now);
-      const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
-      const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-      const dow = dayMap[get("weekday")];
-      const hour = Number(get("hour")) % 24;
-      const minute = Number(get("minute"));
-      const mins = hour * 60 + minute;
-      const isTradingDay = dow >= 0 && dow <= 4; // Sun-Thu
-      const isOpen = isTradingDay && mins >= 600 && mins < 870; // 10:00 - 14:30 Cairo
-      if (isOpen) {
-        return { is_open: true, label: "السوق مفتوح", detail: "يغلق 14:30 بتوقيت القاهرة" };
-      }
-      const nextNames = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-      let nextDow = dow;
-      if (isTradingDay && mins < 600) {
-        nextDow = dow;
-      } else {
-        nextDow = (dow + 1) % 7;
-        while (nextDow === 5 || nextDow === 6) nextDow = (nextDow + 1) % 7;
-      }
-      return { is_open: false, label: "السوق مقفول", detail: `يفتح ${nextNames[nextDow]} 10:00 بتوقيت القاهرة` };
-    } catch (_err) {
-      return isObj(DATA.market) ? DATA.market : { is_open: false, label: "حالة السوق غير متاحة", detail: "" };
-    }
-  }
-
   function renderStatus() {
     const pills = document.getElementById("status-pills");
     clearNode(pills);
-    const market = computeLiveEgxMarket();
+    const market = isObj(DATA.market) ? DATA.market : {};
     const sources = isObj(DATA.sources) ? DATA.sources : {};
     const daily = isObj(sources.daily) ? sources.daily : {};
     const intraday = isObj(sources.intraday) ? sources.intraday : {};
@@ -797,12 +762,10 @@
       }
       const time = Number(b.time);
       const open = Number(b.open);
-      const rawHigh = Number(b.high);
-      const rawLow = Number(b.low);
+      const high = Number(b.high);
+      const low = Number(b.low);
       const close = Number(b.close);
-      if (close <= 0) continue;
-      const high = Math.max(open, rawHigh, rawLow, close);
-      const low = Math.min(open, rawHigh, rawLow, close);
+      if (high < low || close <= 0) continue;
       const volume = isFiniteNum(b.volume) && Number(b.volume) >= 0 ? Number(b.volume) : null;
       byTime.set(time, { time, open, high, low, close, volume });
     }
@@ -849,13 +812,12 @@
     const initialRightOffset = window.innerWidth <= 640 ? 12 : 4;
     state.lastRightOffset = initialRightOffset;
     state.lastChartWidth = width;
-    const pal = getChartPalette();
     const chart = window.LightweightCharts.createChart(container, {
-      layout: { background: { color: pal.bg }, textColor: pal.text },
-      grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
-      rightPriceScale: { borderColor: pal.border },
+      layout: { background: { color: "#121a24" }, textColor: "#8fa3b8" },
+      grid: { vertLines: { color: "#1b2733" }, horzLines: { color: "#1b2733" } },
+      rightPriceScale: { borderColor: "#22303f" },
       timeScale: {
-        borderColor: pal.border,
+        borderColor: "#22303f",
         timeVisible: state.isIntraday,
         secondsVisible: false,
         fixLeftEdge: true,
@@ -881,25 +843,25 @@
     });
 
     state.candle = chart.addCandlestickSeries({
-      upColor: pal.up,
-      downColor: pal.down,
-      borderUpColor: pal.up,
-      borderDownColor: pal.down,
-      wickUpColor: pal.up,
-      wickDownColor: pal.down,
+      upColor: "#2fbf71",
+      downColor: "#e5484d",
+      borderUpColor: "#2fbf71",
+      borderDownColor: "#e5484d",
+      wickUpColor: "#2fbf71",
+      wickDownColor: "#e5484d",
     });
     state.candle.priceScale().applyOptions({
       scaleMargins: { top: 0.08, bottom: 0.24 },
     });
 
     state.ema20 = chart.addLineSeries({
-      color: pal.accent,
+      color: "#4a9eff",
       lineWidth: 2,
       priceLineVisible: false,
       lastValueVisible: false,
     });
     state.ema50 = chart.addLineSeries({
-      color: pal.warn,
+      color: "#f5a524",
       lineWidth: 2,
       priceLineVisible: false,
       lastValueVisible: false,
@@ -1259,262 +1221,7 @@
     drawChart();
   }
 
-  const THEME_STORAGE_KEY = "portfolio_theme";
-
-  function getActiveTheme() {
-    try {
-      return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
-    } catch (_err) {
-      return "dark";
-    }
-  }
-
-  function getChartPalette() {
-    const isLight = getActiveTheme() === "light";
-    if (isLight) {
-      return {
-        bg: "#ffffff",
-        text: "#4f5968",
-        grid: "rgba(17, 22, 31, 0.06)",
-        border: "#e1e6ee",
-        up: "#059669",
-        down: "#dc2626",
-        accent: "#059669",
-        warn: "#d97706",
-      };
-    }
-    return {
-      bg: "#12151b",
-      text: "#9aa3b2",
-      grid: "rgba(255, 255, 255, 0.05)",
-      border: "#222834",
-      up: "#00d97e",
-      down: "#ff5457",
-      accent: "#00d97e",
-      warn: "#ffb800",
-    };
-  }
-
-  function applyTheme(next) {
-    const valid = next === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", valid);
-    const metaScheme = document.querySelector('meta[name="color-scheme"]');
-    if (metaScheme) metaScheme.setAttribute("content", valid);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, valid);
-    } catch (_err) {
-      // ignore storage errors
-    }
-    const btn = document.getElementById("themeToggle");
-    if (btn) {
-      btn.textContent = valid === "dark" ? "☀️ المظهر الفاتح" : "🌙 المظهر الداكن";
-    }
-    if (state.chart) {
-      const pal = getChartPalette();
-      state.chart.applyOptions({
-        layout: { background: { color: pal.bg }, textColor: pal.text },
-        grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
-        rightPriceScale: { borderColor: pal.border },
-        timeScale: { borderColor: pal.border },
-      });
-      if (state.candle) {
-        state.candle.applyOptions({
-          upColor: pal.up,
-          downColor: pal.down,
-          borderUpColor: pal.up,
-          borderDownColor: pal.down,
-          wickUpColor: pal.up,
-          wickDownColor: pal.down,
-        });
-      }
-      if (state.ema20) state.ema20.applyOptions({ color: pal.accent });
-      if (state.ema50) state.ema50.applyOptions({ color: pal.warn });
-    }
-  }
-
-  function bindThemeToggle() {
-    applyTheme(getActiveTheme());
-    const btn = document.getElementById("themeToggle");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      applyTheme(getActiveTheme() === "dark" ? "light" : "dark");
-    });
-  }
-
-  function formatNowCairo() {
-    try {
-      const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: CAIRO_TZ,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).formatToParts(new Date());
-      const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
-      return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
-    } catch (_e) {
-      return "";
-    }
-  }
-
-  function computeLiveEma(bars, period) {
-    if (!bars.length) return null;
-    const k = 2 / (period + 1);
-    let ema = Number(bars[0].close);
-    for (let i = 1; i < bars.length; i++) {
-      ema = Number(bars[i].close) * k + ema * (1 - k);
-    }
-    return bars.length >= period ? ema : null;
-  }
-
-  function computeLiveRsi(bars, period) {
-    if (bars.length <= period) return null;
-    let gains = 0;
-    let losses = 0;
-    for (let i = 1; i <= period; i++) {
-      const diff = Number(bars[i].close) - Number(bars[i - 1].close);
-      if (diff >= 0) gains += diff;
-      else losses -= diff;
-    }
-    let avgGain = gains / period;
-    let avgLoss = losses / period;
-    for (let i = period + 1; i < bars.length; i++) {
-      const diff = Number(bars[i].close) - Number(bars[i - 1].close);
-      avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
-      avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
-    }
-    return avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
-  }
-
-  async function overlayLiveData() {
-    if (typeof window.fetch !== "function" || !isObj(DATA)) return;
-    const quotes = Array.isArray(DATA.quotes) ? DATA.quotes : [];
-    const symbols = quotes.map((q) => q && q.symbol).filter(Boolean);
-    if (!symbols.length) return;
-    const nowLabel = formatNowCairo();
-
-    // 1. Batch-fetch live quotes via /api/prices (25 per batch)
-    const chunks = [];
-    for (let i = 0; i < symbols.length; i += 25) {
-      chunks.push(symbols.slice(i, i + 25));
-    }
-    let updatedCount = 0;
-    try {
-      const results = await Promise.all(
-        chunks.map((chunk) =>
-          window.fetch(`/api/prices?symbols=${encodeURIComponent(chunk.join(","))}`)
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null)
-        )
-      );
-      const liveMap = new Map();
-      for (const res of results) {
-        const src = res && (res.quotes || res.prices);
-        const list = Array.isArray(src) ? src : isObj(src) ? Object.values(src) : [];
-        for (const item of list) {
-          if (item && item.symbol && isFiniteNum(item.price)) {
-            liveMap.set(String(item.symbol).toUpperCase(), item);
-          }
-        }
-      }
-      for (const q of quotes) {
-        const hit = liveMap.get(String(q.symbol).toUpperCase());
-        if (!hit) continue;
-        q.last_close = Number(hit.price);
-        if (isFiniteNum(hit.changePct)) q.change_pct = Number(hit.changePct);
-        q.price_source = "live";
-        if (nowLabel) q.bar_time_label = nowLabel;
-        q.bar_age_minutes = 0;
-        updatedCount += 1;
-      }
-    } catch (_err) {
-      // keep snapshot data gracefully
-    }
-
-    // 2. Fetch live daily bars (merged with {ISIN}.CA 60m) for the active chart symbol
-    try {
-      const symRes = await window.fetch("../data/egx_symbols_unified.json", { cache: "no-store" });
-      const symJson = symRes.ok ? await symRes.json() : null;
-      const isinMap = new Map();
-      if (symJson && Array.isArray(symJson.symbols)) {
-        for (const s of symJson.symbols) {
-          if (s && s.ticker && s.isin) isinMap.set(String(s.ticker).toUpperCase(), String(s.isin).toUpperCase());
-        }
-      }
-      const activeSym = state.symbol || (quotes[0] && quotes[0].symbol) || "COMI";
-      const qs = new URLSearchParams({ symbol: activeSym, interval: "1d", type: "egx_stock", v: "14" });
-      if (isinMap.has(activeSym)) qs.set("isin", isinMap.get(activeSym));
-      const chartRes = await window.fetch(`/api/chart?${qs.toString()}`);
-      if (chartRes.ok) {
-        const cj = await chartRes.json();
-        if (cj && Array.isArray(cj.bars) && cj.bars.length) {
-          if (!isObj(DATA.charts)) DATA.charts = {};
-          const existing = isObj(DATA.charts[activeSym]) ? DATA.charts[activeSym] : {};
-          const lastBar = cj.bars[cj.bars.length - 1];
-          const rawTs = Number(lastBar.time);
-          const barDate = Number.isFinite(rawTs) && rawTs > 1e8 ? new Date(rawTs > 1e11 ? rawTs : rawTs * 1000) : null;
-          const dtLabel = barDate
-            ? (() => {
-                const parts = new Intl.DateTimeFormat("en-CA", {
-                  timeZone: CAIRO_TZ,
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: false,
-                }).formatToParts(barDate);
-                const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
-                return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
-              })()
-            : String(lastBar.time || "").slice(0, 16);
-          const ageMins = barDate ? Math.max(0, Math.round((Date.now() - barDate.getTime()) / 60000)) : 0;
-          const prevClose = cj.bars.length >= 2 ? Number(cj.bars[cj.bars.length - 2].close) : Number(lastBar.open);
-          const liveChgPct = prevClose > 0 ? ((Number(lastBar.close) - prevClose) / prevClose) * 100 : 0;
-          DATA.charts[activeSym] = {
-            ...existing,
-            bars: cj.bars,
-            source: "yahoo+isin",
-            last_close: Number(lastBar.close),
-            change_pct: liveChgPct,
-            bar_time_label: dtLabel || existing.bar_time_label,
-            bar_age_minutes: ageMins,
-          };
-          if (isObj(DATA.freshness) && dtLabel) {
-            DATA.freshness.bar_time_label = dtLabel;
-            DATA.freshness.bar_age_minutes = ageMins;
-          }
-          const aq = quotes.find((x) => x.symbol === activeSym);
-          if (aq) {
-            aq.last_close = Number(lastBar.close);
-            aq.change_pct = liveChgPct;
-            const liveRsi = computeLiveRsi(cj.bars, 14);
-            const liveEma20 = computeLiveEma(cj.bars, 20);
-            const liveEma50 = computeLiveEma(cj.bars, 50);
-            if (isFiniteNum(liveRsi)) aq.rsi14 = liveRsi;
-            if (isFiniteNum(liveEma20)) aq.ema20 = liveEma20;
-            if (isFiniteNum(liveEma50)) aq.ema50 = liveEma50;
-            if (dtLabel) aq.bar_time_label = dtLabel;
-            aq.bar_age_minutes = ageMins;
-          }
-          updatedCount += 1;
-        }
-      }
-    } catch (_err) {
-      // keep snapshot chart gracefully
-    }
-
-    if (updatedCount > 0) {
-      const genEl = document.getElementById("generated-at");
-      if (genEl && nowLabel) genEl.textContent = nowLabel;
-      renderAll();
-    }
-  }
-
   function loadDataAndBoot() {
-    bindThemeToggle();
     maybeShowBackLink();
     bindControls();
 
@@ -1522,7 +1229,6 @@
       DATA = window.__DATA__;
       hideError();
       renderAll();
-      overlayLiveData();
       return;
     }
 
@@ -1544,7 +1250,6 @@
         DATA = json;
         hideError();
         renderAll();
-        overlayLiveData();
       })
       .catch(() => {
         DATA = {};
