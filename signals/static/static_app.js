@@ -1452,10 +1452,36 @@
         if (cj && Array.isArray(cj.bars) && cj.bars.length) {
           if (!isObj(DATA.charts)) DATA.charts = {};
           const existing = isObj(DATA.charts[activeSym]) ? DATA.charts[activeSym] : {};
-          DATA.charts[activeSym] = { ...existing, bars: cj.bars, source: "yahoo+isin" };
           const lastBar = cj.bars[cj.bars.length - 1];
-          const dtLabel = cairoFmt.formatFull(lastBar.time);
-          const ageMins = Math.max(0, Math.round((Date.now() / 1000 - lastBar.time) / 60));
+          const rawTs = Number(lastBar.time);
+          const barDate = Number.isFinite(rawTs) && rawTs > 1e8 ? new Date(rawTs > 1e11 ? rawTs : rawTs * 1000) : null;
+          const dtLabel = barDate
+            ? (() => {
+                const parts = new Intl.DateTimeFormat("en-CA", {
+                  timeZone: CAIRO_TZ,
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: false,
+                }).formatToParts(barDate);
+                const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+                return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+              })()
+            : String(lastBar.time || "").slice(0, 16);
+          const ageMins = barDate ? Math.max(0, Math.round((Date.now() - barDate.getTime()) / 60000)) : 0;
+          const prevClose = cj.bars.length >= 2 ? Number(cj.bars[cj.bars.length - 2].close) : Number(lastBar.open);
+          const liveChgPct = prevClose > 0 ? ((Number(lastBar.close) - prevClose) / prevClose) * 100 : 0;
+          DATA.charts[activeSym] = {
+            ...existing,
+            bars: cj.bars,
+            source: "yahoo+isin",
+            last_close: Number(lastBar.close),
+            change_pct: liveChgPct,
+            bar_time_label: dtLabel || existing.bar_time_label,
+            bar_age_minutes: ageMins,
+          };
           if (isObj(DATA.freshness) && dtLabel) {
             DATA.freshness.bar_time_label = dtLabel;
             DATA.freshness.bar_age_minutes = ageMins;
@@ -1463,10 +1489,7 @@
           const aq = quotes.find((x) => x.symbol === activeSym);
           if (aq) {
             aq.last_close = Number(lastBar.close);
-            if (cj.bars.length >= 2) {
-              const prevC = Number(cj.bars[cj.bars.length - 2].close);
-              if (prevC > 0) aq.change_pct = ((Number(lastBar.close) - prevC) / prevC) * 100;
-            }
+            aq.change_pct = liveChgPct;
             const liveRsi = computeLiveRsi(cj.bars, 14);
             const liveEma20 = computeLiveEma(cj.bars, 20);
             const liveEma50 = computeLiveEma(cj.bars, 50);
