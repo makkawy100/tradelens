@@ -73,9 +73,13 @@ export function initProfilePage({ onCurrencyChange, onBaseCurrencyChange, onRest
   saveKeyBtn?.addEventListener('click', () => {
     const val = (apiKeyInput?.value || '').trim();
     if (!val) {
-      setUserApiKey('');
-      syncKeyUi();
-      showToast(t('keyRemoved'), 'success');
+      const existing = getUserApiKey();
+      if (existing) {
+        syncKeyUi();
+        showToast(getLang() === 'ar' ? 'استخدم زر حذف المفتاح لمسح المفتاح المحفوظ' : 'Use the Remove key button to clear the saved key', 'error');
+      } else {
+        showToast(t('keyRejected'), 'error');
+      }
       return;
     }
     if (!val.startsWith('sk-') || val.length < 12) {

@@ -18,7 +18,8 @@
     visibleCount: 110,
     endOffset: 0,
     hoverIdx: null,
-    loading: false,
+    hoverPoint: null,
+    loading: true,
     loadError: "",
     marketFilter: "all",
     wlTab: "active",
@@ -332,10 +333,14 @@
     const bottomPad = 24;
     const topPad = 12;
     const plotW = Math.max(20, W - rightPad);
-    const plotH = Math.max(20, H - topPad - bottomPad);
-    const volH = state.indicators.volume ? plotH * 0.17 : 0;
-    const priceH = plotH - (volH ? volH + 8 : 0);
-    return { rightPad, bottomPad, topPad, plotW, plotH, volH, priceH };
+    const plotH = Math.max(40, H - topPad - bottomPad);
+    const rsiH = state.indicators.rsi14 && plotH >= 200 ? Math.max(58, Math.round(plotH * 0.19)) : 0;
+    const rsiGap = rsiH ? 10 : 0;
+    const mainH = plotH - rsiH - rsiGap;
+    const volH = state.indicators.volume ? mainH * 0.2 : 0;
+    const priceH = Math.max(30, mainH - (volH ? volH + 8 : 0));
+    const rsiTop = rsiH ? topPad + mainH + rsiGap : 0;
+    return { rightPad, bottomPad, topPad, plotW, plotH, mainH, volH, priceH, rsiH, rsiTop };
   }
 
   function transformVal(v) {
@@ -388,6 +393,30 @@
     return String(rawTime).slice(0, 10);
   }
 
+  function formatFullBarTime(rawTime) {
+    if (rawTime === null || rawTime === undefined || rawTime === "") return "—";
+    const num = Number(rawTime);
+    if (Number.isFinite(num) && num > 1e8) {
+      const d = new Date(num > 1e11 ? num : num * 1000);
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: CAIRO_TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).formatToParts(d);
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+      const dateStr = `${get("year")}-${get("month")}-${get("day")}`;
+      if (state.interval === "15m" || state.interval === "60m") {
+        return `${dateStr} ${get("hour")}:${get("minute")} Cairo`;
+      }
+      return `${dateStr} Cairo`;
+    }
+    return String(rawTime).slice(0, 16);
+  }
+
   function updateLegendAndDetails(allBars, win) {
     const sym = state.activeSymbol;
     const meta = state.symbolMap.get(sym);
@@ -408,6 +437,8 @@
     const detCcy = document.getElementById("detCcy");
     const detChg = document.getElementById("detChg");
     const detHL = document.getElementById("detHL");
+    const detHLLabel = document.getElementById("detHLLabel");
+    const detUpdated = document.getElementById("detUpdated");
     const detVol = document.getElementById("detVol");
     const detRsi = document.getElementById("detRsi");
     const detIsin = document.getElementById("detIsin");
@@ -417,6 +448,14 @@
     if (detExch) detExch.textContent = exch;
     if (detCcy) detCcy.textContent = meta && meta.type === "egx_stock" ? "EGP" : "USD";
     if (detIsin) detIsin.textContent = (meta && meta.isin) || "—";
+    if (detHLLabel) {
+      detHLLabel.textContent =
+        state.interval === "15m" || state.interval === "60m"
+          ? "Bar H / L"
+          : state.interval === "1wk"
+            ? "Week H / L"
+            : "Day H / L";
+    }
 
     const ohlcEl = document.getElementById("lgOhlc");
     const indsEl = document.getElementById("lgInds");
@@ -430,6 +469,7 @@
         detChg.textContent = Number.isFinite(chgQ) ? fmtPct(chgQ) : "—";
         detChg.className = "tv-det-chg " + (chgQ > 0 ? "up" : chgQ < 0 ? "down" : "");
       }
+      if (detUpdated) detUpdated.textContent = state.loading ? "Loading..." : "Updated —";
       return;
     }
 
@@ -477,6 +517,7 @@
     if (detVol) detVol.textContent = fmtVol(lastBar.volume);
     const lastRsi = rsiAll[allBars.length - 1];
     if (detRsi) detRsi.textContent = Number.isFinite(lastRsi) ? fmt(lastRsi, 1) : "—";
+    if (detUpdated) detUpdated.textContent = `Updated ${formatFullBarTime(lastBar.time)}`;
   }
 
   function getSymbolDrawings() {
@@ -485,17 +526,41 @@
 
   function drawOverlays(ctx, geom, scale, win, pal) {
     if (state.hideDrawings) return;
-    const list = getSymbolDrawings();
-    if (!list.length) return;
+    const saved = getSymbolDrawings();
+    const hasPreview =
+      state.pendingPoint &&
+      state.hoverPoint &&
+      (state.activeTool === "trend" || state.activeTool === "rect" || state.activeTool === "fib");
+    const list = hasPreview
+      ? [
+          ...saved,
+          {
+            type: state.activeTool,
+            i1: state.pendingPoint.absIdx,
+            p1: state.pendingPoint.price,
+            i2: state.hoverPoint.absIdx,
+            p2: state.hoverPoint.price,
+            preview: true,
+          },
+        ]
+      : saved;
+    if (!list.length && !(state.pendingPoint && !hasPreview)) return;
     const { topPad, plotW, priceH, rightPad } = geom;
     const step = plotW / Math.max(1, win.bars.length);
     const xOfAbs = (absIdx) => (absIdx - win.start + 0.5) * step;
     const yOfPrice = (p) => topPad + ((scale.hi - transformVal(p)) / (scale.hi - scale.lo)) * priceH;
 
     for (const d of list) {
+      if (d.preview) {
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+      }
       if (d.type === "hline") {
         const y = yOfPrice(d.price);
-        if (y < topPad - 10 || y > topPad + priceH + 10) continue;
+        if (y < topPad - 10 || y > topPad + priceH + 10) {
+          if (d.preview) ctx.restore();
+          continue;
+        }
         ctx.strokeStyle = pal.draw;
         ctx.lineWidth = 1.3;
         ctx.setLineDash([5, 3]);
@@ -516,10 +581,12 @@
         const y2 = yOfPrice(d.p2);
         ctx.strokeStyle = pal.draw;
         ctx.lineWidth = 2;
+        if (d.preview) ctx.setLineDash([5, 4]);
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
+        if (d.preview) ctx.setLineDash([]);
         ctx.fillStyle = pal.draw;
         ctx.beginPath();
         ctx.arc(x1, y1, 3.5, 0, Math.PI * 2);
@@ -537,8 +604,10 @@
         ctx.fillStyle = pal.drawSoft;
         ctx.strokeStyle = pal.draw;
         ctx.lineWidth = 1.2;
+        if (d.preview) ctx.setLineDash([4, 3]);
         ctx.fillRect(rx, ry, rw, rh);
         ctx.strokeRect(rx, ry, rw, rh);
+        if (d.preview) ctx.setLineDash([]);
         const pct = d.p1 > 0 ? ((d.p2 - d.p1) / d.p1) * 100 : 0;
         ctx.fillStyle = pal.draw;
         ctx.font = "bold 11px Inter, system-ui, sans-serif";
@@ -549,6 +618,7 @@
         const maxX = Math.max(xOfAbs(d.i1), xOfAbs(d.i2), minX + 120);
         const diff = d.p2 - d.p1;
         ctx.font = "10.5px Inter, system-ui, sans-serif";
+        if (d.preview) ctx.setLineDash([4, 3]);
         for (const lv of levels) {
           const price = d.p1 + diff * lv;
           const y = yOfPrice(price);
@@ -561,7 +631,18 @@
           ctx.fillStyle = lv === 0.5 || lv === 0.618 ? pal.ema50 : pal.draw;
           ctx.fillText(`${(lv * 100).toFixed(1)}% (${fmt(price)})`, Math.max(4, minX + 4), y - 3);
         }
+        if (d.preview) ctx.setLineDash([]);
       }
+      if (d.preview) ctx.restore();
+    }
+
+    if (state.pendingPoint && !hasPreview) {
+      const px = xOfAbs(state.pendingPoint.absIdx);
+      const py = yOfPrice(state.pendingPoint.price);
+      ctx.fillStyle = pal.draw;
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
@@ -604,7 +685,7 @@
     statusEl.hidden = true;
 
     const geom = getChartGeometry(W, H);
-    const { topPad, plotW, plotH, volH, priceH, rightPad } = geom;
+    const { topPad, plotW, plotH, mainH, volH, priceH, rightPad, rsiH, rsiTop } = geom;
     const scale = computeScale(bars);
     const yPrice = (v) => topPad + ((scale.hi - transformVal(v)) / (scale.hi - scale.lo)) * priceH;
     const step = plotW / bars.length;
@@ -655,7 +736,7 @@
 
     // Volume pane
     if (state.indicators.volume && scale.maxVol > 0) {
-      const volBase = topPad + plotH;
+      const volBase = topPad + mainH;
       for (let i = 0; i < bars.length; i++) {
         const b = bars[i];
         const vh = (b.volume / scale.maxVol) * volH;
@@ -779,6 +860,68 @@
       ctx.fillText(fmt(last.close), plotW + 6, yl + 4);
     }
 
+    // RSI (14) sub-pane
+    if (rsiH > 0) {
+      const rsiArr = calcRSI(allBars, 14);
+      const yRsi = (v) => rsiTop + ((100 - v) / 100) * rsiH;
+
+      // Separator line
+      ctx.strokeStyle = pal.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, rsiTop - 5.5);
+      ctx.lineTo(plotW, rsiTop - 5.5);
+      ctx.stroke();
+
+      // 30-70 shaded band
+      ctx.fillStyle = "rgba(126, 87, 194, 0.08)";
+      ctx.fillRect(0, yRsi(70), plotW, yRsi(30) - yRsi(70));
+
+      // 70 / 50 / 30 guide lines
+      ctx.font = "10px Inter, system-ui, sans-serif";
+      ctx.setLineDash([3, 3]);
+      for (const lv of [70, 50, 30]) {
+        const y = Math.round(yRsi(lv)) + 0.5;
+        ctx.strokeStyle = lv === 50 ? pal.grid : "rgba(126, 87, 194, 0.35)";
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+        ctx.fillStyle = pal.axisText;
+        ctx.fillText(String(lv), plotW + 6, y + 3);
+      }
+      ctx.setLineDash([]);
+
+      // RSI curve
+      ctx.strokeStyle = "#7e57c2";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < bars.length; i++) {
+        const v = rsiArr[win.start + i];
+        if (!Number.isFinite(v)) continue;
+        const x = xAt(i);
+        const y = yRsi(Math.max(0, Math.min(100, v)));
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Label & right-axis value pill
+      const dispIdx = state.hoverIdx !== null && state.hoverIdx >= 0 && state.hoverIdx < bars.length ? win.start + state.hoverIdx : allBars.length - 1;
+      const dispRsi = rsiArr[dispIdx];
+      ctx.font = "bold 10.5px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "#7e57c2";
+      ctx.fillText(`RSI (14) ${Number.isFinite(dispRsi) ? fmt(dispRsi, 1) : "—"}`, 8, rsiTop + 12);
+      if (Number.isFinite(dispRsi)) {
+        const yp = Math.max(rsiTop + 8, Math.min(rsiTop + rsiH - 8, yRsi(dispRsi)));
+        ctx.fillStyle = "#7e57c2";
+        ctx.fillRect(plotW + 1, yp - 8, rightPad - 2, 16);
+        ctx.fillStyle = pal.chipText;
+        ctx.fillText(fmt(dispRsi, 1), plotW + 6, yp + 3.5);
+      }
+    }
+
     // Crosshair
     if (state.hoverIdx !== null && state.hoverIdx >= 0 && state.hoverIdx < bars.length) {
       const hb = bars[state.hoverIdx];
@@ -811,7 +954,7 @@
       symbol: sym,
       interval,
       type: (meta && meta.type) || "egx_stock",
-      v: "13",
+      v: "14",
     });
     if (meta && meta.isin) params.set("isin", meta.isin);
 
@@ -1252,6 +1395,8 @@
         drawChart();
       } else if (!state.pendingPoint) {
         state.pendingPoint = pt;
+        state.hoverPoint = pt;
+        drawChart();
       } else {
         list.push({
           type: state.activeTool,
@@ -1262,6 +1407,7 @@
         });
         state.drawings[state.activeSymbol] = list;
         state.pendingPoint = null;
+        state.hoverPoint = null;
         saveDrawings();
         drawChart();
       }
@@ -1279,7 +1425,16 @@
       }
       const pt = canvasPointToData(e.clientX, e.clientY);
       state.hoverIdx = pt ? pt.relIdx : null;
+      state.hoverPoint = state.pendingPoint ? pt : null;
       drawChart();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.pendingPoint) {
+        state.pendingPoint = null;
+        state.hoverPoint = null;
+        drawChart();
+      }
     });
 
     window.addEventListener("mouseup", () => {

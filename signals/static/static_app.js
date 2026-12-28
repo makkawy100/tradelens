@@ -1359,13 +1359,43 @@
     }
   }
 
+  function computeLiveEma(bars, period) {
+    if (!bars.length) return null;
+    const k = 2 / (period + 1);
+    let ema = Number(bars[0].close);
+    for (let i = 1; i < bars.length; i++) {
+      ema = Number(bars[i].close) * k + ema * (1 - k);
+    }
+    return bars.length >= period ? ema : null;
+  }
+
+  function computeLiveRsi(bars, period) {
+    if (bars.length <= period) return null;
+    let gains = 0;
+    let losses = 0;
+    for (let i = 1; i <= period; i++) {
+      const diff = Number(bars[i].close) - Number(bars[i - 1].close);
+      if (diff >= 0) gains += diff;
+      else losses -= diff;
+    }
+    let avgGain = gains / period;
+    let avgLoss = losses / period;
+    for (let i = period + 1; i < bars.length; i++) {
+      const diff = Number(bars[i].close) - Number(bars[i - 1].close);
+      avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+      avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
+    }
+    return avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+  }
+
   async function overlayLiveData() {
     if (typeof window.fetch !== "function" || !isObj(DATA)) return;
     const quotes = Array.isArray(DATA.quotes) ? DATA.quotes : [];
     const symbols = quotes.map((q) => q && q.symbol).filter(Boolean);
     if (!symbols.length) return;
+    const nowLabel = formatNowCairo();
 
-    // 1. Batch-fetch live TradingView Egypt quotes via /api/prices (25 per batch)
+    // 1. Batch-fetch live quotes via /api/prices (25 per batch)
     const chunks = [];
     for (let i = 0; i < symbols.length; i += 25) {
       chunks.push(symbols.slice(i, i + 25));
@@ -1394,7 +1424,9 @@
         if (!hit) continue;
         q.last_close = Number(hit.price);
         if (isFiniteNum(hit.changePct)) q.change_pct = Number(hit.changePct);
-        q.price_source = "tradingview";
+        q.price_source = "live";
+        if (nowLabel) q.bar_time_label = nowLabel;
+        q.bar_age_minutes = 0;
         updatedCount += 1;
       }
     } catch (_err) {
@@ -1412,7 +1444,7 @@
         }
       }
       const activeSym = state.symbol || (quotes[0] && quotes[0].symbol) || "COMI";
-      const qs = new URLSearchParams({ symbol: activeSym, interval: "1d", type: "egx_stock", v: "13" });
+      const qs = new URLSearchParams({ symbol: activeSym, interval: "1d", type: "egx_stock", v: "14" });
       if (isinMap.has(activeSym)) qs.set("isin", isinMap.get(activeSym));
       const chartRes = await window.fetch(`/api/chart?${qs.toString()}`);
       if (chartRes.ok) {
@@ -1423,12 +1455,27 @@
           DATA.charts[activeSym] = { ...existing, bars: cj.bars, source: "yahoo+isin" };
           const lastBar = cj.bars[cj.bars.length - 1];
           const dtLabel = cairoFmt.formatFull(lastBar.time);
+          const ageMins = Math.max(0, Math.round((Date.now() / 1000 - lastBar.time) / 60));
           if (isObj(DATA.freshness) && dtLabel) {
             DATA.freshness.bar_time_label = dtLabel;
-            DATA.freshness.bar_age_minutes = Math.max(0, Math.round((Date.now() / 1000 - lastBar.time) / 60));
+            DATA.freshness.bar_age_minutes = ageMins;
           }
           const aq = quotes.find((x) => x.symbol === activeSym);
-          if (aq && dtLabel) aq.bar_time_label = dtLabel;
+          if (aq) {
+            aq.last_close = Number(lastBar.close);
+            if (cj.bars.length >= 2) {
+              const prevC = Number(cj.bars[cj.bars.length - 2].close);
+              if (prevC > 0) aq.change_pct = ((Number(lastBar.close) - prevC) / prevC) * 100;
+            }
+            const liveRsi = computeLiveRsi(cj.bars, 14);
+            const liveEma20 = computeLiveEma(cj.bars, 20);
+            const liveEma50 = computeLiveEma(cj.bars, 50);
+            if (isFiniteNum(liveRsi)) aq.rsi14 = liveRsi;
+            if (isFiniteNum(liveEma20)) aq.ema20 = liveEma20;
+            if (isFiniteNum(liveEma50)) aq.ema50 = liveEma50;
+            if (dtLabel) aq.bar_time_label = dtLabel;
+            aq.bar_age_minutes = ageMins;
+          }
           updatedCount += 1;
         }
       }
@@ -1438,7 +1485,6 @@
 
     if (updatedCount > 0) {
       const genEl = document.getElementById("generated-at");
-      const nowLabel = formatNowCairo();
       if (genEl && nowLabel) genEl.textContent = nowLabel;
       renderAll();
     }

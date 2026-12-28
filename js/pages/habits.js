@@ -84,6 +84,7 @@ export function renderJournalHistory() {
 
   listEl.querySelectorAll('[data-del-date]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (!window.confirm(getLang() === 'ar' ? 'هل تريد حذف هذا السجل؟' : 'Delete this journal entry?')) return;
       const target = btn.getAttribute('data-del-date');
       saveEntries(getEntries().filter((e) => e.date !== target));
       renderJournalHistory();

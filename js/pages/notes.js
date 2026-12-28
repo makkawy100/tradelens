@@ -62,6 +62,7 @@ export function renderNotesList() {
 
   listEl.querySelectorAll('[data-del-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (!window.confirm(getLang() === 'ar' ? 'هل تريد حذف هذه الملاحظة؟' : 'Delete this note?')) return;
       const id = btn.getAttribute('data-del-id');
       saveNotes(getNotes().filter((n) => String(n.id) !== id));
       if (String(editingId) === id) exitEditMode();

@@ -492,6 +492,7 @@ html, body {
 .tv-det-stats div { display: flex; flex-direction: column; gap: 1px; }
 .tv-det-stats span { color: var(--muted); }
 .tv-det-stats strong { color: var(--text-strong); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-det-updated { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Mobile Bottom Nav */
 .tv-mobile-nav {

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="./charts.css?v=11" />
+  <link rel="stylesheet" href="./charts.css?v=14" />
 </head>
 <body>
   <div class="tv-shell">
@@ -187,11 +187,12 @@
             <span class="tv-det-chg" id="detChg">—</span>
           </div>
           <div class="tv-det-stats">
-            <div><span>Day H / L</span><strong id="detHL">—</strong></div>
+            <div><span id="detHLLabel">Day H / L</span><strong id="detHL">—</strong></div>
             <div><span>Volume</span><strong id="detVol">—</strong></div>
             <div><span>RSI (14)</span><strong id="detRsi">—</strong></div>
             <div><span>ISIN</span><strong id="detIsin">—</strong></div>
           </div>
+          <div class="tv-det-updated" id="detUpdated">Updated —</div>
         </section>
       </aside>
 
@@ -264,6 +265,6 @@
     </div>
   </div>
 
-  <script src="./charts.js?v=13"></script>
+  <script src="./charts.js?v=14"></script>
 </body>
 </html>

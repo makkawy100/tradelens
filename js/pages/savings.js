@@ -112,7 +112,20 @@ async function computeComparison(ctx, forceRefresh) {
   const startMs = Date.parse(`${ctx.earliestDate}T00:00:00Z`);
   const daysSince = Math.max(1, Math.round((nowMs - startMs) / 86400000));
   const yearsSince = daysSince / 365;
-  const certRate = Math.max(0, parseFloat(rateInput?.value) || 0);
+  const rawRate = parseFloat(rateInput?.value);
+  if (!Number.isFinite(rawRate) || rawRate < 0 || rawRate > 100) {
+    if (certValEl) certValEl.textContent = '—';
+    if (certSubEl) {
+      certSubEl.textContent = getLang() === 'ar' ? 'أدخل نسبة بنك صالحة بين 0% و 100%' : 'Enter a valid bank rate between 0% and 100%';
+    }
+    if (rateInput) {
+      rateInput.setCustomValidity(getLang() === 'ar' ? 'أدخل نسبة بين 0 و 100' : 'Enter a rate between 0 and 100');
+      rateInput.reportValidity();
+    }
+    return;
+  }
+  rateInput?.setCustomValidity('');
+  const certRate = rawRate;
 
   // DCA compounding: each deposit adds compounded value, each withdrawal removes compounded value
   const certValue = ctx.cashFlows.reduce((sum, f) => {
@@ -163,15 +176,18 @@ async function computeComparison(ctx, forceRefresh) {
     if (!points.length) throw new Error('Empty history');
 
     let totalOz = 0;
+    let totalInUsd = 0;
     for (const f of ctx.cashFlows) {
       const flowMs = Date.parse(`${f.date}T00:00:00Z`);
       const histUsd = closestGoldPrice(points, flowMs);
       if (!Number.isFinite(histUsd) || histUsd <= 0) throw new Error('Invalid historical close');
       const flowUsd = f.amount / usdToBase;
       totalOz += flowUsd / histUsd;
+      if (f.amount > 0) totalInUsd += flowUsd;
     }
 
     const goldValueBase = Math.max(0, totalOz * rates.goldUsdPerOz * usdToBase);
+    const avgEntryUsd = totalOz > 0 && totalInUsd > 0 ? totalInUsd / totalOz : null;
 
     if (goldValEl) goldValEl.textContent = fmt(goldValueBase);
     const oldest = points[0]?.d;
@@ -180,12 +196,15 @@ async function computeComparison(ctx, forceRefresh) {
     const fxSuffix = activeCurr !== 'USD' && usdToActive > 0
       ? ` · ${t('savingsFxNote', `${activeCurr} ${usdToActive.toFixed(2)}`)}`
       : '';
+    const entryNote = avgEntryUsd
+      ? ` · ${getLang() === 'ar' ? `سعر البداية $${avgEntryUsd.toFixed(2)}` : `Start $${avgEntryUsd.toFixed(2)}/oz`}`
+      : '';
     const goldMeta = usedApprox
       ? `\u2066$${rates.goldUsdPerOz.toFixed(2)}\u2069 · ${t('savingsApproxSince', `\u2066${oldest}\u2069`)}`
       : t(ctx.usedDca ? 'savingsGoldMetaDca' : 'savingsGoldMeta', rates.goldUsdPerOz.toFixed(2), yearsSince.toFixed(2));
 
     if (goldSubEl) {
-      goldSubEl.textContent = `${goldMeta}${fxSuffix}`;
+      goldSubEl.textContent = `${goldMeta}${entryNote}${fxSuffix}`;
     }
     renderVerdict(ctx.netWorth, goldValueBase, certValue, certRate);
   } catch {
