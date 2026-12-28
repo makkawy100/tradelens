@@ -525,8 +525,8 @@ async function handleAi(request, env, url) {
 }
 
 const CHART_SYMBOL_RE = /^[\^A-Z0-9.=_-]{1,20}$/;
-const ALLOWED_INTERVALS = new Set(['5m', '15m', '60m', '1d', '1wk']);
-const ALLOWED_RANGES = new Set(['5d', '1mo', '3mo', '6mo', '1y', '2y', '5y']);
+const ALLOWED_INTERVALS = new Set(['1m', '5m', '15m', '30m', '60m', '4h', '1d', '1wk', '1mo']);
+const ALLOWED_RANGES = new Set(['5d', '1mo', '3mo', '6mo', '1y', '2y', '5y', '10y']);
 
 function parseYahooBars(data) {
   const result = data?.chart?.result?.[0];
@@ -590,6 +590,34 @@ function aggregateHourlyToDaily(hourlyBars) {
   return Array.from(byDay.values());
 }
 
+function aggregateHourlyTo4h(hourlyBars) {
+  const buckets = new Map();
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hour12: false,
+  });
+  for (const b of hourlyBars) {
+    const parts = fmt.formatToParts(new Date(b.time * 1000));
+    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '00';
+    const hourBlock = Math.floor((Number(get('hour')) % 24) / 4) * 4;
+    const key = `${get('year')}-${get('month')}-${get('day')}-${String(hourBlock).padStart(2, '0')}`;
+    const existing = buckets.get(key);
+    if (!existing) {
+      buckets.set(key, { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume });
+    } else {
+      existing.high = Math.max(existing.high, b.high);
+      existing.low = Math.min(existing.low, b.low);
+      existing.close = b.close;
+      existing.volume += b.volume;
+    }
+  }
+  return Array.from(buckets.values()).sort((a, b) => a.time - b.time);
+}
+
 async function fetchYahooChart(yahooSymbol, interval, range) {
   const endpoint = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=${encodeURIComponent(interval)}&range=${encodeURIComponent(range)}`;
   const res = await fetch(endpoint, {
@@ -615,9 +643,19 @@ async function handleChart(request, url, ctx) {
     return json({ error: 'Invalid symbol.' }, 400);
   }
   const interval = ALLOWED_INTERVALS.has(intervalReq) ? intervalReq : '1d';
-  const defaultRange = interval === '5m' ? '5d' : interval === '15m' ? '1mo' : interval === '60m' ? '3mo' : interval === '1wk' ? '5y' : '1y';
-  const range = ALLOWED_RANGES.has(rangeReq) ? rangeReq : defaultRange;
-  const isIntraday = interval === '5m' || interval === '15m' || interval === '60m';
+  const defaultRangeMap = {
+    '1m': '5d',
+    '5m': '5d',
+    '15m': '1mo',
+    '30m': '1mo',
+    '60m': '3mo',
+    '4h': '6mo',
+    '1d': '1y',
+    '1wk': '5y',
+    '1mo': '10y',
+  };
+  const range = ALLOWED_RANGES.has(rangeReq) ? rangeReq : (defaultRangeMap[interval] || '1y');
+  const isIntraday = interval === '1m' || interval === '5m' || interval === '15m' || interval === '30m' || interval === '60m' || interval === '4h';
   const cacheTtl = isIntraday ? 60 : 180;
 
   return withEdgeCache(request, ctx, cacheTtl, async () => {
@@ -630,12 +668,24 @@ async function handleChart(request, url, ctx) {
     let usedSymbol = tickerYahoo;
     let rebuiltDaily = false;
 
-    if (isEgxStock && isIntraday && isinYahoo) {
+    if (interval === '4h') {
+      const targetSym = isEgxStock && isinYahoo ? isinYahoo : tickerYahoo;
+      usedSymbol = targetSym;
+      const hourly = await fetchYahooChart(targetSym, '60m', range);
+      if (hourly.bars.length > 0) {
+        parsed = {
+          bars: aggregateHourlyTo4h(hourly.bars),
+          currency: hourly.currency || parsed.currency,
+          symbol: targetSym,
+        };
+        rebuiltDaily = true;
+      }
+    } else if (isEgxStock && isIntraday && isinYahoo) {
       usedSymbol = isinYahoo;
       parsed = await fetchYahooChart(isinYahoo, interval, range);
     } else {
       parsed = await fetchYahooChart(tickerYahoo, interval, range);
-      const isBrokenDaily = (interval === '1d' || interval === '1wk') && (
+      const isBrokenDaily = (interval === '1d' || interval === '1wk' || interval === '1mo') && (
         parsed.bars.length <= 2 || (isEgxStock && isFrozenCloseSeries(parsed.bars, 20))
       );
       if (isBrokenDaily && (isinYahoo || rawSym.startsWith('^'))) {

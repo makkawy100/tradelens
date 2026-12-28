@@ -91,6 +91,8 @@ html, body {
 .tv-sep { width: 1px; height: 22px; background: var(--line); flex: none; margin: 0 2px; }
 .tv-spacer { flex: 1; min-width: 6px; }
 .tv-group { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.tv-tf-group { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.tv-tf-group::-webkit-scrollbar { display: none; }
 
 .tv-sym-btn {
   display: inline-flex;

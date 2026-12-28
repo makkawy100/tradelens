@@ -276,11 +276,23 @@
     }
   }
 
+  function isIntradayInterval(iv) {
+    return iv === "1m" || iv === "5m" || iv === "15m" || iv === "30m" || iv === "60m" || iv === "4h";
+  }
+
   function intervalLabel(iv) {
-    if (iv === "15m") return "15m";
-    if (iv === "60m") return "1h";
-    if (iv === "1wk") return "1W";
-    return "1D";
+    const map = {
+      "1m": "1m",
+      "5m": "5m",
+      "15m": "15m",
+      "30m": "30m",
+      "60m": "1h",
+      "4h": "4h",
+      "1d": "1D",
+      "1wk": "1W",
+      "1mo": "1M",
+    };
+    return map[iv] || "1D";
   }
 
   function cacheKey(sym, iv) {
@@ -376,7 +388,7 @@
     const num = Number(rawTime);
     if (Number.isFinite(num) && num > 1e8) {
       const d = new Date(num > 1e11 ? num : num * 1000);
-      if (state.interval === "15m" || state.interval === "60m") {
+      if (isIntradayInterval(state.interval)) {
         return d.toLocaleString("en-US", {
           timeZone: CAIRO_TZ,
           month: "numeric",
@@ -385,6 +397,9 @@
           minute: "2-digit",
           hour12: false,
         });
+      }
+      if (state.interval === "1mo") {
+        return d.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
       }
       return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     }
@@ -409,7 +424,7 @@
       }).formatToParts(d);
       const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
       const dateStr = `${get("year")}-${get("month")}-${get("day")}`;
-      if (state.interval === "15m" || state.interval === "60m") {
+      if (isIntradayInterval(state.interval)) {
         return `${dateStr} ${get("hour")}:${get("minute")} Cairo`;
       }
       return `${dateStr} Cairo`;
@@ -449,11 +464,12 @@
     if (detCcy) detCcy.textContent = meta && meta.type === "egx_stock" ? "EGP" : "USD";
     if (detIsin) detIsin.textContent = (meta && meta.isin) || "—";
     if (detHLLabel) {
-      detHLLabel.textContent =
-        state.interval === "15m" || state.interval === "60m"
-          ? "Bar H / L"
-          : state.interval === "1wk"
-            ? "Week H / L"
+      detHLLabel.textContent = isIntradayInterval(state.interval)
+        ? "Bar H / L"
+        : state.interval === "1wk"
+          ? "Week H / L"
+          : state.interval === "1mo"
+            ? "Month H / L"
             : "Day H / L";
     }
 
@@ -954,7 +970,7 @@
       symbol: sym,
       interval,
       type: (meta && meta.type) || "egx_stock",
-      v: "14",
+      v: "16",
     });
     if (meta && meta.isin) params.set("isin", meta.isin);
 
@@ -1020,14 +1036,14 @@
       b.classList.toggle("active", b.dataset.range === rangeKey);
     });
     const map = {
-      "1d": { iv: "15m", count: 24 },
+      "1d": { iv: "5m", count: 60 },
       "5d": { iv: "15m", count: 90 },
-      "1m": { iv: "1d", count: 22 },
-      "3m": { iv: "1d", count: 65 },
+      "1m": { iv: "60m", count: 110 },
+      "3m": { iv: "4h", count: 120 },
       "6m": { iv: "1d", count: 125 },
       ytd: { iv: "1d", count: 200 },
       "1y": { iv: "1d", count: 250 },
-      all: { iv: "1wk", count: 300 },
+      all: { iv: "1mo", count: 180 },
     };
     const cfg = map[rangeKey] || map["6m"];
     state.visibleCount = cfg.count;

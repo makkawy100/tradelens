@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="./charts.css?v=14" />
+  <link rel="stylesheet" href="./charts.css?v=16" />
 </head>
 <body>
   <div class="tv-shell">
@@ -30,11 +30,16 @@
 
       <div class="tv-sep"></div>
 
-      <div class="tv-group" role="group" aria-label="Timeframe">
+      <div class="tv-group tv-tf-group" role="group" aria-label="Timeframe">
+        <button type="button" class="tv-tf" data-interval="1m">1m</button>
+        <button type="button" class="tv-tf" data-interval="5m">5m</button>
         <button type="button" class="tv-tf" data-interval="15m">15m</button>
+        <button type="button" class="tv-tf" data-interval="30m">30m</button>
         <button type="button" class="tv-tf" data-interval="60m">1h</button>
+        <button type="button" class="tv-tf" data-interval="4h">4h</button>
         <button type="button" class="tv-tf active" data-interval="1d">1D</button>
         <button type="button" class="tv-tf" data-interval="1wk">1W</button>
+        <button type="button" class="tv-tf" data-interval="1mo">1M</button>
       </div>
 
       <div class="tv-sep"></div>
@@ -265,6 +270,6 @@
     </div>
   </div>
 
-  <script src="./charts.js?v=14"></script>
+  <script src="./charts.js?v=16"></script>
 </body>
 </html>
