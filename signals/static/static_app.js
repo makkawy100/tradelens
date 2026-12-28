@@ -1381,7 +1381,8 @@
       );
       const liveMap = new Map();
       for (const res of results) {
-        const list = res && Array.isArray(res.prices) ? res.prices : res && isObj(res.prices) ? Object.values(res.prices) : [];
+        const src = res && (res.quotes || res.prices);
+        const list = Array.isArray(src) ? src : isObj(src) ? Object.values(src) : [];
         for (const item of list) {
           if (item && item.symbol && isFiniteNum(item.price)) {
             liveMap.set(String(item.symbol).toUpperCase(), item);
@@ -1411,7 +1412,7 @@
         }
       }
       const activeSym = state.symbol || (quotes[0] && quotes[0].symbol) || "COMI";
-      const qs = new URLSearchParams({ symbol: activeSym, interval: "1d", type: "egx_stock" });
+      const qs = new URLSearchParams({ symbol: activeSym, interval: "1d", type: "egx_stock", v: "13" });
       if (isinMap.has(activeSym)) qs.set("isin", isinMap.get(activeSym));
       const chartRes = await window.fetch(`/api/chart?${qs.toString()}`);
       if (chartRes.ok) {

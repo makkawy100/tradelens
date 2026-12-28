@@ -811,6 +811,7 @@
       symbol: sym,
       interval,
       type: (meta && meta.type) || "egx_stock",
+      v: "13",
     });
     if (meta && meta.isin) params.set("isin", meta.isin);
 

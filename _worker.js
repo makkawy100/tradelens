@@ -618,7 +618,7 @@ async function handleChart(request, url, ctx) {
   const defaultRange = interval === '5m' ? '5d' : interval === '15m' ? '1mo' : interval === '60m' ? '3mo' : interval === '1wk' ? '5y' : '1y';
   const range = ALLOWED_RANGES.has(rangeReq) ? rangeReq : defaultRange;
   const isIntraday = interval === '5m' || interval === '15m' || interval === '60m';
-  const cacheTtl = isIntraday ? 60 : 900;
+  const cacheTtl = isIntraday ? 60 : 180;
 
   return withEdgeCache(request, ctx, cacheTtl, async () => {
     const isEgxStock = type === 'egx_stock' && !rawSym.startsWith('^') && !rawSym.includes('=') && !rawSym.includes('-');
