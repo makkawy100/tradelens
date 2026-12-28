@@ -3,6 +3,7 @@
 
   const THEME_KEY = "portfolio_theme";
   const DRAWINGS_KEY = "tradelens_chart_drawings_v1";
+  const CAIRO_TZ = "Africa/Cairo";
 
   const state = {
     quotes: [],
@@ -13,7 +14,8 @@
     symbolMap: new Map(),
     activeSymbol: "COMI",
     interval: "1d",
-    visibleCount: 90,
+    chartStyle: "candles", // candles | line | area
+    visibleCount: 110,
     endOffset: 0,
     hoverIdx: null,
     loading: false,
@@ -21,6 +23,9 @@
     marketFilter: "all",
     wlTab: "active",
     activeTool: "cross",
+    magnet: false,
+    hideDrawings: false,
+    logScale: false,
     pendingPoint: null,
     isPanning: false,
     panStartX: 0,
@@ -30,6 +35,7 @@
       ema20: true,
       ema50: true,
       sma20: false,
+      bb20: false,
       rsi14: true,
       volume: true,
       lastLine: true,
@@ -37,8 +43,8 @@
   };
 
   try {
-    const savedDrawings = JSON.parse(localStorage.getItem(DRAWINGS_KEY) || "{}");
-    if (savedDrawings && typeof savedDrawings === "object") state.drawings = savedDrawings;
+    const saved = JSON.parse(localStorage.getItem(DRAWINGS_KEY) || "{}");
+    if (saved && typeof saved === "object") state.drawings = saved;
   } catch (_e) {
     state.drawings = {};
   }
@@ -63,36 +69,44 @@
     if (getTheme() === "light") {
       return {
         bg: "#ffffff",
-        grid: "rgba(17, 22, 31, 0.06)",
-        axisText: "#4f5968",
-        up: "#059669",
-        down: "#dc2626",
-        volUp: "rgba(5, 150, 105, 0.25)",
-        volDown: "rgba(220, 38, 38, 0.25)",
-        ema20: "#059669",
-        ema50: "#d97706",
-        sma20: "#2563eb",
-        draw: "#2563eb",
-        drawSoft: "rgba(37, 99, 235, 0.12)",
-        cross: "rgba(17, 22, 31, 0.28)",
+        grid: "rgba(42, 46, 57, 0.08)",
+        axisText: "#6a6d78",
+        up: "#089981",
+        down: "#f23645",
+        volUp: "rgba(8, 153, 129, 0.35)",
+        volDown: "rgba(242, 54, 69, 0.35)",
+        accent: "#2962ff",
+        accentSoft: "rgba(41, 98, 255, 0.14)",
+        ema20: "#2962ff",
+        ema50: "#f7a600",
+        sma20: "#089981",
+        bb: "rgba(41, 98, 255, 0.45)",
+        bbFill: "rgba(41, 98, 255, 0.06)",
+        draw: "#2962ff",
+        drawSoft: "rgba(41, 98, 255, 0.12)",
+        cross: "rgba(19, 23, 34, 0.38)",
         chipText: "#ffffff",
       };
     }
     return {
-      bg: "#12151b",
-      grid: "rgba(255, 255, 255, 0.05)",
-      axisText: "#9aa3b2",
-      up: "#00d97e",
-      down: "#ff5457",
-      volUp: "rgba(0, 217, 126, 0.28)",
-      volDown: "rgba(255, 84, 87, 0.28)",
-      ema20: "#00d97e",
-      ema50: "#ffb800",
-      sma20: "#3b82f6",
-      draw: "#3b82f6",
-      drawSoft: "rgba(59, 130, 246, 0.14)",
-      cross: "rgba(244, 246, 250, 0.28)",
-      chipText: "#0a0b0d",
+      bg: "#131722",
+      grid: "rgba(42, 46, 57, 0.6)",
+      axisText: "#787b86",
+      up: "#089981",
+      down: "#f23645",
+      volUp: "rgba(8, 153, 129, 0.4)",
+      volDown: "rgba(242, 54, 69, 0.4)",
+      accent: "#2962ff",
+      accentSoft: "rgba(41, 98, 255, 0.18)",
+      ema20: "#2962ff",
+      ema50: "#f7a600",
+      sma20: "#089981",
+      bb: "rgba(41, 98, 255, 0.5)",
+      bbFill: "rgba(41, 98, 255, 0.07)",
+      draw: "#2962ff",
+      drawSoft: "rgba(41, 98, 255, 0.16)",
+      cross: "rgba(209, 212, 220, 0.38)",
+      chipText: "#ffffff",
     };
   }
 
@@ -106,8 +120,6 @@
     } catch (_e) {
       // ignore
     }
-    const btn = document.getElementById("themeToggle");
-    if (btn) btn.textContent = valid === "dark" ? "Light" : "Dark";
     drawChart();
   }
 
@@ -132,9 +144,9 @@
   }
 
   function calcEMA(bars, period) {
-    if (!bars.length) return [];
-    const k = 2 / (period + 1);
     const out = new Array(bars.length).fill(null);
+    if (!bars.length) return out;
+    const k = 2 / (period + 1);
     let ema = bars[0].close;
     for (let i = 0; i < bars.length; i++) {
       ema = i === 0 ? bars[i].close : bars[i].close * k + ema * (1 - k);
@@ -152,6 +164,24 @@
       if (i >= period - 1) out[i] = sum / period;
     }
     return out;
+  }
+
+  function calcBollinger(bars, period = 20, mult = 2) {
+    const mid = calcSMA(bars, period);
+    const upper = new Array(bars.length).fill(null);
+    const lower = new Array(bars.length).fill(null);
+    for (let i = period - 1; i < bars.length; i++) {
+      let sumSq = 0;
+      const m = mid[i];
+      for (let j = i - period + 1; j <= i; j++) {
+        const diff = bars[j].close - m;
+        sumSq += diff * diff;
+      }
+      const std = Math.sqrt(sumSq / period);
+      upper[i] = m + mult * std;
+      lower[i] = m - mult * std;
+    }
+    return { upper, mid, lower };
   }
 
   function calcRSI(bars, period = 14) {
@@ -183,11 +213,14 @@
     for (const b of list) {
       if (!b || typeof b !== "object") continue;
       const open = Number(b.open ?? b.o);
-      const high = Number(b.high ?? b.h);
-      const low = Number(b.low ?? b.l);
+      const rawHigh = Number(b.high ?? b.h);
+      const rawLow = Number(b.low ?? b.l);
       const close = Number(b.close ?? b.c);
       const volume = Number(b.volume ?? b.v ?? 0);
-      if (![open, high, low, close].every(Number.isFinite) || close <= 0) continue;
+      if (![open, rawHigh, rawLow, close].every(Number.isFinite) || close <= 0) continue;
+      // Guarantee valid OHLC envelope (prevents impossible Yahoo candles like O > H)
+      const high = Math.max(open, rawHigh, rawLow, close);
+      const low = Math.min(open, rawHigh, rawLow, close);
       out.push({
         open,
         high,
@@ -206,9 +239,45 @@
     return tail.every((b) => b.close === tail[0].close && b.volume === 0);
   }
 
+  function getEgxMarketStatus() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: CAIRO_TZ,
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }).formatToParts(new Date());
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value || "00";
+      const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const dow = dayMap[get("weekday")];
+      const h = Number(get("hour")) % 24;
+      const m = Number(get("minute"));
+      const s = Number(get("second"));
+      const mins = h * 60 + m;
+      const isOpen = dow >= 0 && dow <= 4 && mins >= 600 && mins < 870;
+      const clock = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")} (UTC+2)`;
+      return { isOpen, clock };
+    } catch (_e) {
+      return { isOpen: false, clock: "" };
+    }
+  }
+
+  function updateClock() {
+    const st = getEgxMarketStatus();
+    const clk = document.getElementById("cairoClock");
+    if (clk && st.clock) clk.textContent = st.clock;
+    const badge = document.getElementById("lgMarketStatus");
+    if (badge) {
+      badge.textContent = st.isOpen ? "Open" : "Closed";
+      badge.className = "tv-lg-status" + (st.isOpen ? " open" : "");
+    }
+  }
+
   function intervalLabel(iv) {
     if (iv === "15m") return "15m";
-    if (iv === "60m") return "1H";
+    if (iv === "60m") return "1h";
     if (iv === "1wk") return "1W";
     return "1D";
   }
@@ -221,11 +290,29 @@
     const key = cacheKey(state.activeSymbol, state.interval);
     const live = state.liveCache.get(key);
     if (live && live.length) return live;
-    if (state.interval === "1d") {
+    if (state.interval === "1d" && !state.loading) {
       const staticBars = normalizeBars(state.staticCharts[state.activeSymbol]);
       if (staticBars.length && !isFrozenSeries(staticBars)) return staticBars;
     }
     return [];
+  }
+
+  function syncQuoteFromBars(sym, bars, interval) {
+    if (!bars || !bars.length || interval !== "1d") return;
+    const last = bars[bars.length - 1];
+    const prev = bars.length >= 2 ? bars[bars.length - 2].close : last.open;
+    const chgPct = prev > 0 ? ((last.close - prev) / prev) * 100 : 0;
+    const existing = state.quoteMap.get(sym);
+    const updated = {
+      ...(existing || { symbol: sym }),
+      symbol: sym,
+      last_close: last.close,
+      change_pct: chgPct,
+    };
+    state.quoteMap.set(sym, updated);
+    const idx = state.quotes.findIndex((q) => q.symbol === sym);
+    if (idx >= 0) state.quotes[idx] = updated;
+    renderWatchlist();
   }
 
   function getWindowInfo(allBars) {
@@ -242,7 +329,7 @@
 
   function getChartGeometry(W, H) {
     const rightPad = W <= 500 ? 60 : 72;
-    const bottomPad = 26;
+    const bottomPad = 24;
     const topPad = 12;
     const plotW = Math.max(20, W - rightPad);
     const plotH = Math.max(20, H - topPad - bottomPad);
@@ -251,13 +338,23 @@
     return { rightPad, bottomPad, topPad, plotW, plotH, volH, priceH };
   }
 
+  function transformVal(v) {
+    return state.logScale && v > 0 ? Math.log(v) : v;
+  }
+
+  function invertVal(t) {
+    return state.logScale ? Math.exp(t) : t;
+  }
+
   function computeScale(bars) {
     let hi = -Infinity;
     let lo = Infinity;
     let maxVol = 0;
     for (const b of bars) {
-      if (b.high > hi) hi = b.high;
-      if (b.low < lo) lo = b.low;
+      const h = transformVal(b.high);
+      const l = transformVal(b.low);
+      if (h > hi) hi = h;
+      if (l < lo) lo = l;
       if (b.volume > maxVol) maxVol = b.volume;
     }
     if (!Number.isFinite(hi) || !Number.isFinite(lo)) return { hi: 1, lo: 0, maxVol: 0 };
@@ -265,7 +362,7 @@
       hi += 1;
       lo -= 1;
     }
-    const pad = (hi - lo) * 0.09;
+    const pad = (hi - lo) * 0.08;
     return { hi: hi + pad, lo: lo - pad, maxVol };
   }
 
@@ -276,7 +373,7 @@
       const d = new Date(num > 1e11 ? num : num * 1000);
       if (state.interval === "15m" || state.interval === "60m") {
         return d.toLocaleString("en-US", {
-          timeZone: "Africa/Cairo",
+          timeZone: CAIRO_TZ,
           month: "numeric",
           day: "numeric",
           hour: "2-digit",
@@ -291,46 +388,65 @@
     return String(rawTime).slice(0, 10);
   }
 
-  function updateLegend(allBars, win) {
+  function updateLegendAndDetails(allBars, win) {
     const sym = state.activeSymbol;
     const meta = state.symbolMap.get(sym);
     const quote = state.quoteMap.get(sym);
     const bars = win.bars;
+    const companyName = (meta && (meta.name_en || meta.name_ar)) || sym;
+    const exch = meta && meta.type === "egx_stock" ? "EGX" : meta && meta.type ? meta.type.replace(/_/g, " ").toUpperCase() : "MKT";
 
     document.getElementById("tbTicker").textContent = sym;
-    document.getElementById("tbName").textContent = (meta && (meta.name_en || meta.name_ar)) || sym;
-    document.getElementById("lgSym").textContent = sym;
-    const mktLabel = meta && meta.type === "egx_stock" ? "EGX" : meta && meta.type ? meta.type.replace(/_/g, " ").toUpperCase() : "MKT";
-    document.getElementById("lgMeta").textContent = `${mktLabel} · ${intervalLabel(state.interval)}`;
+    document.getElementById("tbName").textContent = companyName;
+    document.getElementById("lgName").textContent = sym;
+    document.getElementById("lgMeta").textContent = `${intervalLabel(state.interval)} · ${exch}`;
 
-    const badge = document.getElementById("lgTrend");
-    let chg = quote && state.interval === "1d" ? Number(quote.change_pct) : null;
-    if (!Number.isFinite(chg) && bars.length >= 2) {
-      const prev = bars[bars.length - 2].close;
-      if (prev > 0) chg = ((bars[bars.length - 1].close - prev) / prev) * 100;
-    }
-    if (Number.isFinite(chg)) {
-      badge.textContent = fmtPct(chg);
-      badge.className = "legend-badge " + (chg > 0 ? "up" : chg < 0 ? "down" : "");
-    } else {
-      badge.textContent = "—";
-      badge.className = "legend-badge";
-    }
+    const detSym = document.getElementById("detSym");
+    const detName = document.getElementById("detName");
+    const detExch = document.getElementById("detExch");
+    const detPrice = document.getElementById("detPrice");
+    const detCcy = document.getElementById("detCcy");
+    const detChg = document.getElementById("detChg");
+    const detHL = document.getElementById("detHL");
+    const detVol = document.getElementById("detVol");
+    const detRsi = document.getElementById("detRsi");
+    const detIsin = document.getElementById("detIsin");
+
+    if (detSym) detSym.textContent = sym;
+    if (detName) detName.textContent = companyName;
+    if (detExch) detExch.textContent = exch;
+    if (detCcy) detCcy.textContent = meta && meta.type === "egx_stock" ? "EGP" : "USD";
+    if (detIsin) detIsin.textContent = (meta && meta.isin) || "—";
 
     const ohlcEl = document.getElementById("lgOhlc");
     const indsEl = document.getElementById("lgInds");
     if (!bars.length) {
-      ohlcEl.textContent = "O — · H — · L — · C —";
+      ohlcEl.textContent = "O — H — L — C —";
+      ohlcEl.className = "tv-lg-ohlc";
       indsEl.textContent = "";
+      if (detPrice) detPrice.textContent = quote ? fmt(quote.last_close) : "—";
+      if (detChg) {
+        const chgQ = quote ? Number(quote.change_pct) : NaN;
+        detChg.textContent = Number.isFinite(chgQ) ? fmtPct(chgQ) : "—";
+        detChg.className = "tv-det-chg " + (chgQ > 0 ? "up" : chgQ < 0 ? "down" : "");
+      }
       return;
     }
 
     const relIdx = state.hoverIdx !== null && state.hoverIdx >= 0 && state.hoverIdx < bars.length ? state.hoverIdx : bars.length - 1;
     const absIdx = win.start + relIdx;
     const b = bars[relIdx];
-    ohlcEl.textContent = `O ${fmt(b.open)} · H ${fmt(b.high)} · L ${fmt(b.low)} · C ${fmt(b.close)} · V ${fmtVol(b.volume)}`;
+    const prevBar = absIdx > 0 ? allBars[absIdx - 1] : null;
+    const diff = prevBar ? b.close - prevBar.close : b.close - b.open;
+    const pct = prevBar && prevBar.close > 0 ? (diff / prevBar.close) * 100 : (b.open > 0 ? ((b.close - b.open) / b.open) * 100 : 0);
+    const dirCls = diff >= 0 ? "up" : "down";
 
+    ohlcEl.textContent = `O${fmt(b.open)} H${fmt(b.high)} L${fmt(b.low)} C${fmt(b.close)} ${diff >= 0 ? "+" : ""}${fmt(diff)} (${fmtPct(pct)})`;
+    ohlcEl.className = `tv-lg-ohlc ${dirCls}`;
+
+    const rsiAll = calcRSI(allBars, 14);
     const parts = [];
+    if (state.indicators.volume) parts.push(`Vol ${fmtVol(b.volume)}`);
     if (state.indicators.ema20) {
       const v = calcEMA(allBars, 20)[absIdx];
       if (Number.isFinite(v)) parts.push(`EMA20 ${fmt(v)}`);
@@ -344,10 +460,23 @@
       if (Number.isFinite(v)) parts.push(`SMA20 ${fmt(v)}`);
     }
     if (state.indicators.rsi14) {
-      const v = calcRSI(allBars, 14)[absIdx];
+      const v = rsiAll[absIdx];
       if (Number.isFinite(v)) parts.push(`RSI ${fmt(v, 1)}`);
     }
     indsEl.textContent = parts.join(" · ");
+
+    const lastBar = allBars[allBars.length - 1];
+    const lastPrev = allBars.length >= 2 ? allBars[allBars.length - 2].close : lastBar.open;
+    const lastPct = lastPrev > 0 ? ((lastBar.close - lastPrev) / lastPrev) * 100 : 0;
+    if (detPrice) detPrice.textContent = fmt(lastBar.close);
+    if (detChg) {
+      detChg.textContent = fmtPct(lastPct);
+      detChg.className = "tv-det-chg " + (lastPct >= 0 ? "up" : "down");
+    }
+    if (detHL) detHL.textContent = `${fmt(lastBar.high)} / ${fmt(lastBar.low)}`;
+    if (detVol) detVol.textContent = fmtVol(lastBar.volume);
+    const lastRsi = rsiAll[allBars.length - 1];
+    if (detRsi) detRsi.textContent = Number.isFinite(lastRsi) ? fmt(lastRsi, 1) : "—";
   }
 
   function getSymbolDrawings() {
@@ -355,12 +484,13 @@
   }
 
   function drawOverlays(ctx, geom, scale, win, pal) {
+    if (state.hideDrawings) return;
     const list = getSymbolDrawings();
     if (!list.length) return;
     const { topPad, plotW, priceH, rightPad } = geom;
     const step = plotW / Math.max(1, win.bars.length);
     const xOfAbs = (absIdx) => (absIdx - win.start + 0.5) * step;
-    const yOfPrice = (p) => topPad + ((scale.hi - p) / (scale.hi - scale.lo)) * priceH;
+    const yOfPrice = (p) => topPad + ((scale.hi - transformVal(p)) / (scale.hi - scale.lo)) * priceH;
 
     for (const d of list) {
       if (d.type === "hline") {
@@ -422,13 +552,13 @@
         for (const lv of levels) {
           const price = d.p1 + diff * lv;
           const y = yOfPrice(price);
-          ctx.strokeStyle = lv === 0.5 || lv === 0.618 ? "#ffb800" : pal.draw;
+          ctx.strokeStyle = lv === 0.5 || lv === 0.618 ? pal.ema50 : pal.draw;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(Math.max(0, minX), y);
           ctx.lineTo(Math.min(plotW, maxX), y);
           ctx.stroke();
-          ctx.fillStyle = lv === 0.5 || lv === 0.618 ? "#ffb800" : pal.draw;
+          ctx.fillStyle = lv === 0.5 || lv === 0.618 ? pal.ema50 : pal.draw;
           ctx.fillText(`${(lv * 100).toFixed(1)}% (${fmt(price)})`, Math.max(4, minX + 4), y - 3);
         }
       }
@@ -459,7 +589,7 @@
     const allBars = getAllBars();
     const win = getWindowInfo(allBars);
     const bars = win.bars;
-    updateLegend(allBars, win);
+    updateLegendAndDetails(allBars, win);
 
     if (state.loading && !bars.length) {
       statusEl.hidden = false;
@@ -476,17 +606,18 @@
     const geom = getChartGeometry(W, H);
     const { topPad, plotW, plotH, volH, priceH, rightPad } = geom;
     const scale = computeScale(bars);
-    const yPrice = (v) => topPad + ((scale.hi - v) / (scale.hi - scale.lo)) * priceH;
+    const yPrice = (v) => topPad + ((scale.hi - transformVal(v)) / (scale.hi - scale.lo)) * priceH;
     const step = plotW / bars.length;
-    const bodyW = Math.max(2, Math.min(14, step * 0.64));
+    const bodyW = Math.max(2, Math.min(14, step * 0.65));
     const xAt = (i) => i * step + step * 0.5;
 
-    // Grid & Y Axis
+    // Dotted grid + price scale
     ctx.font = "11px Inter, system-ui, sans-serif";
     ctx.lineWidth = 1;
-    for (let r = 0; r <= 5; r++) {
-      const val = scale.lo + ((scale.hi - scale.lo) * r) / 5;
-      const y = Math.round(yPrice(val)) + 0.5;
+    for (let r = 0; r <= 6; r++) {
+      const tVal = scale.lo + ((scale.hi - scale.lo) * r) / 6;
+      const val = invertVal(tVal);
+      const y = Math.round(topPad + ((scale.hi - tVal) / (scale.hi - scale.lo)) * priceH) + 0.5;
       ctx.strokeStyle = pal.grid;
       ctx.beginPath();
       ctx.moveTo(0, y);
@@ -496,7 +627,7 @@
       ctx.fillText(fmt(val), plotW + 6, y + 4);
     }
 
-    // X Axis
+    // Time axis
     const labelCount = Math.max(2, Math.floor(plotW / 110));
     const tickEvery = Math.max(1, Math.floor(bars.length / labelCount));
     ctx.textAlign = "center";
@@ -510,12 +641,19 @@
       const lbl = formatAxisLabel(bars[i].time);
       if (lbl) {
         ctx.fillStyle = pal.axisText;
-        ctx.fillText(lbl, x, H - 8);
+        ctx.fillText(lbl, x, H - 7);
       }
     }
     ctx.textAlign = "left";
 
-    // Volume histogram
+    // Right price-scale border
+    ctx.strokeStyle = pal.grid;
+    ctx.beginPath();
+    ctx.moveTo(plotW + 0.5, 0);
+    ctx.lineTo(plotW + 0.5, H);
+    ctx.stroke();
+
+    // Volume pane
     if (state.indicators.volume && scale.maxVol > 0) {
       const volBase = topPad + plotH;
       for (let i = 0; i < bars.length; i++) {
@@ -526,27 +664,82 @@
       }
     }
 
-    // Candles
-    for (let i = 0; i < bars.length; i++) {
-      const b = bars[i];
-      const cx = xAt(i);
-      const color = b.close >= b.open ? pal.up : pal.down;
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = 1.1;
+    // Bollinger Bands overlay
+    if (state.indicators.bb20) {
+      const bb = calcBollinger(allBars, 20, 2);
+      ctx.fillStyle = pal.bbFill;
       ctx.beginPath();
-      ctx.moveTo(cx, yPrice(b.high));
-      ctx.lineTo(cx, yPrice(b.low));
-      ctx.stroke();
-      const yO = yPrice(b.open);
-      const yC = yPrice(b.close);
-      ctx.fillRect(cx - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1.5, Math.abs(yC - yO)));
+      let started = false;
+      for (let i = 0; i < bars.length; i++) {
+        const u = bb.upper[win.start + i];
+        if (!Number.isFinite(u)) continue;
+        if (!started) { ctx.moveTo(xAt(i), yPrice(u)); started = true; }
+        else ctx.lineTo(xAt(i), yPrice(u));
+      }
+      for (let i = bars.length - 1; i >= 0; i--) {
+        const l = bb.lower[win.start + i];
+        if (!Number.isFinite(l)) continue;
+        ctx.lineTo(xAt(i), yPrice(l));
+      }
+      if (started) { ctx.closePath(); ctx.fill(); }
+      const drawBand = (arr) => {
+        ctx.strokeStyle = pal.bb;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        let st = false;
+        for (let i = 0; i < bars.length; i++) {
+          const v = arr[win.start + i];
+          if (!Number.isFinite(v)) continue;
+          if (!st) { ctx.moveTo(xAt(i), yPrice(v)); st = true; }
+          else ctx.lineTo(xAt(i), yPrice(v));
+        }
+        ctx.stroke();
+      };
+      drawBand(bb.upper);
+      drawBand(bb.lower);
     }
 
-    // Indicators
+    // Series style (Candles / Line / Area)
+    if (state.chartStyle === "candles") {
+      for (let i = 0; i < bars.length; i++) {
+        const b = bars[i];
+        const cx = xAt(i);
+        const color = b.close >= b.open ? pal.up : pal.down;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(cx, yPrice(b.high));
+        ctx.lineTo(cx, yPrice(b.low));
+        ctx.stroke();
+        const yO = yPrice(b.open);
+        const yC = yPrice(b.close);
+        ctx.fillRect(cx - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1.5, Math.abs(yC - yO)));
+      }
+    } else {
+      ctx.beginPath();
+      for (let i = 0; i < bars.length; i++) {
+        const x = xAt(i);
+        const y = yPrice(bars[i].close);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (state.chartStyle === "area") {
+        ctx.lineTo(xAt(bars.length - 1), topPad + priceH);
+        ctx.lineTo(xAt(0), topPad + priceH);
+        ctx.closePath();
+        ctx.fillStyle = pal.accentSoft;
+        ctx.fill();
+      }
+    }
+
+    // Moving averages
     const drawMA = (arr, color) => {
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1.7;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       let started = false;
       for (let i = 0; i < bars.length; i++) {
@@ -554,12 +747,8 @@
         if (!Number.isFinite(v)) continue;
         const x = xAt(i);
         const y = yPrice(v);
-        if (!started) {
-          ctx.moveTo(x, y);
-          started = true;
-        } else {
-          ctx.lineTo(x, y);
-        }
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
       }
       ctx.stroke();
     };
@@ -567,10 +756,10 @@
     if (state.indicators.ema50) drawMA(calcEMA(allBars, 50), pal.ema50);
     if (state.indicators.sma20) drawMA(calcSMA(allBars, 20), pal.sma20);
 
-    // User drawings
+    // Drawings
     drawOverlays(ctx, geom, scale, win, pal);
 
-    // Last price line
+    // Dashed last-price line + label
     const last = bars[bars.length - 1];
     if (state.indicators.lastLine && last) {
       const yl = yPrice(last.close);
@@ -584,7 +773,7 @@
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = c;
-      ctx.fillRect(plotW + 1, yl - 10, rightPad - 3, 20);
+      ctx.fillRect(plotW + 1, yl - 10, rightPad - 2, 20);
       ctx.fillStyle = pal.chipText;
       ctx.font = "bold 10.5px Inter, system-ui, sans-serif";
       ctx.fillText(fmt(last.close), plotW + 6, yl + 4);
@@ -611,6 +800,8 @@
   async function fetchLiveBars(sym, interval) {
     const key = cacheKey(sym, interval);
     if (state.liveCache.has(key)) {
+      const cached = state.liveCache.get(key);
+      syncQuoteFromBars(sym, cached, interval);
       state.loadError = "";
       drawChart();
       return;
@@ -633,6 +824,7 @@
       const bars = normalizeBars(data);
       if (bars.length) {
         state.liveCache.set(key, bars);
+        syncQuoteFromBars(sym, bars, interval);
       } else {
         state.loadError = "No chart data available for this symbol and timeframe.";
       }
@@ -679,6 +871,30 @@
     fetchLiveBars(state.activeSymbol, iv);
   }
 
+  function applyRange(rangeKey) {
+    document.querySelectorAll("[data-range]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.range === rangeKey);
+    });
+    const map = {
+      "1d": { iv: "15m", count: 24 },
+      "5d": { iv: "15m", count: 90 },
+      "1m": { iv: "1d", count: 22 },
+      "3m": { iv: "1d", count: 65 },
+      "6m": { iv: "1d", count: 125 },
+      ytd: { iv: "1d", count: 200 },
+      "1y": { iv: "1d", count: 250 },
+      all: { iv: "1wk", count: 300 },
+    };
+    const cfg = map[rangeKey] || map["6m"];
+    state.visibleCount = cfg.count;
+    if (cfg.iv !== state.interval) {
+      setIntervalTf(cfg.iv);
+    } else {
+      state.endOffset = 0;
+      drawChart();
+    }
+  }
+
   function getWatchlistItems() {
     const tab = state.wlTab;
     if (tab === "active") {
@@ -722,25 +938,25 @@
 
     for (const it of items) {
       const row = document.createElement("div");
-      row.className = "wl-row" + (it.ticker === state.activeSymbol ? " active" : "");
+      row.className = "tv-wl-row" + (it.ticker === state.activeSymbol ? " active" : "");
 
       const left = document.createElement("div");
       const symEl = document.createElement("div");
-      symEl.className = "wl-sym";
+      symEl.className = "tv-wl-sym";
       symEl.textContent = it.ticker;
       const subEl = document.createElement("div");
-      subEl.className = "wl-sub";
+      subEl.className = "tv-wl-sub";
       subEl.textContent = it.name;
       left.appendChild(symEl);
       left.appendChild(subEl);
 
       const priceEl = document.createElement("div");
-      priceEl.className = "wl-price";
+      priceEl.className = "tv-wl-last";
       priceEl.textContent = it.price !== null ? fmt(it.price) : "—";
 
       const chg = it.changePct !== null ? Number(it.changePct) : NaN;
       const chgEl = document.createElement("div");
-      chgEl.className = "wl-chg " + (chg > 0 ? "up" : chg < 0 ? "down" : "flat");
+      chgEl.className = "tv-wl-chg " + (chg > 0 ? "up" : chg < 0 ? "down" : "flat");
       chgEl.textContent = Number.isFinite(chg) ? fmtPct(chg) : "—";
 
       row.appendChild(left);
@@ -768,20 +984,20 @@
 
     for (const s of matches) {
       const row = document.createElement("div");
-      row.className = "sr-row";
+      row.className = "tv-sr-row";
       const main = document.createElement("div");
-      main.className = "sr-main";
+      main.className = "tv-sr-main";
       const t = document.createElement("div");
-      t.className = "sr-sym";
+      t.className = "tv-sr-sym";
       t.textContent = s.ticker;
       const n = document.createElement("div");
-      n.className = "sr-name";
+      n.className = "tv-sr-name";
       n.textContent = s.name_en || s.name_ar || "";
       main.appendChild(t);
       main.appendChild(n);
 
       const badge = document.createElement("div");
-      badge.className = "sr-meta";
+      badge.className = "tv-sr-badge";
       badge.textContent = s.type === "egx_stock" ? (s.yahoo_intraday ? "15m" : s.yahoo_daily ? "1D" : "EGX") : s.type.replace(/_/g, " ");
 
       row.appendChild(main);
@@ -803,13 +1019,13 @@
   }
 
   function closeModals() {
-    document.querySelectorAll(".modal-backdrop").forEach((m) => {
+    document.querySelectorAll(".tv-modal-bg").forEach((m) => {
       m.hidden = true;
     });
   }
 
   function setMobActive(key) {
-    document.querySelectorAll(".mob-btn").forEach((b) => {
+    document.querySelectorAll(".tv-mob-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.mob === key);
     });
   }
@@ -826,7 +1042,16 @@
     const y = clientY - rect.top;
     if (x < 0 || x > geom.plotW || y < geom.topPad || y > geom.topPad + geom.priceH) return null;
     const relIdx = Math.min(win.bars.length - 1, Math.max(0, Math.floor((x / geom.plotW) * win.bars.length)));
-    const price = scale.hi - ((y - geom.topPad) / geom.priceH) * (scale.hi - scale.lo);
+    let price = invertVal(scale.hi - ((y - geom.topPad) / geom.priceH) * (scale.hi - scale.lo));
+    if (state.magnet) {
+      const b = win.bars[relIdx];
+      const candidates = [b.open, b.high, b.low, b.close];
+      let best = candidates[0];
+      for (const c of candidates) {
+        if (Math.abs(c - price) < Math.abs(best - price)) best = c;
+      }
+      price = best;
+    }
     return { absIdx: win.start + relIdx, relIdx, price };
   }
 
@@ -835,11 +1060,22 @@
       applyTheme(getTheme() === "dark" ? "light" : "dark");
     });
 
-    document.getElementById("searchBtn").addEventListener("click", () => openModal("searchModal"));
-    document.getElementById("indicatorsBtn").addEventListener("click", () => openModal("indicatorsModal"));
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
 
-    document.getElementById("watchlistBtn").addEventListener("click", () => {
-      document.getElementById("watchlistPanel").classList.toggle("is-hidden");
+    document.getElementById("searchBtn").addEventListener("click", () => openModal("searchModal"));
+    document.getElementById("rrSearchBtn").addEventListener("click", () => openModal("searchModal"));
+    document.getElementById("indicatorsBtn").addEventListener("click", () => openModal("indicatorsModal"));
+    document.getElementById("rrIndBtn").addEventListener("click", () => openModal("indicatorsModal"));
+
+    document.getElementById("watchlistBtn").addEventListener("click", (e) => {
+      const hidden = document.getElementById("watchlistPanel").classList.toggle("is-hidden");
+      e.currentTarget.classList.toggle("active", !hidden);
       requestAnimationFrame(drawChart);
     });
 
@@ -850,19 +1086,43 @@
         setMobActive("chart");
       } else {
         panel.classList.add("is-hidden");
+        document.getElementById("watchlistBtn").classList.remove("active");
       }
       requestAnimationFrame(drawChart);
     });
 
     document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeModals));
-    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+    document.querySelectorAll(".tv-modal-bg").forEach((bd) => {
       bd.addEventListener("click", (e) => {
         if (e.target === bd) closeModals();
       });
     });
 
-    document.querySelectorAll("[data-interval]").forEach((pill) => {
-      pill.addEventListener("click", () => setIntervalTf(pill.dataset.interval));
+    document.querySelectorAll("[data-interval]").forEach((btn) => {
+      btn.addEventListener("click", () => setIntervalTf(btn.dataset.interval));
+    });
+
+    document.querySelectorAll("[data-style]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.chartStyle = btn.dataset.style;
+        document.querySelectorAll("[data-style]").forEach((b) => b.classList.toggle("active", b === btn));
+        drawChart();
+      });
+    });
+
+    document.querySelectorAll("[data-range]").forEach((btn) => {
+      btn.addEventListener("click", () => applyRange(btn.dataset.range));
+    });
+
+    document.getElementById("logScaleBtn").addEventListener("click", (e) => {
+      state.logScale = !state.logScale;
+      e.currentTarget.classList.toggle("active", state.logScale);
+      drawChart();
+    });
+
+    document.getElementById("autoScaleBtn").addEventListener("click", () => {
+      state.endOffset = 0;
+      drawChart();
     });
 
     document.getElementById("zoomInBtn").addEventListener("click", () => {
@@ -874,13 +1134,24 @@
       drawChart();
     });
 
-    document.querySelectorAll(".rail-btn[data-tool]").forEach((btn) => {
+    document.querySelectorAll(".tv-rail-btn[data-tool]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".rail-btn[data-tool]").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tv-rail-btn[data-tool]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         state.activeTool = btn.dataset.tool;
         state.pendingPoint = null;
       });
+    });
+
+    document.getElementById("magnetBtn").addEventListener("click", (e) => {
+      state.magnet = !state.magnet;
+      e.currentTarget.classList.toggle("active", state.magnet);
+    });
+
+    document.getElementById("hideDrawBtn").addEventListener("click", (e) => {
+      state.hideDrawings = !state.hideDrawings;
+      e.currentTarget.classList.toggle("active", state.hideDrawings);
+      drawChart();
     });
 
     document.getElementById("clearDrawBtn").addEventListener("click", () => {
@@ -891,18 +1162,27 @@
     });
 
     document.getElementById("resetChartBtn").addEventListener("click", () => {
-      state.visibleCount = 90;
+      state.visibleCount = 110;
       state.endOffset = 0;
       state.hoverIdx = null;
+      state.logScale = false;
+      document.getElementById("logScaleBtn").classList.remove("active");
       drawChart();
     });
 
-    document.querySelectorAll(".ind-row[data-ind]").forEach((row) => {
+    document.querySelectorAll(".tv-ind-row[data-ind]").forEach((row) => {
       row.addEventListener("click", () => {
         const key = row.dataset.ind;
         state.indicators[key] = !state.indicators[key];
-        row.querySelector(".switch").classList.toggle("on", state.indicators[key]);
+        row.querySelector(".tv-switch").classList.toggle("on", state.indicators[key]);
         drawChart();
+      });
+    });
+
+    document.getElementById("indSearchInput").addEventListener("input", (e) => {
+      const q = (e.target.value || "").trim().toLowerCase();
+      document.querySelectorAll(".tv-ind-row[data-ind]").forEach((row) => {
+        row.style.display = !q || row.textContent.toLowerCase().includes(q) ? "" : "none";
       });
     });
 
@@ -927,7 +1207,7 @@
       });
     });
 
-    document.querySelectorAll(".mob-btn").forEach((btn) => {
+    document.querySelectorAll(".tv-mob-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.dataset.mob;
         const wl = document.getElementById("watchlistPanel");
@@ -954,7 +1234,6 @@
 
     const canvas = document.getElementById("chartCanvas");
 
-    // Mouse draw / pan / hover
     canvas.addEventListener("mousedown", (e) => {
       if (state.activeTool === "cross") {
         state.isPanning = true;
@@ -1013,7 +1292,6 @@
       drawChart();
     }, { passive: false });
 
-    // Touch pan
     canvas.addEventListener("touchstart", (e) => {
       if (e.touches.length === 1) {
         state.isPanning = true;
@@ -1044,6 +1322,8 @@
   async function boot() {
     applyTheme(getTheme());
     bindEvents();
+    updateClock();
+    setInterval(updateClock, 1000);
 
     const hashSym = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim().toUpperCase();
     if (hashSym) state.activeSymbol = hashSym;
@@ -1073,8 +1353,8 @@
     }
 
     renderWatchlist();
-    drawChart();
-    fetchLiveBars(state.activeSymbol, state.interval);
+    // Always fetch live /api/chart first so stale snapshot candles never flash
+    await fetchLiveBars(state.activeSymbol, state.interval);
   }
 
   boot();

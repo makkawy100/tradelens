@@ -547,11 +547,13 @@ function parseYahooBars(data) {
     const c = Number(closes[i]);
     const v = Number(volumes[i] ?? 0);
     if (![t, o, h, l, c].every(Number.isFinite) || c <= 0) continue;
+    const clampedHigh = Math.max(o, h, l, c);
+    const clampedLow = Math.min(o, h, l, c);
     bars.push({
       time: t,
       open: o,
-      high: h,
-      low: l,
+      high: clampedHigh,
+      low: clampedLow,
       close: c,
       volume: Number.isFinite(v) && v > 0 ? v : 0,
     });

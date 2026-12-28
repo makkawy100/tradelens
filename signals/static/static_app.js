@@ -258,10 +258,45 @@
 
   const cairoFmt = createCairoFormatters();
 
+  function computeLiveEgxMarket() {
+    try {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: CAIRO_TZ,
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).formatToParts(now);
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+      const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const dow = dayMap[get("weekday")];
+      const hour = Number(get("hour")) % 24;
+      const minute = Number(get("minute"));
+      const mins = hour * 60 + minute;
+      const isTradingDay = dow >= 0 && dow <= 4; // Sun-Thu
+      const isOpen = isTradingDay && mins >= 600 && mins < 870; // 10:00 - 14:30 Cairo
+      if (isOpen) {
+        return { is_open: true, label: "السوق مفتوح", detail: "يغلق 14:30 بتوقيت القاهرة" };
+      }
+      const nextNames = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      let nextDow = dow;
+      if (isTradingDay && mins < 600) {
+        nextDow = dow;
+      } else {
+        nextDow = (dow + 1) % 7;
+        while (nextDow === 5 || nextDow === 6) nextDow = (nextDow + 1) % 7;
+      }
+      return { is_open: false, label: "السوق مقفول", detail: `يفتح ${nextNames[nextDow]} 10:00 بتوقيت القاهرة` };
+    } catch (_err) {
+      return isObj(DATA.market) ? DATA.market : { is_open: false, label: "حالة السوق غير متاحة", detail: "" };
+    }
+  }
+
   function renderStatus() {
     const pills = document.getElementById("status-pills");
     clearNode(pills);
-    const market = isObj(DATA.market) ? DATA.market : {};
+    const market = computeLiveEgxMarket();
     const sources = isObj(DATA.sources) ? DATA.sources : {};
     const daily = isObj(sources.daily) ? sources.daily : {};
     const intraday = isObj(sources.intraday) ? sources.intraday : {};
@@ -762,10 +797,12 @@
       }
       const time = Number(b.time);
       const open = Number(b.open);
-      const high = Number(b.high);
-      const low = Number(b.low);
+      const rawHigh = Number(b.high);
+      const rawLow = Number(b.low);
       const close = Number(b.close);
-      if (high < low || close <= 0) continue;
+      if (close <= 0) continue;
+      const high = Math.max(open, rawHigh, rawLow, close);
+      const low = Math.min(open, rawHigh, rawLow, close);
       const volume = isFiniteNum(b.volume) && Number(b.volume) >= 0 ? Number(b.volume) : null;
       byTime.set(time, { time, open, high, low, close, volume });
     }
