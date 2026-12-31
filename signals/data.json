@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-30T22:24:40.428552+02:00",
- "generated_at_label": "2026-12-30 22:24",
+ "generated_at": "2026-12-31T22:39:36.679453+02:00",
+ "generated_at_label": "2026-12-31 22:39",
  "market": {
   "is_open": false,
   "label": "السوق مقفول",
-  "detail": "يفتح Thu 10:00 بتوقيت القاهرة",
-  "now": "2026-12-30T22:24:40.428552+02:00",
+  "detail": "يفتح Sun 10:00 بتوقيت القاهرة",
+  "now": "2026-12-31T22:39:36.679453+02:00",
   "timezone": "Africa/Cairo"
  },
  "sources": {
@@ -14,7 +14,7 @@
    "interval": "1d",
    "delay_minutes": 0,
    "note": "إغلاق يومي",
-   "ohlc_anomalies": 915
+   "ohlc_anomalies": 929
   },
   "intraday": {
    "provider": null,
@@ -26,45 +26,43 @@
   "live_overlay": {
    "provider": "tradingview",
    "active": true,
-   "fetched_at": "2026-12-30T22:24:40.428552+02:00",
-   "fetched_at_label": "2026-12-30 22:24",
+   "fetched_at": "2026-12-31T22:39:36.679453+02:00",
+   "fetched_at_label": "2026-12-31 22:39",
    "matched_symbols": 41,
    "overlaid_symbols": [
     "ABUK",
-    "ALCN",
-    "AMOC",
-    "ATLC",
+    "ADIB",
     "BINV",
     "CCAP",
     "CIEB",
     "CLHO",
     "COMI",
     "DOMT",
+    "EAST",
     "EFIH",
     "ELSH",
     "ETEL",
     "FAIT",
     "HRHO",
-    "ISPH",
+    "IRON",
     "JUFO",
     "KZPC",
     "MPCI",
     "MTIE",
     "NCCW",
+    "OCDI",
     "OIH",
     "ORAS",
     "ORWE",
     "PHDC",
     "POUL",
     "RAYA",
-    "RMDA",
     "SCEM",
-    "SKPC",
+    "SUGR",
     "SVCE",
     "SWDY",
     "TALM",
-    "TMGH",
-    "UEFM"
+    "ZEOT"
    ],
    "stale_symbols": [
     "ORAS"
@@ -77,9 +75,9 @@
   }
  },
  "freshness": {
-  "bar_time": "2026-12-29T14:30:00+02:00",
-  "bar_time_label": "2026-12-29 14:30",
-  "bar_age_minutes": 1914.7,
+  "bar_time": "2026-12-30T14:30:00+02:00",
+  "bar_time_label": "2026-12-30 14:30",
+  "bar_age_minutes": 1929.6,
   "delay_minutes": 0
  },
  "symbols": [
@@ -132,109 +130,109 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.720593+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.694031+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 70.56,
-   "change_pct": 0.94,
+   "last_close": 70.95,
+   "change_pct": 0.55,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (69.90)؛ السعر والمؤشرات من TradingView مصر (70.56)",
-   "rsi14": 47.328,
-   "ema20": 70.347,
-   "ema50": 74.02,
+   "warning": "فرق سعر عن Yahoo (70.56)؛ السعر والمؤشرات من TradingView مصر (70.95)",
+   "rsi14": 49.027,
+   "ema20": 70.405,
+   "ema50": 73.9,
    "trend": "هابط"
   },
   {
    "symbol": "ADIB",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 15,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.325690+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.608794+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 45.65,
-   "change_pct": 0.2,
-   "price_source": "yahoo",
+   "last_close": 45.56,
+   "change_pct": -0.31,
+   "price_source": "tradingview",
    "data_quality": [],
-   "warning": null,
-   "rsi14": 44.782,
-   "ema20": 46.086,
-   "ema50": 46.926,
+   "warning": "فرق سعر عن Yahoo (45.70)؛ السعر والمؤشرات من TradingView مصر (45.56)",
+   "rsi14": 44.031,
+   "ema20": 46.007,
+   "ema50": 46.843,
    "trend": "هابط"
   },
   {
    "symbol": "ALCN",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 0,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.068575+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.151402+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 30.01,
    "change_pct": -0.79,
-   "price_source": "tradingview",
+   "price_source": "yahoo",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (30.25)؛ السعر والمؤشرات من TradingView مصر (30.01)",
-   "rsi14": 48.068,
+   "warning": null,
+   "rsi14": 48.111,
    "ema20": 29.945,
-   "ema50": 30.796,
+   "ema50": 30.771,
    "trend": "هابط"
   },
   {
    "symbol": "AMOC",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 0,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.848366+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.921567+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 11.25,
    "change_pct": 0.27,
-   "price_source": "tradingview",
+   "price_source": "yahoo",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (11.22)؛ السعر والمؤشرات من TradingView مصر (11.25)",
-   "rsi14": 44.208,
-   "ema20": 11.303,
-   "ema50": 11.856,
+   "warning": null,
+   "rsi14": 44.256,
+   "ema20": 11.3,
+   "ema50": 11.815,
    "trend": "هابط"
   },
   {
    "symbol": "ATLC",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 0,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.094249+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.224276+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 4.98,
-   "change_pct": 0.2,
-   "price_source": "tradingview",
+   "last_close": 5.0,
+   "change_pct": 0.6,
+   "price_source": "yahoo",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (4.97)؛ السعر والمؤشرات من TradingView مصر (4.98)",
-   "rsi14": 46.533,
+   "warning": null,
+   "rsi14": 47.31,
    "ema20": 5.033,
-   "ema50": 5.191,
+   "ema50": 5.178,
    "trend": "هابط"
   },
   {
@@ -242,21 +240,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.145518+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.328562+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 50.49,
-   "change_pct": 2.0,
+   "last_close": 50.98,
+   "change_pct": 0.97,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (49.50)؛ السعر والمؤشرات من TradingView مصر (50.49)",
-   "rsi14": 49.445,
-   "ema20": 50.181,
-   "ema50": 51.52,
+   "warning": "فرق سعر عن Yahoo (50.49)؛ السعر والمؤشرات من TradingView مصر (50.98)",
+   "rsi14": 52.275,
+   "ema20": 50.257,
+   "ema50": 51.498,
    "trend": "هابط"
   },
   {
@@ -264,21 +262,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.975100+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.088655+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 5.7,
-   "change_pct": -1.21,
+   "last_close": 5.64,
+   "change_pct": -1.05,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (5.77)؛ السعر والمؤشرات من TradingView مصر (5.70)",
-   "rsi14": 49.504,
-   "ema20": 5.704,
-   "ema50": 5.768,
+   "warning": "فرق سعر عن Yahoo (5.70)؛ السعر والمؤشرات من TradingView مصر (5.64)",
+   "rsi14": 47.302,
+   "ema20": 5.698,
+   "ema50": 5.763,
    "trend": "هابط"
   },
   {
@@ -286,21 +284,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.107067+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.341372+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.36,
-   "change_pct": 1.57,
+   "last_close": 23.45,
+   "change_pct": 0.39,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (23.00)؛ السعر والمؤشرات من TradingView مصر (23.36)",
-   "rsi14": 54.043,
-   "ema20": 23.121,
-   "ema50": 23.221,
+   "warning": "فرق سعر عن Yahoo (23.36)؛ السعر والمؤشرات من TradingView مصر (23.45)",
+   "rsi14": 55.487,
+   "ema20": 23.152,
+   "ema50": 23.23,
    "trend": "هابط"
   },
   {
@@ -308,21 +306,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.895115+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.945949+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 13.66,
-   "change_pct": 0.74,
+   "last_close": 13.8,
+   "change_pct": 1.02,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (13.56)؛ السعر والمؤشرات من TradingView مصر (13.66)",
-   "rsi14": 57.654,
-   "ema20": 13.158,
-   "ema50": 13.674,
+   "warning": "فرق سعر عن Yahoo (13.66)؛ السعر والمؤشرات من TradingView مصر (13.80)",
+   "rsi14": 59.837,
+   "ema20": 13.219,
+   "ema50": 13.679,
    "trend": "هابط"
   },
   {
@@ -330,21 +328,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.734219+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.754408+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 127.21,
-   "change_pct": -0.62,
+   "last_close": 128.6,
+   "change_pct": 1.09,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (128.00)؛ السعر والمؤشرات من TradingView مصر (127.21)",
-   "rsi14": 52.224,
-   "ema20": 126.654,
-   "ema50": 126.811,
+   "warning": "فرق سعر عن Yahoo (127.21)؛ السعر والمؤشرات من TradingView مصر (128.60)",
+   "rsi14": 56.193,
+   "ema20": 126.84,
+   "ema50": 126.881,
    "trend": "هابط"
   },
   {
@@ -352,43 +350,43 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.089218+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.251248+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.95,
-   "change_pct": 3.5,
+   "last_close": 23.53,
+   "change_pct": -1.75,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (23.14)؛ السعر والمؤشرات من TradingView مصر (23.95)",
-   "rsi14": 55.209,
-   "ema20": 23.193,
-   "ema50": 23.787,
+   "warning": "فرق سعر عن Yahoo (23.95)؛ السعر والمؤشرات من TradingView مصر (23.53)",
+   "rsi14": 51.485,
+   "ema20": 23.225,
+   "ema50": 23.777,
    "trend": "هابط"
   },
   {
    "symbol": "EAST",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 15,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.710165+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.689042+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 32.36,
-   "change_pct": -0.15,
-   "price_source": "yahoo",
+   "last_close": 33.0,
+   "change_pct": 1.98,
+   "price_source": "tradingview",
    "data_quality": [],
-   "warning": null,
-   "rsi14": 41.179,
-   "ema20": 33.149,
-   "ema50": 33.04,
+   "warning": "فرق سعر عن Yahoo (32.36)؛ السعر والمؤشرات من TradingView مصر (33.00)",
+   "rsi14": 48.948,
+   "ema20": 33.075,
+   "ema50": 33.039,
    "trend": "صاعد"
   },
   {
@@ -396,21 +394,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.830435+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.860677+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 25.11,
-   "change_pct": 1.87,
+   "last_close": 25.5,
+   "change_pct": 1.55,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (24.65)؛ السعر والمؤشرات من TradingView مصر (25.11)",
-   "rsi14": 60.013,
-   "ema20": 24.266,
-   "ema50": 24.044,
+   "warning": "فرق سعر عن Yahoo (25.11)؛ السعر والمؤشرات من TradingView مصر (25.50)",
+   "rsi14": 63.196,
+   "ema20": 24.383,
+   "ema50": 24.101,
    "trend": "صاعد"
   },
   {
@@ -418,21 +416,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.053297+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.166581+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 10.51,
-   "change_pct": 1.06,
+   "last_close": 10.42,
+   "change_pct": -0.86,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (10.40)؛ السعر والمؤشرات من TradingView مصر (10.51)",
-   "rsi14": 49.638,
-   "ema20": 10.493,
-   "ema50": 10.738,
+   "warning": "فرق سعر عن Yahoo (10.51)؛ السعر والمؤشرات من TradingView مصر (10.42)",
+   "rsi14": 48.123,
+   "ema20": 10.486,
+   "ema50": 10.726,
    "trend": "هابط"
   },
   {
@@ -440,21 +438,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.673717+02:00",
-   "bars": 106,
+   "fetched_at": "2026-12-31T22:39:37.719828+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 147.99,
-   "change_pct": 2.76,
+   "last_close": 149.11,
+   "change_pct": 0.76,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (144.02)؛ السعر والمؤشرات من TradingView مصر (147.99)",
-   "rsi14": 65.629,
-   "ema20": 141.365,
-   "ema50": 137.153,
+   "warning": "فرق سعر عن Yahoo (147.99)؛ السعر والمؤشرات من TradingView مصر (149.11)",
+   "rsi14": 67.101,
+   "ema20": 142.103,
+   "ema50": 137.622,
    "trend": "صاعد"
   },
   {
@@ -462,21 +460,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.353437+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.619123+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 49.0,
-   "change_pct": 0.86,
+   "last_close": 49.84,
+   "change_pct": 1.71,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (48.58)؛ السعر والمؤشرات من TradingView مصر (49.00)",
-   "rsi14": 60.444,
-   "ema20": 47.546,
-   "ema50": 46.503,
+   "warning": "فرق سعر عن Yahoo (49.00)؛ السعر والمؤشرات من TradingView مصر (49.84)",
+   "rsi14": 64.182,
+   "ema20": 47.764,
+   "ema50": 46.634,
    "trend": "صاعد"
   },
   {
@@ -484,65 +482,65 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.697648+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.680255+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 24.9,
-   "change_pct": 1.22,
+   "last_close": 24.5,
+   "change_pct": -1.61,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (24.60)؛ السعر والمؤشرات من TradingView مصر (24.90)",
-   "rsi14": 45.907,
-   "ema20": 25.24,
-   "ema50": 25.314,
+   "warning": "فرق سعر عن Yahoo (24.90)؛ السعر والمؤشرات من TradingView مصر (24.50)",
+   "rsi14": 42.348,
+   "ema20": 25.17,
+   "ema50": 25.283,
    "trend": "هابط"
   },
   {
    "symbol": "IRON",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 15,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.191856+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.393425+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.91,
-   "change_pct": -0.91,
-   "price_source": "yahoo",
+   "last_close": 23.65,
+   "change_pct": -0.96,
+   "price_source": "tradingview",
    "data_quality": [],
-   "warning": null,
-   "rsi14": 48.406,
-   "ema20": 23.886,
-   "ema50": 24.773,
+   "warning": "فرق سعر عن Yahoo (23.88)؛ السعر والمؤشرات من TradingView مصر (23.65)",
+   "rsi14": 45.61,
+   "ema20": 23.861,
+   "ema50": 24.684,
    "trend": "هابط"
   },
   {
    "symbol": "ISPH",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 0,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.947504+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.051122+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 9.64,
    "change_pct": 0.21,
-   "price_source": "tradingview",
+   "price_source": "yahoo",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (9.62)؛ السعر والمؤشرات من TradingView مصر (9.64)",
-   "rsi14": 47.182,
-   "ema20": 9.651,
-   "ema50": 10.077,
+   "warning": null,
+   "rsi14": 47.103,
+   "ema20": 9.654,
+   "ema50": 10.081,
    "trend": "هابط"
   },
   {
@@ -550,21 +548,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.800887+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.917194+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 21.2,
-   "change_pct": 2.17,
+   "last_close": 21.39,
+   "change_pct": 0.9,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (20.75)؛ السعر والمؤشرات من TradingView مصر (21.20)",
-   "rsi14": 49.68,
-   "ema20": 20.942,
-   "ema50": 22.066,
+   "warning": "فرق سعر عن Yahoo (21.20)؛ السعر والمؤشرات من TradingView مصر (21.39)",
+   "rsi14": 51.877,
+   "ema20": 20.985,
+   "ema50": 22.039,
    "trend": "هابط"
   },
   {
@@ -572,21 +570,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.007972+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.188635+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 9.53,
-   "change_pct": -0.42,
+   "last_close": 9.47,
+   "change_pct": -0.63,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (9.57)؛ السعر والمؤشرات من TradingView مصر (9.53)",
-   "rsi14": 40.511,
-   "ema20": 9.817,
-   "ema50": 10.743,
+   "warning": "فرق سعر عن Yahoo (9.53)؛ السعر والمؤشرات من TradingView مصر (9.47)",
+   "rsi14": 39.685,
+   "ema20": 9.784,
+   "ema50": 10.693,
    "trend": "هابط"
   },
   {
@@ -594,21 +592,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.248410+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.475888+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 298.02,
-   "change_pct": -0.32,
+   "last_close": 295.1,
+   "change_pct": -0.98,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (298.99)؛ السعر والمؤشرات من TradingView مصر (298.02)",
-   "rsi14": 44.347,
-   "ema20": 303.856,
-   "ema50": 315.682,
+   "warning": "فرق سعر عن Yahoo (298.02)؛ السعر والمؤشرات من TradingView مصر (295.10)",
+   "rsi14": 42.825,
+   "ema20": 303.022,
+   "ema50": 314.875,
    "trend": "هابط"
   },
   {
@@ -616,21 +614,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.969875+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.032950+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 6.7,
-   "change_pct": 1.36,
+   "last_close": 6.65,
+   "change_pct": -0.75,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (6.61)؛ السعر والمؤشرات من TradingView مصر (6.70)",
-   "rsi14": 52.714,
-   "ema20": 6.584,
-   "ema50": 6.837,
+   "warning": "فرق سعر عن Yahoo (6.70)؛ السعر والمؤشرات من TradingView مصر (6.65)",
+   "rsi14": 50.749,
+   "ema20": 6.59,
+   "ema50": 6.83,
    "trend": "هابط"
   },
   {
@@ -638,43 +636,43 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.222840+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.428000+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 5.48,
-   "change_pct": -1.97,
+   "last_close": 5.45,
+   "change_pct": -0.55,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (5.59)؛ السعر والمؤشرات من TradingView مصر (5.48)",
-   "rsi14": 51.296,
-   "ema20": 5.42,
-   "ema50": 5.547,
+   "warning": "فرق سعر عن Yahoo (5.48)؛ السعر والمؤشرات من TradingView مصر (5.45)",
+   "rsi14": 50.382,
+   "ema20": 5.423,
+   "ema50": 5.543,
    "trend": "هابط"
   },
   {
    "symbol": "OCDI",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 15,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.852404+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.934368+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.15,
-   "change_pct": 0.13,
-   "price_source": "yahoo",
+   "last_close": 23.14,
+   "change_pct": -0.22,
+   "price_source": "tradingview",
    "data_quality": [],
-   "warning": null,
-   "rsi14": 41.582,
-   "ema20": 23.621,
-   "ema50": 24.552,
+   "warning": "فرق سعر عن Yahoo (23.19)؛ السعر والمؤشرات من TradingView مصر (23.14)",
+   "rsi14": 41.68,
+   "ema20": 23.541,
+   "ema50": 24.441,
    "trend": "هابط"
   },
   {
@@ -682,21 +680,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.335676+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.649038+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 1.57,
-   "change_pct": 0.64,
+   "last_close": 1.51,
+   "change_pct": -3.82,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (1.56)؛ السعر والمؤشرات من TradingView مصر (1.57)",
-   "rsi14": 52.369,
-   "ema20": 1.54,
-   "ema50": 1.608,
+   "warning": "فرق سعر عن Yahoo (1.57)؛ السعر والمؤشرات من TradingView مصر (1.51)",
+   "rsi14": 43.919,
+   "ema20": 1.537,
+   "ema50": 1.604,
    "trend": "هابط"
   },
   {
@@ -704,23 +702,23 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.658585+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.707425+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 730.0,
-   "change_pct": 0.34,
+   "change_pct": 0.0,
    "price_source": "tradingview",
    "data_quality": [
     "stale_feed"
    ],
    "warning": "شموع Yahoo مجمّدة عند 71.05؛ السعر (730.00) والمؤشرات من TradingView مصر",
    "rsi14": 45.841,
-   "ema20": 733.671,
-   "ema50": 759.949,
+   "ema20": 733.322,
+   "ema50": 758.775,
    "trend": "هابط"
   },
   {
@@ -728,21 +726,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.014501+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.212460+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.34,
-   "change_pct": 0.26,
+   "last_close": 24.49,
+   "change_pct": 4.93,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (23.28)؛ السعر والمؤشرات من TradingView مصر (23.34)",
-   "rsi14": 46.901,
-   "ema20": 23.329,
-   "ema50": 24.075,
+   "warning": "فرق سعر عن Yahoo (23.34)؛ السعر والمؤشرات من TradingView مصر (24.49)",
+   "rsi14": 62.027,
+   "ema20": 23.44,
+   "ema50": 24.092,
    "trend": "هابط"
   },
   {
@@ -750,21 +748,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.871061+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.894265+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 11.05,
-   "change_pct": -0.45,
+   "last_close": 11.01,
+   "change_pct": -0.36,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (11.10)؛ السعر والمؤشرات من TradingView مصر (11.05)",
-   "rsi14": 44.724,
-   "ema20": 11.159,
-   "ema50": 11.583,
+   "warning": "فرق سعر عن Yahoo (11.05)؛ السعر والمؤشرات من TradingView مصر (11.01)",
+   "rsi14": 43.732,
+   "ema20": 11.144,
+   "ema50": 11.561,
    "trend": "هابط"
   },
   {
@@ -772,23 +770,23 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.236332+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.482605+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 6.35,
-   "change_pct": 0.32,
+   "last_close": 6.4,
+   "change_pct": 0.79,
    "price_source": "tradingview",
    "data_quality": [
     "possible_split"
    ],
    "warning": "انقسام سهم محتمل يوم 2026-09-28 (-74.6%)؛ المؤشرات من TradingView مصر",
-   "rsi14": 35.303,
-   "ema20": 6.513,
-   "ema50": 7.466,
+   "rsi14": 37.644,
+   "ema20": 6.502,
+   "ema50": 7.424,
    "trend": "هابط"
   },
   {
@@ -796,43 +794,43 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.988747+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.075549+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 6.24,
-   "change_pct": 1.13,
+   "last_close": 6.19,
+   "change_pct": -0.8,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (6.17)؛ السعر والمؤشرات من TradingView مصر (6.24)",
-   "rsi14": 56.098,
-   "ema20": 6.024,
-   "ema50": 6.088,
+   "warning": "فرق سعر عن Yahoo (6.24)؛ السعر والمؤشرات من TradingView مصر (6.19)",
+   "rsi14": 54.525,
+   "ema20": 6.039,
+   "ema50": 6.092,
    "trend": "هابط"
   },
   {
    "symbol": "RMDA",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 0,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.208353+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.440797+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 5.04,
    "change_pct": 0.8,
-   "price_source": "tradingview",
+   "price_source": "yahoo",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (5.00)؛ السعر والمؤشرات من TradingView مصر (5.04)",
-   "rsi14": 51.636,
-   "ema20": 4.987,
-   "ema50": 5.12,
+   "warning": null,
+   "rsi14": 51.804,
+   "ema20": 4.986,
+   "ema50": 5.112,
    "trend": "هابط"
   },
   {
@@ -840,65 +838,65 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.121232+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.282381+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 80.5,
-   "change_pct": 1.39,
+   "last_close": 79.3,
+   "change_pct": -1.49,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (79.40)؛ السعر والمؤشرات من TradingView مصر (80.50)",
-   "rsi14": 31.033,
-   "ema20": 85.464,
-   "ema50": 88.691,
+   "warning": "فرق سعر عن Yahoo (80.50)؛ السعر والمؤشرات من TradingView مصر (79.30)",
+   "rsi14": 28.973,
+   "ema20": 84.877,
+   "ema50": 88.322,
    "trend": "هابط"
   },
   {
    "symbol": "SKPC",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 0,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.816071+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.881318+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 14.18,
    "change_pct": -0.21,
-   "price_source": "tradingview",
+   "price_source": "yahoo",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (14.21)؛ السعر والمؤشرات من TradingView مصر (14.18)",
-   "rsi14": 38.864,
-   "ema20": 14.54,
-   "ema50": 14.889,
+   "warning": null,
+   "rsi14": 38.754,
+   "ema20": 14.532,
+   "ema50": 14.862,
    "trend": "هابط"
   },
   {
    "symbol": "SUGR",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 15,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.890937+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.964300+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 58.01,
-   "change_pct": -0.84,
-   "price_source": "yahoo",
+   "last_close": 58.29,
+   "change_pct": 0.5,
+   "price_source": "tradingview",
    "data_quality": [],
-   "warning": null,
-   "rsi14": 63.856,
-   "ema20": 54.732,
-   "ema50": 53.28,
+   "warning": "فرق سعر عن Yahoo (58.00)؛ السعر والمؤشرات من TradingView مصر (58.29)",
+   "rsi14": 64.524,
+   "ema20": 55.355,
+   "ema50": 53.749,
    "trend": "صاعد"
   },
   {
@@ -906,21 +904,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.260973+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.505661+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 8.79,
-   "change_pct": 1.62,
+   "last_close": 8.57,
+   "change_pct": -2.5,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (8.65)؛ السعر والمؤشرات من TradingView مصر (8.79)",
-   "rsi14": 53.66,
-   "ema20": 8.596,
-   "ema50": 8.876,
+   "warning": "فرق سعر عن Yahoo (8.79)؛ السعر والمؤشرات من TradingView مصر (8.57)",
+   "rsi14": 48.238,
+   "ema20": 8.593,
+   "ema50": 8.864,
    "trend": "هابط"
   },
   {
@@ -928,21 +926,21 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.702582+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.749971+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 110.93,
-   "change_pct": 0.39,
+   "last_close": 111.19,
+   "change_pct": 0.23,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (110.50)؛ السعر والمؤشرات من TradingView مصر (110.93)",
-   "rsi14": 44.859,
-   "ema20": 111.989,
-   "ema50": 113.478,
+   "warning": "فرق سعر عن Yahoo (110.93)؛ السعر والمؤشرات من TradingView مصر (111.19)",
+   "rsi14": 45.739,
+   "ema20": 111.913,
+   "ema50": 113.388,
    "trend": "هابط"
   },
   {
@@ -950,87 +948,87 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.272680+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.499171+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 19.85,
-   "change_pct": 0.3,
+   "last_close": 19.76,
+   "change_pct": -0.45,
    "price_source": "tradingview",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (19.72)؛ السعر والمؤشرات من TradingView مصر (19.85)",
-   "rsi14": 52.45,
-   "ema20": 19.669,
-   "ema50": 19.765,
+   "warning": "فرق سعر عن Yahoo (19.85)؛ السعر والمؤشرات من TradingView مصر (19.76)",
+   "rsi14": 50.742,
+   "ema20": 19.678,
+   "ema50": 19.764,
    "trend": "هابط"
   },
   {
    "symbol": "TMGH",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 0,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.654021+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:37.731812+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 86.4,
    "change_pct": 1.04,
-   "price_source": "tradingview",
+   "price_source": "yahoo",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (85.51)؛ السعر والمؤشرات من TradingView مصر (86.40)",
-   "rsi14": 54.631,
-   "ema20": 85.177,
-   "ema50": 85.424,
+   "warning": null,
+   "rsi14": 54.623,
+   "ema20": 85.174,
+   "ema50": 85.483,
    "trend": "هابط"
   },
   {
    "symbol": "UEFM",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 15,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 0,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.180335+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.454930+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 410.54,
-   "change_pct": 3.67,
-   "price_source": "tradingview",
+   "change_pct": 5.16,
+   "price_source": "yahoo",
    "data_quality": [],
-   "warning": "فرق سعر عن Yahoo (390.40)؛ السعر والمؤشرات من TradingView مصر (410.54)",
-   "rsi14": 35.891,
-   "ema20": 436.107,
-   "ema50": 459.082,
+   "warning": null,
+   "rsi14": 34.956,
+   "ema20": 435.881,
+   "ema50": 459.763,
    "trend": "هابط"
   },
   {
    "symbol": "ZEOT",
    "interval": "1d",
    "source": "yahoo",
-   "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "delay_minutes": 15,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.358672+02:00",
-   "bars": 126,
+   "fetched_at": "2026-12-31T22:39:38.636327+02:00",
+   "bars": 127,
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 12.9,
-   "change_pct": -0.15,
-   "price_source": "yahoo",
+   "last_close": 13.39,
+   "change_pct": 3.72,
+   "price_source": "tradingview",
    "data_quality": [],
-   "warning": null,
-   "rsi14": 51.845,
-   "ema20": 12.897,
-   "ema50": 12.516,
+   "warning": "فرق سعر عن Yahoo (12.91)؛ السعر والمؤشرات من TradingView مصر (13.39)",
+   "rsi14": 58.802,
+   "ema20": 12.95,
+   "ema50": 12.58,
    "trend": "صاعد"
   }
  ],
@@ -1053,11 +1051,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.734219+02:00",
+   "fetched_at": "2026-12-31T22:39:37.754408+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -2066,11 +2064,19 @@
      "low": 126.54,
      "close": 128.0,
      "volume": 2190157.0
+    },
+    {
+     "time": 1798617600,
+     "open": 128.0,
+     "high": 128.25,
+     "low": 127.21,
+     "close": 127.21,
+     "volume": 761680.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 128.0,
-   "change_pct": 1.19,
+   "last_close": 127.21,
+   "change_pct": -0.62,
    "ema20": [
     {
      "time": 1785308400,
@@ -2499,6 +2505,10 @@
     {
      "time": 1798531200,
      "value": 126.5869
+    },
+    {
+     "time": 1798617600,
+     "value": 126.6463
     }
    ],
    "ema50": [
@@ -2809,18 +2819,22 @@
     {
      "time": 1798531200,
      "value": 126.7862
+    },
+    {
+     "time": 1798617600,
+     "value": 126.8028
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (128.00) يختلف عن TradingView مصر (127.21)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (127.21) يختلف عن TradingView مصر (128.60)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 29,
    "live_quote": {
-    "last_close": 127.21,
-    "change_pct": -0.62,
-    "rsi14": 52.224,
-    "ema20": 126.654,
-    "ema50": 126.811,
+    "last_close": 128.6,
+    "change_pct": 1.09,
+    "rsi14": 56.193,
+    "ema20": 126.84,
+    "ema50": 126.881,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -2831,11 +2845,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.697648+02:00",
+   "fetched_at": "2026-12-31T22:39:37.680255+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -3844,11 +3858,19 @@
      "low": 24.56,
      "close": 24.6,
      "volume": 6816954.0
+    },
+    {
+     "time": 1798617600,
+     "open": 24.6,
+     "high": 24.99,
+     "low": 24.64,
+     "close": 24.9,
+     "volume": 1642629.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 24.6,
-   "change_pct": -0.69,
+   "last_close": 24.9,
+   "change_pct": 1.22,
    "ema20": [
     {
      "time": 1785308400,
@@ -4277,6 +4299,10 @@
     {
      "time": 1798531200,
      "value": 25.2741
+    },
+    {
+     "time": 1798617600,
+     "value": 25.2385
     }
    ],
    "ema50": [
@@ -4587,18 +4613,22 @@
     {
      "time": 1798531200,
      "value": 25.3343
+    },
+    {
+     "time": 1798617600,
+     "value": 25.3172
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (24.60) يختلف عن TradingView مصر (24.90)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (24.90) يختلف عن TradingView مصر (24.50)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
-   "ohlc_anomalies": 21,
+   "ohlc_anomalies": 22,
    "live_quote": {
-    "last_close": 24.9,
-    "change_pct": 1.22,
-    "rsi14": 45.907,
-    "ema20": 25.24,
-    "ema50": 25.314,
+    "last_close": 24.5,
+    "change_pct": -1.61,
+    "rsi14": 42.348,
+    "ema20": 25.17,
+    "ema50": 25.283,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -4609,12 +4639,172 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.673717+02:00",
+   "fetched_at": "2026-12-31T22:39:37.719828+02:00",
    "bars": [
+    {
+     "time": 1782802800,
+     "open": 90.0,
+     "high": 93.34,
+     "low": 90.05,
+     "close": 92.3,
+     "volume": 799301.0
+    },
+    {
+     "time": 1782889200,
+     "open": 92.3,
+     "high": 94.0,
+     "low": 92.02,
+     "close": 92.61,
+     "volume": 269394.0
+    },
+    {
+     "time": 1783234800,
+     "open": 92.61,
+     "high": 93.93,
+     "low": 92.72,
+     "close": 92.77,
+     "volume": 244380.0
+    },
+    {
+     "time": 1783321200,
+     "open": 92.77,
+     "high": 96.5,
+     "low": 92.61,
+     "close": 96.5,
+     "volume": 1033387.0
+    },
+    {
+     "time": 1783407600,
+     "open": 96.5,
+     "high": 101.5,
+     "low": 96.01,
+     "close": 98.5,
+     "volume": 2392602.0
+    },
+    {
+     "time": 1783494000,
+     "open": 98.5,
+     "high": 99.25,
+     "low": 94.9,
+     "close": 96.69,
+     "volume": 655894.0
+    },
+    {
+     "time": 1783580400,
+     "open": 96.69,
+     "high": 98.56,
+     "low": 95.5,
+     "close": 97.85,
+     "volume": 362283.0
+    },
+    {
+     "time": 1783839600,
+     "open": 97.85,
+     "high": 99.0,
+     "low": 96.65,
+     "close": 98.68,
+     "volume": 371760.0
+    },
+    {
+     "time": 1783926000,
+     "open": 98.68,
+     "high": 98.68,
+     "low": 96.56,
+     "close": 97.0,
+     "volume": 628430.0
+    },
+    {
+     "time": 1784012400,
+     "open": 97.0,
+     "high": 97.49,
+     "low": 96.0,
+     "close": 97.25,
+     "volume": 350605.0
+    },
+    {
+     "time": 1784098800,
+     "open": 97.25,
+     "high": 99.97,
+     "low": 97.0,
+     "close": 98.2,
+     "volume": 550807.0
+    },
+    {
+     "time": 1784185200,
+     "open": 98.2,
+     "high": 99.5,
+     "low": 98.3,
+     "close": 98.3,
+     "volume": 573588.0
+    },
+    {
+     "time": 1784444400,
+     "open": 98.3,
+     "high": 100.5,
+     "low": 97.54,
+     "close": 98.81,
+     "volume": 634401.0
+    },
+    {
+     "time": 1784530800,
+     "open": 98.81,
+     "high": 100.9,
+     "low": 98.0,
+     "close": 99.84,
+     "volume": 727842.0
+    },
+    {
+     "time": 1784617200,
+     "open": 99.84,
+     "high": 104.8,
+     "low": 100.0,
+     "close": 103.61,
+     "volume": 1720466.0
+    },
+    {
+     "time": 1784703600,
+     "open": 103.61,
+     "high": 106.9,
+     "low": 103.0,
+     "close": 103.28,
+     "volume": 2211725.0
+    },
+    {
+     "time": 1785049200,
+     "open": 103.28,
+     "high": 104.99,
+     "low": 102.5,
+     "close": 103.01,
+     "volume": 361999.0
+    },
+    {
+     "time": 1785135600,
+     "open": 103.01,
+     "high": 104.69,
+     "low": 102.51,
+     "close": 103.5,
+     "volume": 1066823.0
+    },
+    {
+     "time": 1785222000,
+     "open": 103.5,
+     "high": 107.2,
+     "low": 104.01,
+     "close": 105.25,
+     "volume": 1120344.0
+    },
+    {
+     "time": 1785308400,
+     "open": 105.25,
+     "high": 108.0,
+     "low": 104.51,
+     "close": 106.8,
+     "volume": 736510.0
+    },
     {
      "time": 1785394800,
      "open": 106.8,
@@ -5462,347 +5652,435 @@
      "low": 143.63,
      "close": 144.02,
      "volume": 840665.0
+    },
+    {
+     "time": 1798617600,
+     "open": 144.02,
+     "high": 147.99,
+     "low": 144.25,
+     "close": 147.99,
+     "volume": 924262.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 144.02,
-   "change_pct": 0.36,
+   "last_close": 147.99,
+   "change_pct": 2.76,
    "ema20": [
     {
+     "time": 1785308400,
+     "value": 99.0375
+    },
+    {
+     "time": 1785394800,
+     "value": 99.472
+    },
+    {
+     "time": 1785654000,
+     "value": 100.7709
+    },
+    {
+     "time": 1785740400,
+     "value": 101.3927
+    },
+    {
+     "time": 1785826800,
+     "value": 102.0334
+    },
+    {
+     "time": 1785913200,
+     "value": 102.8874
+    },
+    {
+     "time": 1785999600,
+     "value": 103.4705
+    },
+    {
+     "time": 1786258800,
+     "value": 103.998
+    },
+    {
+     "time": 1786345200,
+     "value": 104.4754
+    },
+    {
+     "time": 1786431600,
+     "value": 105.0958
+    },
+    {
+     "time": 1786518000,
+     "value": 105.4191
+    },
+    {
+     "time": 1786604400,
+     "value": 106.2363
+    },
+    {
+     "time": 1786863600,
+     "value": 106.9757
+    },
+    {
+     "time": 1786950000,
+     "value": 107.8352
+    },
+    {
+     "time": 1787036400,
+     "value": 108.8956
+    },
+    {
+     "time": 1787122800,
+     "value": 109.5246
+    },
+    {
+     "time": 1787209200,
+     "value": 110.0356
+    },
+    {
+     "time": 1787468400,
+     "value": 110.8408
+    },
+    {
+     "time": 1787554800,
+     "value": 111.3798
+    },
+    {
+     "time": 1787641200,
+     "value": 111.8293
+    },
+    {
      "time": 1787727600,
-     "value": 112.5045
+     "value": 112.2265
     },
     {
      "time": 1788073200,
-     "value": 112.8526
+     "value": 112.6011
     },
     {
      "time": 1788159600,
-     "value": 113.1524
+     "value": 112.9248
     },
     {
      "time": 1788246000,
-     "value": 113.3264
+     "value": 113.1206
     },
     {
      "time": 1788332400,
-     "value": 113.4858
+     "value": 113.2996
     },
     {
      "time": 1788418800,
-     "value": 113.7243
+     "value": 113.5558
     },
     {
      "time": 1788678000,
-     "value": 114.1506
+     "value": 113.9981
     },
     {
      "time": 1788764400,
-     "value": 114.7839
+     "value": 114.6459
     },
     {
      "time": 1788850800,
-     "value": 115.2921
+     "value": 115.1672
     },
     {
      "time": 1788937200,
-     "value": 116.3109
+     "value": 116.198
     },
     {
      "time": 1789023600,
-     "value": 117.1623
+     "value": 117.0601
     },
     {
      "time": 1789282800,
-     "value": 118.1287
+     "value": 118.0363
     },
     {
      "time": 1789369200,
-     "value": 118.9736
+     "value": 118.8899
     },
     {
      "time": 1789455600,
-     "value": 120.2142
+     "value": 120.1385
     },
     {
      "time": 1789542000,
-     "value": 121.27
+     "value": 121.2015
     },
     {
      "time": 1789628400,
-     "value": 122.3871
+     "value": 122.3252
     },
     {
      "time": 1789887600,
-     "value": 123.256
+     "value": 123.1999
     },
     {
      "time": 1789974000,
-     "value": 124.3078
+     "value": 124.2571
     },
     {
      "time": 1790060400,
-     "value": 125.5642
+     "value": 125.5183
     },
     {
      "time": 1790146800,
-     "value": 126.7543
+     "value": 126.7128
     },
     {
      "time": 1790233200,
-     "value": 127.6339
+     "value": 127.5963
     },
     {
      "time": 1790492400,
-     "value": 128.1449
+     "value": 128.1109
     },
     {
      "time": 1790578800,
-     "value": 128.893
+     "value": 128.8623
     },
     {
      "time": 1790665200,
-     "value": 129.4499
+     "value": 129.4221
     },
     {
      "time": 1790751600,
-     "value": 129.8832
+     "value": 129.8581
     },
     {
      "time": 1790838000,
-     "value": 130.7239
+     "value": 130.7011
     },
     {
      "time": 1791097200,
-     "value": 132.5673
+     "value": 132.5467
     },
     {
      "time": 1791183600,
-     "value": 134.3228
+     "value": 134.3042
     },
     {
      "time": 1791270000,
-     "value": 135.8044
+     "value": 135.7876
     },
     {
      "time": 1791356400,
-     "value": 136.9659
+     "value": 136.9507
     },
     {
      "time": 1791702000,
-     "value": 137.7311
+     "value": 137.7173
     },
     {
      "time": 1791788400,
-     "value": 138.1853
+     "value": 138.1728
     },
     {
      "time": 1791874800,
-     "value": 139.0057
+     "value": 138.9944
     },
     {
      "time": 1791961200,
-     "value": 139.5766
+     "value": 139.5664
     },
     {
      "time": 1792047600,
-     "value": 140.1312
+     "value": 140.122
     },
     {
      "time": 1792306800,
-     "value": 140.0663
+     "value": 140.058
     },
     {
      "time": 1792393200,
-     "value": 140.1457
+     "value": 140.1382
     },
     {
      "time": 1792479600,
-     "value": 140.3223
+     "value": 140.3155
     },
     {
      "time": 1792566000,
-     "value": 140.3821
+     "value": 140.3759
     },
     {
      "time": 1792652400,
-     "value": 139.7648
+     "value": 139.7591
     },
     {
      "time": 1792911600,
-     "value": 138.2691
+     "value": 138.264
     },
     {
      "time": 1792998000,
-     "value": 136.2434
+     "value": 136.2388
     },
     {
      "time": 1793084400,
-     "value": 135.306
+     "value": 135.3018
     },
     {
      "time": 1793170800,
-     "value": 134.0502
+     "value": 134.0464
     },
     {
      "time": 1793257200,
-     "value": 132.7216
+     "value": 132.7182
     },
     {
      "time": 1793520000,
-     "value": 131.3024
+     "value": 131.2993
     },
     {
      "time": 1793606400,
-     "value": 130.3641
+     "value": 130.3613
     },
     {
      "time": 1793692800,
-     "value": 129.6513
+     "value": 129.6488
     },
     {
      "time": 1793779200,
-     "value": 129.494
+     "value": 129.4917
     },
     {
      "time": 1793865600,
-     "value": 129.4041
+     "value": 129.4021
     },
     {
      "time": 1794124800,
-     "value": 129.4323
+     "value": 129.4304
     },
     {
      "time": 1794211200,
-     "value": 129.8673
+     "value": 129.8656
     },
     {
      "time": 1794297600,
-     "value": 130.3561
+     "value": 130.3546
     },
     {
      "time": 1794384000,
-     "value": 130.7994
+     "value": 130.798
     },
     {
      "time": 1794470400,
-     "value": 131.009
+     "value": 131.0077
     },
     {
      "time": 1794816000,
-     "value": 132.151
+     "value": 132.1498
     },
     {
      "time": 1794902400,
-     "value": 133.0994
+     "value": 133.0984
     },
     {
      "time": 1794988800,
-     "value": 133.9423
+     "value": 133.9414
     },
     {
      "time": 1795075200,
-     "value": 134.2355
+     "value": 134.2346
     },
     {
      "time": 1795334400,
-     "value": 134.4987
+     "value": 134.498
     },
     {
      "time": 1795420800,
-     "value": 135.0208
+     "value": 135.0201
     },
     {
      "time": 1795507200,
-     "value": 135.5902
+     "value": 135.5896
     },
     {
      "time": 1795593600,
-     "value": 135.934
+     "value": 135.9334
     },
     {
      "time": 1795680000,
-     "value": 135.9308
+     "value": 135.9303
     },
     {
      "time": 1795939200,
-     "value": 136.0326
+     "value": 136.0321
     },
     {
      "time": 1796025600,
-     "value": 135.839
+     "value": 135.8386
     },
     {
      "time": 1796112000,
-     "value": 135.4601
+     "value": 135.4597
     },
     {
      "time": 1796198400,
-     "value": 135.1772
+     "value": 135.1769
     },
     {
      "time": 1796284800,
-     "value": 134.7527
+     "value": 134.7524
     },
     {
      "time": 1796544000,
-     "value": 134.2524
+     "value": 134.2522
     },
     {
      "time": 1796630400,
-     "value": 134.1046
+     "value": 134.1043
     },
     {
      "time": 1796716800,
-     "value": 134.1661
+     "value": 134.1658
     },
     {
      "time": 1796803200,
-     "value": 134.5302
+     "value": 134.53
     },
     {
      "time": 1796889600,
-     "value": 134.5769
+     "value": 134.5767
     },
     {
      "time": 1797148800,
-     "value": 134.3934
+     "value": 134.3932
     },
     {
      "time": 1797235200,
-     "value": 134.5464
+     "value": 134.5462
     },
     {
      "time": 1797321600,
-     "value": 134.7705
+     "value": 134.7704
     },
     {
      "time": 1797408000,
-     "value": 135.0305
+     "value": 135.0304
     },
     {
      "time": 1797494400,
-     "value": 135.7895
+     "value": 135.7894
     },
     {
      "time": 1797753600,
-     "value": 136.7153
+     "value": 136.7152
     },
     {
      "time": 1797840000,
-     "value": 137.5852
+     "value": 137.5851
     },
     {
      "time": 1797926400,
-     "value": 138.4076
+     "value": 138.4075
     },
     {
      "time": 1798012800,
-     "value": 139.0831
+     "value": 139.083
     },
     {
      "time": 1798099200,
-     "value": 139.6323
+     "value": 139.6322
     },
     {
      "time": 1798358400,
@@ -5815,248 +6093,336 @@
     {
      "time": 1798531200,
      "value": 140.6484
+    },
+    {
+     "time": 1798617600,
+     "value": 141.3476
     }
    ],
    "ema50": [
     {
+     "time": 1789023600,
+     "value": 108.3866
+    },
+    {
+     "time": 1789282800,
+     "value": 109.1287
+    },
+    {
+     "time": 1789369200,
+     "value": 109.8295
+    },
+    {
+     "time": 1789455600,
+     "value": 110.699
+    },
+    {
+     "time": 1789542000,
+     "value": 111.5068
+    },
+    {
+     "time": 1789628400,
+     "value": 112.3497
+    },
+    {
+     "time": 1789887600,
+     "value": 113.1011
+    },
+    {
+     "time": 1789974000,
+     "value": 113.9324
+    },
+    {
+     "time": 1790060400,
+     "value": 114.8566
+    },
+    {
+     "time": 1790146800,
+     "value": 115.7666
+    },
+    {
+     "time": 1790233200,
+     "value": 116.5597
+    },
+    {
+     "time": 1790492400,
+     "value": 117.2044
+    },
+    {
+     "time": 1790578800,
+     "value": 117.9415
+    },
+    {
+     "time": 1790665200,
+     "value": 118.6002
+    },
+    {
+     "time": 1790751600,
+     "value": 119.2041
+    },
+    {
+     "time": 1790838000,
+     "value": 119.9691
+    },
+    {
+     "time": 1791097200,
+     "value": 121.1499
+    },
+    {
+     "time": 1791183600,
+     "value": 122.3205
+    },
+    {
+     "time": 1791270000,
+     "value": 123.4013
+    },
+    {
+     "time": 1791356400,
+     "value": 124.3659
+    },
+    {
      "time": 1791702000,
-     "value": 123.7392
+     "value": 125.1751
     },
     {
      "time": 1791788400,
-     "value": 124.4749
+     "value": 125.8545
     },
     {
      "time": 1791874800,
-     "value": 125.3504
+     "value": 126.6759
     },
     {
      "time": 1791961200,
-     "value": 126.121
+     "value": 127.3945
     },
     {
      "time": 1792047600,
-     "value": 126.877
+     "value": 128.1006
     },
     {
      "time": 1792306800,
-     "value": 127.3701
+     "value": 128.5457
     },
     {
      "time": 1792393200,
-     "value": 127.9007
+     "value": 129.0301
     },
     {
      "time": 1792479600,
-     "value": 128.4536
+     "value": 129.5388
     },
     {
      "time": 1792566000,
-     "value": 128.9436
+     "value": 129.9863
     },
     {
      "time": 1792652400,
-     "value": 129.138
+     "value": 130.1397
     },
     {
      "time": 1792911600,
-     "value": 128.9389
+     "value": 129.9013
     },
     {
      "time": 1792998000,
-     "value": 128.4707
+     "value": 129.3954
     },
     {
      "time": 1793084400,
-     "value": 128.3895
+     "value": 129.2779
     },
     {
      "time": 1793170800,
-     "value": 128.1436
+     "value": 128.9972
     },
     {
      "time": 1793257200,
-     "value": 127.8282
+     "value": 128.6483
     },
     {
      "time": 1793520000,
-     "value": 127.4357
+     "value": 128.2237
     },
     {
      "time": 1793606400,
-     "value": 127.201
+     "value": 127.958
     },
     {
      "time": 1793692800,
-     "value": 127.0315
+     "value": 127.7589
     },
     {
      "time": 1793779200,
-     "value": 127.0695
+     "value": 127.7683
     },
     {
      "time": 1793865600,
-     "value": 127.1276
+     "value": 127.799
     },
     {
      "time": 1794124800,
-     "value": 127.2284
+     "value": 127.8736
     },
     {
      "time": 1794211200,
-     "value": 127.494
+     "value": 128.1138
     },
     {
      "time": 1794297600,
-     "value": 127.7883
+     "value": 128.3839
     },
     {
      "time": 1794384000,
-     "value": 128.0715
+     "value": 128.6437
     },
     {
      "time": 1794470400,
-     "value": 128.2648
+     "value": 128.8145
     },
     {
      "time": 1794816000,
-     "value": 128.8427
+     "value": 129.3708
     },
     {
      "time": 1794902400,
-     "value": 129.363
+     "value": 129.8704
     },
     {
      "time": 1794988800,
-     "value": 129.8566
+     "value": 130.3441
     },
     {
      "time": 1795075200,
-     "value": 130.1375
+     "value": 130.6059
     },
     {
      "time": 1795334400,
-     "value": 130.4066
+     "value": 130.8567
     },
     {
      "time": 1795420800,
-     "value": 130.782
+     "value": 131.2144
     },
     {
      "time": 1795507200,
-     "value": 131.1827
+     "value": 131.5982
     },
     {
      "time": 1795593600,
-     "value": 131.4971
+     "value": 131.8963
     },
     {
      "time": 1795680000,
-     "value": 131.6698
+     "value": 132.0533
     },
     {
      "time": 1795939200,
-     "value": 131.8788
+     "value": 132.2473
     },
     {
      "time": 1796025600,
-     "value": 131.962
+     "value": 132.316
     },
     {
      "time": 1796112000,
-     "value": 131.958
+     "value": 132.2981
     },
     {
      "time": 1796198400,
-     "value": 131.9789
+     "value": 132.3057
     },
     {
      "time": 1796284800,
-     "value": 131.9295
+     "value": 132.2435
     },
     {
      "time": 1796544000,
-     "value": 131.8342
+     "value": 132.1359
     },
     {
      "time": 1796630400,
-     "value": 131.8682
+     "value": 132.158
     },
     {
      "time": 1796716800,
-     "value": 131.9812
+     "value": 132.2597
     },
     {
      "time": 1796803200,
-     "value": 132.2168
+     "value": 132.4844
     },
     {
      "time": 1796889600,
-     "value": 132.3268
+     "value": 132.5838
     },
     {
      "time": 1797148800,
-     "value": 132.3394
+     "value": 132.5864
     },
     {
      "time": 1797235200,
-     "value": 132.483
+     "value": 132.7203
     },
     {
      "time": 1797321600,
-     "value": 132.6562
+     "value": 132.8842
     },
     {
      "time": 1797408000,
-     "value": 132.8462
+     "value": 133.0652
     },
     {
      "time": 1797494400,
-     "value": 133.2443
+     "value": 133.4548
     },
     {
      "time": 1797753600,
-     "value": 133.7254
+     "value": 133.9276
     },
     {
      "time": 1797840000,
-     "value": 134.2008
+     "value": 134.3951
     },
     {
      "time": 1797926400,
-     "value": 134.6722
+     "value": 134.8588
     },
     {
      "time": 1798012800,
-     "value": 135.0968
+     "value": 135.2761
     },
     {
      "time": 1798099200,
-     "value": 135.4793
+     "value": 135.6516
     },
     {
      "time": 1798358400,
-     "value": 135.775
+     "value": 135.9405
     },
     {
      "time": 1798444800,
-     "value": 136.0783
+     "value": 136.2374
     },
     {
      "time": 1798531200,
-     "value": 136.3898
+     "value": 136.5426
+    },
+    {
+     "time": 1798617600,
+     "value": 136.9915
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (144.02) يختلف عن TradingView مصر (147.99)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (147.99) يختلف عن TradingView مصر (149.11)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
-   "ohlc_anomalies": 25,
+   "ohlc_anomalies": 31,
    "live_quote": {
-    "last_close": 147.99,
-    "change_pct": 2.76,
-    "rsi14": 65.629,
-    "ema20": 141.365,
-    "ema50": 137.153,
+    "last_close": 149.11,
+    "change_pct": 0.76,
+    "rsi14": 67.101,
+    "ema20": 142.103,
+    "ema50": 137.622,
     "trend": "صاعد",
     "source": "tradingview",
     "delay_minutes": 15
@@ -6067,11 +6433,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.702582+02:00",
+   "fetched_at": "2026-12-31T22:39:37.749971+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -7080,11 +7446,19 @@
      "low": 110.02,
      "close": 110.5,
      "volume": 182677.0
+    },
+    {
+     "time": 1798617600,
+     "open": 110.5,
+     "high": 111.4,
+     "low": 110.5,
+     "close": 110.93,
+     "volume": 56996.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 110.5,
-   "change_pct": 0.12,
+   "last_close": 110.93,
+   "change_pct": 0.39,
    "ema20": [
     {
      "time": 1785308400,
@@ -7513,6 +7887,10 @@
     {
      "time": 1798531200,
      "value": 112.0563
+    },
+    {
+     "time": 1798617600,
+     "value": 111.9491
     }
    ],
    "ema50": [
@@ -7823,18 +8201,22 @@
     {
      "time": 1798531200,
      "value": 113.2193
+    },
+    {
+     "time": 1798617600,
+     "value": 113.1295
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (110.50) يختلف عن TradingView مصر (110.93)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (110.93) يختلف عن TradingView مصر (111.19)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 29,
    "live_quote": {
-    "last_close": 110.93,
-    "change_pct": 0.39,
-    "rsi14": 44.859,
-    "ema20": 111.989,
-    "ema50": 113.478,
+    "last_close": 111.19,
+    "change_pct": 0.23,
+    "rsi14": 45.739,
+    "ema20": 111.913,
+    "ema50": 113.388,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -7845,11 +8227,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.654021+02:00",
+   "fetched_at": "2026-12-31T22:39:37.731812+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -8858,11 +9240,19 @@
      "low": 85.45,
      "close": 85.51,
      "volume": 1707904.0
+    },
+    {
+     "time": 1798617600,
+     "open": 85.51,
+     "high": 86.9,
+     "low": 85.6,
+     "close": 86.4,
+     "volume": 2242344.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 85.51,
-   "change_pct": -0.13,
+   "last_close": 86.4,
+   "change_pct": 1.04,
    "ema20": [
     {
      "time": 1785308400,
@@ -9291,6 +9681,10 @@
     {
      "time": 1798531200,
      "value": 85.0455
+    },
+    {
+     "time": 1798617600,
+     "value": 85.1745
     }
    ],
    "ema50": [
@@ -9601,33 +9995,27 @@
     {
      "time": 1798531200,
      "value": 85.4454
+    },
+    {
+     "time": 1798617600,
+     "value": 85.4829
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (85.51) يختلف عن TradingView مصر (86.40)؛ الأرقام في الجدول محدثة من TradingView مصر.",
-   "price_source": "tradingview",
-   "ohlc_anomalies": 33,
-   "live_quote": {
-    "last_close": 86.4,
-    "change_pct": 1.04,
-    "rsi14": 54.631,
-    "ema20": 85.177,
-    "ema50": 85.424,
-    "trend": "هابط",
-    "source": "tradingview",
-    "delay_minutes": 15
-   }
+   "chart_warning": null,
+   "price_source": "yahoo",
+   "ohlc_anomalies": 34
   },
   "EAST": {
    "symbol": "EAST",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.710165+02:00",
+   "fetched_at": "2026-12-31T22:39:37.689042+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -10636,11 +11024,19 @@
      "low": 32.3,
      "close": 32.36,
      "volume": 437023.0
+    },
+    {
+     "time": 1798617600,
+     "open": 32.36,
+     "high": 32.66,
+     "low": 32.3,
+     "close": 32.36,
+     "volume": 359878.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
    "last_close": 32.36,
-   "change_pct": -0.15,
+   "change_pct": 0.0,
    "ema20": [
     {
      "time": 1785308400,
@@ -11069,6 +11465,10 @@
     {
      "time": 1798531200,
      "value": 33.1493
+    },
+    {
+     "time": 1798617600,
+     "value": 33.0741
     }
    ],
    "ema50": [
@@ -11379,23 +11779,37 @@
     {
      "time": 1798531200,
      "value": 33.0396
+    },
+    {
+     "time": 1798617600,
+     "value": 33.0129
     }
    ],
    "data_quality": [],
-   "chart_warning": null,
-   "price_source": "yahoo",
-   "ohlc_anomalies": 21
+   "chart_warning": "ملاحظة: إغلاق Yahoo (32.36) يختلف عن TradingView مصر (33.00)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "price_source": "tradingview",
+   "ohlc_anomalies": 21,
+   "live_quote": {
+    "last_close": 33.0,
+    "change_pct": 1.98,
+    "rsi14": 48.948,
+    "ema20": 33.075,
+    "ema50": 33.039,
+    "trend": "صاعد",
+    "source": "tradingview",
+    "delay_minutes": 15
+   }
   },
   "ABUK": {
    "symbol": "ABUK",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.720593+02:00",
+   "fetched_at": "2026-12-31T22:39:37.694031+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -12404,11 +12818,19 @@
      "low": 69.75,
      "close": 69.9,
      "volume": 269852.0
+    },
+    {
+     "time": 1798617600,
+     "open": 69.9,
+     "high": 70.88,
+     "low": 69.82,
+     "close": 70.56,
+     "volume": 330311.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 69.9,
-   "change_pct": 0.13,
+   "last_close": 70.56,
+   "change_pct": 0.94,
    "ema20": [
     {
      "time": 1785308400,
@@ -12837,6 +13259,10 @@
     {
      "time": 1798531200,
      "value": 70.3421
+    },
+    {
+     "time": 1798617600,
+     "value": 70.3629
     }
    ],
    "ema50": [
@@ -13147,18 +13573,22 @@
     {
      "time": 1798531200,
      "value": 74.0599
+    },
+    {
+     "time": 1798617600,
+     "value": 73.9227
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (69.90) يختلف عن TradingView مصر (70.56)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (70.56) يختلف عن TradingView مصر (70.95)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 32,
    "live_quote": {
-    "last_close": 70.56,
-    "change_pct": 0.94,
-    "rsi14": 47.328,
-    "ema20": 70.347,
-    "ema50": 74.02,
+    "last_close": 70.95,
+    "change_pct": 0.55,
+    "rsi14": 49.027,
+    "ema20": 70.405,
+    "ema50": 73.9,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -13169,11 +13599,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.658585+02:00",
+   "fetched_at": "2026-12-31T22:39:37.707425+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -14182,6 +14612,14 @@
      "low": 71.05,
      "close": 71.05,
      "volume": 0.0
+    },
+    {
+     "time": 1798617600,
+     "open": 71.05,
+     "high": 71.05,
+     "low": 71.05,
+     "close": 71.05,
+     "volume": 0.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
@@ -14615,6 +15053,10 @@
     {
      "time": 1798531200,
      "value": 71.05
+    },
+    {
+     "time": 1798617600,
+     "value": 71.05
     }
    ],
    "ema50": [
@@ -14925,6 +15367,10 @@
     {
      "time": 1798531200,
      "value": 71.05
+    },
+    {
+     "time": 1798617600,
+     "value": 71.05
     }
    ],
    "data_quality": [
@@ -14935,10 +15381,10 @@
    "ohlc_anomalies": 0,
    "live_quote": {
     "last_close": 730.0,
-    "change_pct": 0.34,
+    "change_pct": 0.0,
     "rsi14": 45.841,
-    "ema20": 733.671,
-    "ema50": 759.949,
+    "ema20": 733.322,
+    "ema50": 758.775,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -14949,11 +15395,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.816071+02:00",
+   "fetched_at": "2026-12-31T22:39:37.881318+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -15962,11 +16408,19 @@
      "low": 14.15,
      "close": 14.21,
      "volume": 2012380.0
+    },
+    {
+     "time": 1798617600,
+     "open": 14.21,
+     "high": 14.25,
+     "low": 14.12,
+     "close": 14.18,
+     "volume": 773590.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 14.21,
-   "change_pct": -2.6,
+   "last_close": 14.18,
+   "change_pct": -0.21,
    "ema20": [
     {
      "time": 1785308400,
@@ -16395,6 +16849,10 @@
     {
      "time": 1798531200,
      "value": 14.5692
+    },
+    {
+     "time": 1798617600,
+     "value": 14.5322
     }
    ],
    "ema50": [
@@ -16705,33 +17163,27 @@
     {
      "time": 1798531200,
      "value": 14.8895
+    },
+    {
+     "time": 1798617600,
+     "value": 14.8617
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (14.21) يختلف عن TradingView مصر (14.18)؛ الأرقام في الجدول محدثة من TradingView مصر.",
-   "price_source": "tradingview",
-   "ohlc_anomalies": 21,
-   "live_quote": {
-    "last_close": 14.18,
-    "change_pct": -0.21,
-    "rsi14": 38.864,
-    "ema20": 14.54,
-    "ema50": 14.889,
-    "trend": "هابط",
-    "source": "tradingview",
-    "delay_minutes": 15
-   }
+   "chart_warning": null,
+   "price_source": "yahoo",
+   "ohlc_anomalies": 21
   },
   "JUFO": {
    "symbol": "JUFO",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.800887+02:00",
+   "fetched_at": "2026-12-31T22:39:37.917194+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -17740,11 +18192,19 @@
      "low": 20.46,
      "close": 20.75,
      "volume": 622292.0
+    },
+    {
+     "time": 1798617600,
+     "open": 20.75,
+     "high": 21.2,
+     "low": 20.75,
+     "close": 21.2,
+     "volume": 991280.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 20.75,
-   "change_pct": 1.47,
+   "last_close": 21.2,
+   "change_pct": 2.17,
    "ema20": [
     {
      "time": 1785308400,
@@ -18173,6 +18633,10 @@
     {
      "time": 1798531200,
      "value": 20.9061
+    },
+    {
+     "time": 1798617600,
+     "value": 20.9341
     }
    ],
    "ema50": [
@@ -18483,18 +18947,22 @@
     {
      "time": 1798531200,
      "value": 22.1828
+    },
+    {
+     "time": 1798617600,
+     "value": 22.1443
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (20.75) يختلف عن TradingView مصر (21.20)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (21.20) يختلف عن TradingView مصر (21.39)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 29,
    "live_quote": {
-    "last_close": 21.2,
-    "change_pct": 2.17,
-    "rsi14": 49.68,
-    "ema20": 20.942,
-    "ema50": 22.066,
+    "last_close": 21.39,
+    "change_pct": 0.9,
+    "rsi14": 51.877,
+    "ema20": 20.985,
+    "ema50": 22.039,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -18505,11 +18973,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.848366+02:00",
+   "fetched_at": "2026-12-31T22:39:37.921567+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -19518,11 +19986,19 @@
      "low": 11.21,
      "close": 11.22,
      "volume": 1435677.0
+    },
+    {
+     "time": 1798617600,
+     "open": 11.22,
+     "high": 11.27,
+     "low": 11.16,
+     "close": 11.25,
+     "volume": 1976878.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 11.22,
-   "change_pct": 0.09,
+   "last_close": 11.25,
+   "change_pct": 0.27,
    "ema20": [
     {
      "time": 1785308400,
@@ -19951,6 +20427,10 @@
     {
      "time": 1798531200,
      "value": 11.3053
+    },
+    {
+     "time": 1798617600,
+     "value": 11.3
     }
    ],
    "ema50": [
@@ -20261,33 +20741,27 @@
     {
      "time": 1798531200,
      "value": 11.8376
+    },
+    {
+     "time": 1798617600,
+     "value": 11.8146
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (11.22) يختلف عن TradingView مصر (11.25)؛ الأرقام في الجدول محدثة من TradingView مصر.",
-   "price_source": "tradingview",
-   "ohlc_anomalies": 29,
-   "live_quote": {
-    "last_close": 11.25,
-    "change_pct": 0.27,
-    "rsi14": 44.208,
-    "ema20": 11.303,
-    "ema50": 11.856,
-    "trend": "هابط",
-    "source": "tradingview",
-    "delay_minutes": 15
-   }
+   "chart_warning": null,
+   "price_source": "yahoo",
+   "ohlc_anomalies": 29
   },
   "EFIH": {
    "symbol": "EFIH",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.830435+02:00",
+   "fetched_at": "2026-12-31T22:39:37.860677+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -21296,11 +21770,19 @@
      "low": 24.5,
      "close": 24.65,
      "volume": 1020259.0
+    },
+    {
+     "time": 1798617600,
+     "open": 24.65,
+     "high": 25.11,
+     "low": 24.71,
+     "close": 25.11,
+     "volume": 510164.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 24.65,
-   "change_pct": -1.16,
+   "last_close": 25.11,
+   "change_pct": 1.87,
    "ema20": [
     {
      "time": 1785308400,
@@ -21729,6 +22211,10 @@
     {
      "time": 1798531200,
      "value": 24.1669
+    },
+    {
+     "time": 1798617600,
+     "value": 24.2567
     }
    ],
    "ema50": [
@@ -22039,18 +22525,22 @@
     {
      "time": 1798531200,
      "value": 23.9814
+    },
+    {
+     "time": 1798617600,
+     "value": 24.0257
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (24.65) يختلف عن TradingView مصر (25.11)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (25.11) يختلف عن TradingView مصر (25.50)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
-   "ohlc_anomalies": 29,
+   "ohlc_anomalies": 30,
    "live_quote": {
-    "last_close": 25.11,
-    "change_pct": 1.87,
-    "rsi14": 60.013,
-    "ema20": 24.266,
-    "ema50": 24.044,
+    "last_close": 25.5,
+    "change_pct": 1.55,
+    "rsi14": 63.196,
+    "ema20": 24.383,
+    "ema50": 24.101,
     "trend": "صاعد",
     "source": "tradingview",
     "delay_minutes": 15
@@ -22061,11 +22551,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.871061+02:00",
+   "fetched_at": "2026-12-31T22:39:37.894265+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -23074,11 +23564,19 @@
      "low": 11.0,
      "close": 11.1,
      "volume": 4977209.0
+    },
+    {
+     "time": 1798617600,
+     "open": 11.1,
+     "high": 11.15,
+     "low": 11.02,
+     "close": 11.05,
+     "volume": 3244388.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 11.1,
-   "change_pct": 0.73,
+   "last_close": 11.05,
+   "change_pct": -0.45,
    "ema20": [
     {
      "time": 1785308400,
@@ -23507,6 +24005,10 @@
     {
      "time": 1798531200,
      "value": 11.1692
+    },
+    {
+     "time": 1798617600,
+     "value": 11.1578
     }
    ],
    "ema50": [
@@ -23817,18 +24319,22 @@
     {
      "time": 1798531200,
      "value": 11.619
+    },
+    {
+     "time": 1798617600,
+     "value": 11.5967
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (11.10) يختلف عن TradingView مصر (11.05)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (11.05) يختلف عن TradingView مصر (11.01)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 24,
    "live_quote": {
-    "last_close": 11.05,
-    "change_pct": -0.45,
-    "rsi14": 44.724,
-    "ema20": 11.159,
-    "ema50": 11.583,
+    "last_close": 11.01,
+    "change_pct": -0.36,
+    "rsi14": 43.732,
+    "ema20": 11.144,
+    "ema50": 11.561,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -23839,11 +24345,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.852404+02:00",
+   "fetched_at": "2026-12-31T22:39:37.934368+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -24852,11 +25358,19 @@
      "low": 23.0,
      "close": 23.15,
      "volume": 456165.0
+    },
+    {
+     "time": 1798617600,
+     "open": 23.15,
+     "high": 23.46,
+     "low": 23.05,
+     "close": 23.19,
+     "volume": 865883.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.15,
-   "change_pct": 0.13,
+   "last_close": 23.19,
+   "change_pct": 0.17,
    "ema20": [
     {
      "time": 1785308400,
@@ -25285,6 +25799,10 @@
     {
      "time": 1798531200,
      "value": 23.6213
+    },
+    {
+     "time": 1798617600,
+     "value": 23.5802
     }
    ],
    "ema50": [
@@ -25595,23 +26113,37 @@
     {
      "time": 1798531200,
      "value": 24.5516
+    },
+    {
+     "time": 1798617600,
+     "value": 24.4982
     }
    ],
    "data_quality": [],
-   "chart_warning": null,
-   "price_source": "yahoo",
-   "ohlc_anomalies": 27
+   "chart_warning": "ملاحظة: إغلاق Yahoo (23.19) يختلف عن TradingView مصر (23.14)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "price_source": "tradingview",
+   "ohlc_anomalies": 27,
+   "live_quote": {
+    "last_close": 23.14,
+    "change_pct": -0.22,
+    "rsi14": 41.68,
+    "ema20": 23.541,
+    "ema50": 24.441,
+    "trend": "هابط",
+    "source": "tradingview",
+    "delay_minutes": 15
+   }
   },
   "SUGR": {
    "symbol": "SUGR",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.890937+02:00",
+   "fetched_at": "2026-12-31T22:39:37.964300+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -26620,11 +27152,19 @@
      "low": 57.76,
      "close": 58.01,
      "volume": 227338.0
+    },
+    {
+     "time": 1798617600,
+     "open": 58.01,
+     "high": 58.59,
+     "low": 57.82,
+     "close": 58.0,
+     "volume": 147220.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 58.01,
-   "change_pct": -0.84,
+   "last_close": 58.0,
+   "change_pct": -0.02,
    "ema20": [
     {
      "time": 1785308400,
@@ -27053,6 +27593,10 @@
     {
      "time": 1798531200,
      "value": 54.7324
+    },
+    {
+     "time": 1798617600,
+     "value": 55.0436
     }
    ],
    "ema50": [
@@ -27363,23 +27907,37 @@
     {
      "time": 1798531200,
      "value": 53.2803
+    },
+    {
+     "time": 1798617600,
+     "value": 53.4654
     }
    ],
    "data_quality": [],
-   "chart_warning": null,
-   "price_source": "yahoo",
-   "ohlc_anomalies": 22
+   "chart_warning": "ملاحظة: إغلاق Yahoo (58.00) يختلف عن TradingView مصر (58.29)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "price_source": "tradingview",
+   "ohlc_anomalies": 22,
+   "live_quote": {
+    "last_close": 58.29,
+    "change_pct": 0.5,
+    "rsi14": 64.524,
+    "ema20": 55.355,
+    "ema50": 53.749,
+    "trend": "صاعد",
+    "source": "tradingview",
+    "delay_minutes": 15
+   }
   },
   "CLHO": {
    "symbol": "CLHO",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.895115+02:00",
+   "fetched_at": "2026-12-31T22:39:37.945949+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -28388,11 +28946,19 @@
      "low": 13.34,
      "close": 13.56,
      "volume": 1775943.0
+    },
+    {
+     "time": 1798617600,
+     "open": 13.56,
+     "high": 13.8,
+     "low": 13.35,
+     "close": 13.66,
+     "volume": 2315321.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 13.56,
-   "change_pct": 1.35,
+   "last_close": 13.66,
+   "change_pct": 0.74,
    "ema20": [
     {
      "time": 1785308400,
@@ -28821,6 +29387,10 @@
     {
      "time": 1798531200,
      "value": 13.1023
+    },
+    {
+     "time": 1798617600,
+     "value": 13.1554
     }
    ],
    "ema50": [
@@ -29131,18 +29701,22 @@
     {
      "time": 1798531200,
      "value": 13.6812
+    },
+    {
+     "time": 1798617600,
+     "value": 13.6803
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (13.56) يختلف عن TradingView مصر (13.66)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (13.66) يختلف عن TradingView مصر (13.80)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 19,
    "live_quote": {
-    "last_close": 13.66,
-    "change_pct": 0.74,
-    "rsi14": 57.654,
-    "ema20": 13.158,
-    "ema50": 13.674,
+    "last_close": 13.8,
+    "change_pct": 1.02,
+    "rsi14": 59.837,
+    "ema20": 13.219,
+    "ema50": 13.679,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -29153,11 +29727,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.947504+02:00",
+   "fetched_at": "2026-12-31T22:39:38.051122+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -30166,11 +30740,19 @@
      "low": 9.53,
      "close": 9.62,
      "volume": 944691.0
+    },
+    {
+     "time": 1798617600,
+     "open": 9.62,
+     "high": 9.74,
+     "low": 9.6,
+     "close": 9.64,
+     "volume": 1445733.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 9.62,
-   "change_pct": 0.73,
+   "last_close": 9.64,
+   "change_pct": 0.21,
    "ema20": [
     {
      "time": 1785308400,
@@ -30599,6 +31181,10 @@
     {
      "time": 1798531200,
      "value": 9.6551
+    },
+    {
+     "time": 1798617600,
+     "value": 9.6536
     }
    ],
    "ema50": [
@@ -30909,33 +31495,27 @@
     {
      "time": 1798531200,
      "value": 10.0985
+    },
+    {
+     "time": 1798617600,
+     "value": 10.0805
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (9.62) يختلف عن TradingView مصر (9.64)؛ الأرقام في الجدول محدثة من TradingView مصر.",
-   "price_source": "tradingview",
-   "ohlc_anomalies": 23,
-   "live_quote": {
-    "last_close": 9.64,
-    "change_pct": 0.21,
-    "rsi14": 47.182,
-    "ema20": 9.651,
-    "ema50": 10.077,
-    "trend": "هابط",
-    "source": "tradingview",
-    "delay_minutes": 15
-   }
+   "chart_warning": null,
+   "price_source": "yahoo",
+   "ohlc_anomalies": 23
   },
   "MTIE": {
    "symbol": "MTIE",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.969875+02:00",
+   "fetched_at": "2026-12-31T22:39:38.032950+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -31944,11 +32524,19 @@
      "low": 6.46,
      "close": 6.61,
      "volume": 1674463.0
+    },
+    {
+     "time": 1798617600,
+     "open": 6.61,
+     "high": 6.8,
+     "low": 6.63,
+     "close": 6.7,
+     "volume": 2598638.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 6.61,
-   "change_pct": 2.32,
+   "last_close": 6.7,
+   "change_pct": 1.36,
    "ema20": [
     {
      "time": 1785308400,
@@ -32377,6 +32965,10 @@
     {
      "time": 1798531200,
      "value": 6.5715
+    },
+    {
+     "time": 1798617600,
+     "value": 6.5837
     }
    ],
    "ema50": [
@@ -32687,18 +33279,22 @@
     {
      "time": 1798531200,
      "value": 6.8809
+    },
+    {
+     "time": 1798617600,
+     "value": 6.8738
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (6.61) يختلف عن TradingView مصر (6.70)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (6.70) يختلف عن TradingView مصر (6.65)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
-   "ohlc_anomalies": 19,
+   "ohlc_anomalies": 20,
    "live_quote": {
-    "last_close": 6.7,
-    "change_pct": 1.36,
-    "rsi14": 52.714,
-    "ema20": 6.584,
-    "ema50": 6.837,
+    "last_close": 6.65,
+    "change_pct": -0.75,
+    "rsi14": 50.749,
+    "ema20": 6.59,
+    "ema50": 6.83,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -32709,11 +33305,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.988747+02:00",
+   "fetched_at": "2026-12-31T22:39:38.075549+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -33722,11 +34318,19 @@
      "low": 6.09,
      "close": 6.17,
      "volume": 1898818.0
+    },
+    {
+     "time": 1798617600,
+     "open": 6.17,
+     "high": 6.31,
+     "low": 6.13,
+     "close": 6.24,
+     "volume": 4349237.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 6.17,
-   "change_pct": 0.49,
+   "last_close": 6.24,
+   "change_pct": 1.13,
    "ema20": [
     {
      "time": 1785308400,
@@ -34155,6 +34759,10 @@
     {
      "time": 1798531200,
      "value": 6.0006
+    },
+    {
+     "time": 1798617600,
+     "value": 6.0234
     }
    ],
    "ema50": [
@@ -34465,18 +35073,22 @@
     {
      "time": 1798531200,
      "value": 6.0933
+    },
+    {
+     "time": 1798617600,
+     "value": 6.0991
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (6.17) يختلف عن TradingView مصر (6.24)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (6.24) يختلف عن TradingView مصر (6.19)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 19,
    "live_quote": {
-    "last_close": 6.24,
-    "change_pct": 1.13,
-    "rsi14": 56.098,
-    "ema20": 6.024,
-    "ema50": 6.088,
+    "last_close": 6.19,
+    "change_pct": -0.8,
+    "rsi14": 54.525,
+    "ema20": 6.039,
+    "ema50": 6.092,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -34487,11 +35099,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.014501+02:00",
+   "fetched_at": "2026-12-31T22:39:38.212460+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -35500,11 +36112,19 @@
      "low": 23.18,
      "close": 23.28,
      "volume": 96665.0
+    },
+    {
+     "time": 1798617600,
+     "open": 23.28,
+     "high": 23.39,
+     "low": 23.18,
+     "close": 23.34,
+     "volume": 225097.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.28,
-   "change_pct": 0.69,
+   "last_close": 23.34,
+   "change_pct": 0.26,
    "ema20": [
     {
      "time": 1785308400,
@@ -35933,6 +36553,10 @@
     {
      "time": 1798531200,
      "value": 23.327
+    },
+    {
+     "time": 1798617600,
+     "value": 23.3282
     }
    ],
    "ema50": [
@@ -36243,18 +36867,22 @@
     {
      "time": 1798531200,
      "value": 24.073
+    },
+    {
+     "time": 1798617600,
+     "value": 24.0442
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (23.28) يختلف عن TradingView مصر (23.34)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (23.34) يختلف عن TradingView مصر (24.49)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 25,
    "live_quote": {
-    "last_close": 23.34,
-    "change_pct": 0.26,
-    "rsi14": 46.901,
-    "ema20": 23.329,
-    "ema50": 24.075,
+    "last_close": 24.49,
+    "change_pct": 4.93,
+    "rsi14": 62.027,
+    "ema20": 23.44,
+    "ema50": 24.092,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -36265,11 +36893,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:41.975100+02:00",
+   "fetched_at": "2026-12-31T22:39:38.088655+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -37278,11 +37906,19 @@
      "low": 5.75,
      "close": 5.77,
      "volume": 33576151.0
+    },
+    {
+     "time": 1798617600,
+     "open": 5.77,
+     "high": 5.81,
+     "low": 5.69,
+     "close": 5.7,
+     "volume": 28794857.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 5.77,
-   "change_pct": -0.86,
+   "last_close": 5.7,
+   "change_pct": -1.21,
    "ema20": [
     {
      "time": 1785308400,
@@ -37711,6 +38347,10 @@
     {
      "time": 1798531200,
      "value": 5.717
+    },
+    {
+     "time": 1798617600,
+     "value": 5.7154
     }
    ],
    "ema50": [
@@ -38021,18 +38661,22 @@
     {
      "time": 1798531200,
      "value": 5.8094
+    },
+    {
+     "time": 1798617600,
+     "value": 5.8051
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (5.77) يختلف عن TradingView مصر (5.70)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (5.70) يختلف عن TradingView مصر (5.64)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 30,
    "live_quote": {
-    "last_close": 5.7,
-    "change_pct": -1.21,
-    "rsi14": 49.504,
-    "ema20": 5.704,
-    "ema50": 5.768,
+    "last_close": 5.64,
+    "change_pct": -1.05,
+    "rsi14": 47.302,
+    "ema20": 5.698,
+    "ema50": 5.763,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -38043,11 +38687,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.007972+02:00",
+   "fetched_at": "2026-12-31T22:39:38.188635+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -39056,11 +39700,19 @@
      "low": 9.5,
      "close": 9.57,
      "volume": 496561.0
+    },
+    {
+     "time": 1798617600,
+     "open": 9.57,
+     "high": 9.69,
+     "low": 9.5,
+     "close": 9.53,
+     "volume": 594971.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 9.57,
-   "change_pct": -0.83,
+   "last_close": 9.53,
+   "change_pct": -0.42,
    "ema20": [
     {
      "time": 1785308400,
@@ -39489,6 +40141,10 @@
     {
      "time": 1798531200,
      "value": 9.8491
+    },
+    {
+     "time": 1798617600,
+     "value": 9.8188
     }
    ],
    "ema50": [
@@ -39799,18 +40455,22 @@
     {
      "time": 1798531200,
      "value": 10.752
+    },
+    {
+     "time": 1798617600,
+     "value": 10.7041
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (9.57) يختلف عن TradingView مصر (9.53)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (9.53) يختلف عن TradingView مصر (9.47)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 21,
    "live_quote": {
-    "last_close": 9.53,
-    "change_pct": -0.42,
-    "rsi14": 40.511,
-    "ema20": 9.817,
-    "ema50": 10.743,
+    "last_close": 9.47,
+    "change_pct": -0.63,
+    "rsi14": 39.685,
+    "ema20": 9.784,
+    "ema50": 10.693,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -39821,11 +40481,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.053297+02:00",
+   "fetched_at": "2026-12-31T22:39:38.166581+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -40834,11 +41494,19 @@
      "low": 10.3,
      "close": 10.4,
      "volume": 2284729.0
+    },
+    {
+     "time": 1798617600,
+     "open": 10.4,
+     "high": 10.52,
+     "low": 10.3,
+     "close": 10.51,
+     "volume": 1013927.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 10.4,
-   "change_pct": -0.95,
+   "last_close": 10.51,
+   "change_pct": 1.06,
    "ema20": [
     {
      "time": 1785308400,
@@ -41267,6 +41935,10 @@
     {
      "time": 1798531200,
      "value": 10.4772
+    },
+    {
+     "time": 1798617600,
+     "value": 10.4803
     }
    ],
    "ema50": [
@@ -41577,18 +42249,22 @@
     {
      "time": 1798531200,
      "value": 10.7638
+    },
+    {
+     "time": 1798617600,
+     "value": 10.7539
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (10.40) يختلف عن TradingView مصر (10.51)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (10.51) يختلف عن TradingView مصر (10.42)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 20,
    "live_quote": {
-    "last_close": 10.51,
-    "change_pct": 1.06,
-    "rsi14": 49.638,
-    "ema20": 10.493,
-    "ema50": 10.738,
+    "last_close": 10.42,
+    "change_pct": -0.86,
+    "rsi14": 48.123,
+    "ema20": 10.486,
+    "ema50": 10.726,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -41599,11 +42275,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.068575+02:00",
+   "fetched_at": "2026-12-31T22:39:38.151402+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -42612,11 +43288,19 @@
      "low": 29.1,
      "close": 30.25,
      "volume": 650694.0
+    },
+    {
+     "time": 1798617600,
+     "open": 30.25,
+     "high": 30.36,
+     "low": 29.96,
+     "close": 30.01,
+     "volume": 62722.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 30.25,
-   "change_pct": 4.06,
+   "last_close": 30.01,
+   "change_pct": -0.79,
    "ema20": [
     {
      "time": 1785308400,
@@ -43045,6 +43729,10 @@
     {
      "time": 1798531200,
      "value": 29.9385
+    },
+    {
+     "time": 1798617600,
+     "value": 29.9453
     }
    ],
    "ema50": [
@@ -43355,33 +44043,27 @@
     {
      "time": 1798531200,
      "value": 30.8021
+    },
+    {
+     "time": 1798617600,
+     "value": 30.7711
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (30.25) يختلف عن TradingView مصر (30.01)؛ الأرقام في الجدول محدثة من TradingView مصر.",
-   "price_source": "tradingview",
-   "ohlc_anomalies": 24,
-   "live_quote": {
-    "last_close": 30.01,
-    "change_pct": -0.79,
-    "rsi14": 48.068,
-    "ema20": 29.945,
-    "ema50": 30.796,
-    "trend": "هابط",
-    "source": "tradingview",
-    "delay_minutes": 15
-   }
+   "chart_warning": null,
+   "price_source": "yahoo",
+   "ohlc_anomalies": 24
   },
   "ATLC": {
    "symbol": "ATLC",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.094249+02:00",
+   "fetched_at": "2026-12-31T22:39:38.224276+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -44390,11 +45072,19 @@
      "low": 4.96,
      "close": 4.97,
      "volume": 520137.0
+    },
+    {
+     "time": 1798617600,
+     "open": 4.97,
+     "high": 5.06,
+     "low": 4.97,
+     "close": 5.0,
+     "volume": 707329.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 4.97,
-   "change_pct": 0.4,
+   "last_close": 5.0,
+   "change_pct": 0.6,
    "ema20": [
     {
      "time": 1785308400,
@@ -44823,6 +45513,10 @@
     {
      "time": 1798531200,
      "value": 5.0367
+    },
+    {
+     "time": 1798617600,
+     "value": 5.0332
     }
    ],
    "ema50": [
@@ -45133,33 +45827,27 @@
     {
      "time": 1798531200,
      "value": 5.1849
+    },
+    {
+     "time": 1798617600,
+     "value": 5.1777
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (4.97) يختلف عن TradingView مصر (4.98)؛ الأرقام في الجدول محدثة من TradingView مصر.",
-   "price_source": "tradingview",
-   "ohlc_anomalies": 18,
-   "live_quote": {
-    "last_close": 4.98,
-    "change_pct": 0.2,
-    "rsi14": 46.533,
-    "ema20": 5.033,
-    "ema50": 5.191,
-    "trend": "هابط",
-    "source": "tradingview",
-    "delay_minutes": 15
-   }
+   "chart_warning": null,
+   "price_source": "yahoo",
+   "ohlc_anomalies": 18
   },
   "CIEB": {
    "symbol": "CIEB",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.107067+02:00",
+   "fetched_at": "2026-12-31T22:39:38.341372+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -46168,11 +46856,19 @@
      "low": 22.83,
      "close": 23.0,
      "volume": 57298.0
+    },
+    {
+     "time": 1798617600,
+     "open": 23.0,
+     "high": 23.4,
+     "low": 22.93,
+     "close": 23.36,
+     "volume": 90206.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.0,
-   "change_pct": 0.0,
+   "last_close": 23.36,
+   "change_pct": 1.57,
    "ema20": [
     {
      "time": 1785308400,
@@ -46601,6 +47297,10 @@
     {
      "time": 1798531200,
      "value": 23.0834
+    },
+    {
+     "time": 1798617600,
+     "value": 23.1098
     }
    ],
    "ema50": [
@@ -46911,18 +47611,22 @@
     {
      "time": 1798531200,
      "value": 23.1917
+    },
+    {
+     "time": 1798617600,
+     "value": 23.1983
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (23.00) يختلف عن TradingView مصر (23.36)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (23.36) يختلف عن TradingView مصر (23.45)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 24,
    "live_quote": {
-    "last_close": 23.36,
-    "change_pct": 1.57,
-    "rsi14": 54.043,
-    "ema20": 23.121,
-    "ema50": 23.221,
+    "last_close": 23.45,
+    "change_pct": 0.39,
+    "rsi14": 55.487,
+    "ema20": 23.152,
+    "ema50": 23.23,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -46933,11 +47637,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.089218+02:00",
+   "fetched_at": "2026-12-31T22:39:38.251248+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -47946,11 +48650,19 @@
      "low": 23.01,
      "close": 23.14,
      "volume": 321889.0
+    },
+    {
+     "time": 1798617600,
+     "open": 23.14,
+     "high": 24.39,
+     "low": 23.27,
+     "close": 23.95,
+     "volume": 1125906.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.14,
-   "change_pct": 0.17,
+   "last_close": 23.95,
+   "change_pct": 3.5,
    "ema20": [
     {
      "time": 1785308400,
@@ -48379,6 +49091,10 @@
     {
      "time": 1798531200,
      "value": 23.124
+    },
+    {
+     "time": 1798617600,
+     "value": 23.2027
     }
    ],
    "ema50": [
@@ -48689,18 +49405,22 @@
     {
      "time": 1798531200,
      "value": 23.7772
+    },
+    {
+     "time": 1798617600,
+     "value": 23.784
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (23.14) يختلف عن TradingView مصر (23.95)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (23.95) يختلف عن TradingView مصر (23.53)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
-   "ohlc_anomalies": 16,
+   "ohlc_anomalies": 17,
    "live_quote": {
-    "last_close": 23.95,
-    "change_pct": 3.5,
-    "rsi14": 55.209,
-    "ema20": 23.193,
-    "ema50": 23.787,
+    "last_close": 23.53,
+    "change_pct": -1.75,
+    "rsi14": 51.485,
+    "ema20": 23.225,
+    "ema50": 23.777,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -48711,11 +49431,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.121232+02:00",
+   "fetched_at": "2026-12-31T22:39:38.282381+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -49724,11 +50444,19 @@
      "low": 79.25,
      "close": 79.4,
      "volume": 405592.0
+    },
+    {
+     "time": 1798617600,
+     "open": 79.4,
+     "high": 81.24,
+     "low": 79.8,
+     "close": 80.5,
+     "volume": 392678.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 79.4,
-   "change_pct": -0.64,
+   "last_close": 80.5,
+   "change_pct": 1.39,
    "ema20": [
     {
      "time": 1785308400,
@@ -50157,6 +50885,10 @@
     {
      "time": 1798531200,
      "value": 85.9357
+    },
+    {
+     "time": 1798617600,
+     "value": 85.418
     }
    ],
    "ema50": [
@@ -50467,18 +51199,22 @@
     {
      "time": 1798531200,
      "value": 88.6821
+    },
+    {
+     "time": 1798617600,
+     "value": 88.3612
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (79.40) يختلف عن TradingView مصر (80.50)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (80.50) يختلف عن TradingView مصر (79.30)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
-   "ohlc_anomalies": 26,
+   "ohlc_anomalies": 27,
    "live_quote": {
-    "last_close": 80.5,
-    "change_pct": 1.39,
-    "rsi14": 31.033,
-    "ema20": 85.464,
-    "ema50": 88.691,
+    "last_close": 79.3,
+    "change_pct": -1.49,
+    "rsi14": 28.973,
+    "ema20": 84.877,
+    "ema50": 88.322,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -50489,11 +51225,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.180335+02:00",
+   "fetched_at": "2026-12-31T22:39:38.454930+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -51502,11 +52238,19 @@
      "low": 388.0,
      "close": 390.4,
      "volume": 3552.0
+    },
+    {
+     "time": 1798617600,
+     "open": 390.4,
+     "high": 429.9,
+     "low": 396.1,
+     "close": 410.54,
+     "volume": 10317.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 390.4,
-   "change_pct": -1.01,
+   "last_close": 410.54,
+   "change_pct": 5.16,
    "ema20": [
     {
      "time": 1785308400,
@@ -51935,6 +52679,10 @@
     {
      "time": 1798531200,
      "value": 438.5486
+    },
+    {
+     "time": 1798617600,
+     "value": 435.8811
     }
    ],
    "ema50": [
@@ -52245,33 +52993,27 @@
     {
      "time": 1798531200,
      "value": 461.7724
+    },
+    {
+     "time": 1798617600,
+     "value": 459.7633
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (390.40) يختلف عن TradingView مصر (410.54)؛ الأرقام في الجدول محدثة من TradingView مصر.",
-   "price_source": "tradingview",
-   "ohlc_anomalies": 29,
-   "live_quote": {
-    "last_close": 410.54,
-    "change_pct": 3.67,
-    "rsi14": 35.891,
-    "ema20": 436.107,
-    "ema50": 459.082,
-    "trend": "هابط",
-    "source": "tradingview",
-    "delay_minutes": 15
-   }
+   "chart_warning": null,
+   "price_source": "yahoo",
+   "ohlc_anomalies": 30
   },
   "BINV": {
    "symbol": "BINV",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.145518+02:00",
+   "fetched_at": "2026-12-31T22:39:38.328562+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -53280,11 +54022,19 @@
      "low": 48.22,
      "close": 49.5,
      "volume": 22000.0
+    },
+    {
+     "time": 1798617600,
+     "open": 49.5,
+     "high": 50.5,
+     "low": 48.5,
+     "close": 50.49,
+     "volume": 47341.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 49.5,
-   "change_pct": 1.1,
+   "last_close": 50.49,
+   "change_pct": 2.0,
    "ema20": [
     {
      "time": 1785308400,
@@ -53713,6 +54463,10 @@
     {
      "time": 1798531200,
      "value": 50.2067
+    },
+    {
+     "time": 1798617600,
+     "value": 50.2337
     }
    ],
    "ema50": [
@@ -54023,18 +54777,22 @@
     {
      "time": 1798531200,
      "value": 51.6533
+    },
+    {
+     "time": 1798617600,
+     "value": 51.6076
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (49.50) يختلف عن TradingView مصر (50.49)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (50.49) يختلف عن TradingView مصر (50.98)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 19,
    "live_quote": {
-    "last_close": 50.49,
-    "change_pct": 2.0,
-    "rsi14": 49.445,
-    "ema20": 50.181,
-    "ema50": 51.52,
+    "last_close": 50.98,
+    "change_pct": 0.97,
+    "rsi14": 52.275,
+    "ema20": 50.257,
+    "ema50": 51.498,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -54045,11 +54803,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.191856+02:00",
+   "fetched_at": "2026-12-31T22:39:38.393425+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -55058,11 +55816,19 @@
      "low": 23.73,
      "close": 23.91,
      "volume": 47466.0
+    },
+    {
+     "time": 1798617600,
+     "open": 23.91,
+     "high": 24.2,
+     "low": 23.6,
+     "close": 23.88,
+     "volume": 94491.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 23.91,
-   "change_pct": -0.91,
+   "last_close": 23.88,
+   "change_pct": -0.13,
    "ema20": [
     {
      "time": 1785308400,
@@ -55491,6 +56257,10 @@
     {
      "time": 1798531200,
      "value": 23.8858
+    },
+    {
+     "time": 1798617600,
+     "value": 23.8852
     }
    ],
    "ema50": [
@@ -55801,23 +56571,37 @@
     {
      "time": 1798531200,
      "value": 24.7733
+    },
+    {
+     "time": 1798617600,
+     "value": 24.7383
     }
    ],
    "data_quality": [],
-   "chart_warning": null,
-   "price_source": "yahoo",
-   "ohlc_anomalies": 20
+   "chart_warning": "ملاحظة: إغلاق Yahoo (23.88) يختلف عن TradingView مصر (23.65)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "price_source": "tradingview",
+   "ohlc_anomalies": 20,
+   "live_quote": {
+    "last_close": 23.65,
+    "change_pct": -0.96,
+    "rsi14": 45.61,
+    "ema20": 23.861,
+    "ema50": 24.684,
+    "trend": "هابط",
+    "source": "tradingview",
+    "delay_minutes": 15
+   }
   },
   "MPCI": {
    "symbol": "MPCI",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.248410+02:00",
+   "fetched_at": "2026-12-31T22:39:38.475888+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -56826,11 +57610,19 @@
      "low": 293.5,
      "close": 298.99,
      "volume": 316453.0
+    },
+    {
+     "time": 1798617600,
+     "open": 298.99,
+     "high": 300.99,
+     "low": 296.0,
+     "close": 298.02,
+     "volume": 99518.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 298.99,
-   "change_pct": 1.42,
+   "last_close": 298.02,
+   "change_pct": -0.32,
    "ema20": [
     {
      "time": 1785308400,
@@ -57259,6 +58051,10 @@
     {
      "time": 1798531200,
      "value": 304.2622
+    },
+    {
+     "time": 1798617600,
+     "value": 303.6677
     }
    ],
    "ema50": [
@@ -57569,18 +58365,22 @@
     {
      "time": 1798531200,
      "value": 315.0593
+    },
+    {
+     "time": 1798617600,
+     "value": 314.3911
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (298.99) يختلف عن TradingView مصر (298.02)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (298.02) يختلف عن TradingView مصر (295.10)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 26,
    "live_quote": {
-    "last_close": 298.02,
-    "change_pct": -0.32,
-    "rsi14": 44.347,
-    "ema20": 303.856,
-    "ema50": 315.682,
+    "last_close": 295.1,
+    "change_pct": -0.98,
+    "rsi14": 42.825,
+    "ema20": 303.022,
+    "ema50": 314.875,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -57591,11 +58391,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.222840+02:00",
+   "fetched_at": "2026-12-31T22:39:38.428000+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -58604,11 +59404,19 @@
      "low": 5.31,
      "close": 5.59,
      "volume": 14530852.0
+    },
+    {
+     "time": 1798617600,
+     "open": 5.59,
+     "high": 5.66,
+     "low": 5.46,
+     "close": 5.48,
+     "volume": 3074525.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 5.59,
-   "change_pct": 4.88,
+   "last_close": 5.48,
+   "change_pct": -1.97,
    "ema20": [
     {
      "time": 1785308400,
@@ -59037,6 +59845,10 @@
     {
      "time": 1798531200,
      "value": 5.4107
+    },
+    {
+     "time": 1798617600,
+     "value": 5.4173
     }
    ],
    "ema50": [
@@ -59347,18 +60159,22 @@
     {
      "time": 1798531200,
      "value": 5.5628
+    },
+    {
+     "time": 1798617600,
+     "value": 5.5595
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (5.59) يختلف عن TradingView مصر (5.48)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (5.48) يختلف عن TradingView مصر (5.45)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 21,
    "live_quote": {
-    "last_close": 5.48,
-    "change_pct": -1.97,
-    "rsi14": 51.296,
-    "ema20": 5.42,
-    "ema50": 5.547,
+    "last_close": 5.45,
+    "change_pct": -0.55,
+    "rsi14": 50.382,
+    "ema20": 5.423,
+    "ema50": 5.543,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -59369,11 +60185,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.236332+02:00",
+   "fetched_at": "2026-12-31T22:39:38.482605+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -60382,11 +61198,19 @@
      "low": 6.25,
      "close": 6.33,
      "volume": 2844453.0
+    },
+    {
+     "time": 1798617600,
+     "open": 6.33,
+     "high": 6.38,
+     "low": 6.29,
+     "close": 6.35,
+     "volume": 2777826.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 6.33,
-   "change_pct": 0.8,
+   "last_close": 6.35,
+   "change_pct": 0.32,
    "ema20": [
     {
      "time": 1785308400,
@@ -60815,6 +61639,10 @@
     {
      "time": 1798531200,
      "value": 6.5734
+    },
+    {
+     "time": 1798617600,
+     "value": 6.5521
     }
    ],
    "ema50": [
@@ -61125,6 +61953,10 @@
     {
      "time": 1798531200,
      "value": 9.6112
+    },
+    {
+     "time": 1798617600,
+     "value": 9.4833
     }
    ],
    "data_quality": [
@@ -61140,11 +61972,11 @@
     "change_pct": -74.6
    },
    "live_quote": {
-    "last_close": 6.35,
-    "change_pct": 0.32,
-    "rsi14": 35.303,
-    "ema20": 6.513,
-    "ema50": 7.466,
+    "last_close": 6.4,
+    "change_pct": 0.79,
+    "rsi14": 37.644,
+    "ema20": 6.502,
+    "ema50": 7.424,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -61155,11 +61987,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.208353+02:00",
+   "fetched_at": "2026-12-31T22:39:38.440797+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -62168,11 +63000,19 @@
      "low": 4.95,
      "close": 5.0,
      "volume": 2347760.0
+    },
+    {
+     "time": 1798617600,
+     "open": 5.0,
+     "high": 5.05,
+     "low": 4.95,
+     "close": 5.04,
+     "volume": 1318524.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 5.0,
-   "change_pct": 0.81,
+   "last_close": 5.04,
+   "change_pct": 0.8,
    "ema20": [
     {
      "time": 1785308400,
@@ -62601,6 +63441,10 @@
     {
      "time": 1798531200,
      "value": 4.9803
+    },
+    {
+     "time": 1798617600,
+     "value": 4.986
     }
    ],
    "ema50": [
@@ -62911,33 +63755,27 @@
     {
      "time": 1798531200,
      "value": 5.1147
+    },
+    {
+     "time": 1798617600,
+     "value": 5.1118
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (5.00) يختلف عن TradingView مصر (5.04)؛ الأرقام في الجدول محدثة من TradingView مصر.",
-   "price_source": "tradingview",
-   "ohlc_anomalies": 16,
-   "live_quote": {
-    "last_close": 5.04,
-    "change_pct": 0.8,
-    "rsi14": 51.636,
-    "ema20": 4.987,
-    "ema50": 5.12,
-    "trend": "هابط",
-    "source": "tradingview",
-    "delay_minutes": 15
-   }
+   "chart_warning": null,
+   "price_source": "yahoo",
+   "ohlc_anomalies": 16
   },
   "SVCE": {
    "symbol": "SVCE",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.260973+02:00",
+   "fetched_at": "2026-12-31T22:39:38.505661+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -63946,11 +64784,19 @@
      "low": 8.56,
      "close": 8.65,
      "volume": 2316245.0
+    },
+    {
+     "time": 1798617600,
+     "open": 8.65,
+     "high": 8.93,
+     "low": 8.63,
+     "close": 8.79,
+     "volume": 8722502.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 8.65,
-   "change_pct": 0.58,
+   "last_close": 8.79,
+   "change_pct": 1.62,
    "ema20": [
     {
      "time": 1785308400,
@@ -64379,6 +65225,10 @@
     {
      "time": 1798531200,
      "value": 8.574
+    },
+    {
+     "time": 1798617600,
+     "value": 8.5946
     }
    ],
    "ema50": [
@@ -64689,18 +65539,22 @@
     {
      "time": 1798531200,
      "value": 8.8656
+    },
+    {
+     "time": 1798617600,
+     "value": 8.8626
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (8.65) يختلف عن TradingView مصر (8.79)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (8.79) يختلف عن TradingView مصر (8.57)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 21,
    "live_quote": {
-    "last_close": 8.79,
-    "change_pct": 1.62,
-    "rsi14": 53.66,
-    "ema20": 8.596,
-    "ema50": 8.876,
+    "last_close": 8.57,
+    "change_pct": -2.5,
+    "rsi14": 48.238,
+    "ema20": 8.593,
+    "ema50": 8.864,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -64711,11 +65565,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.272680+02:00",
+   "fetched_at": "2026-12-31T22:39:38.499171+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -65724,11 +66578,19 @@
      "low": 19.57,
      "close": 19.72,
      "volume": 139745.0
+    },
+    {
+     "time": 1798617600,
+     "open": 19.72,
+     "high": 20.13,
+     "low": 19.75,
+     "close": 19.85,
+     "volume": 841897.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 19.72,
-   "change_pct": 0.87,
+   "last_close": 19.85,
+   "change_pct": 0.66,
    "ema20": [
     {
      "time": 1785308400,
@@ -66157,6 +67019,10 @@
     {
      "time": 1798531200,
      "value": 19.6579
+    },
+    {
+     "time": 1798617600,
+     "value": 19.6762
     }
    ],
    "ema50": [
@@ -66467,18 +67333,22 @@
     {
      "time": 1798531200,
      "value": 19.7432
+    },
+    {
+     "time": 1798617600,
+     "value": 19.7474
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (19.72) يختلف عن TradingView مصر (19.85)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (19.85) يختلف عن TradingView مصر (19.76)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
-   "ohlc_anomalies": 22,
+   "ohlc_anomalies": 23,
    "live_quote": {
-    "last_close": 19.85,
-    "change_pct": 0.3,
-    "rsi14": 52.45,
-    "ema20": 19.669,
-    "ema50": 19.765,
+    "last_close": 19.76,
+    "change_pct": -0.45,
+    "rsi14": 50.742,
+    "ema20": 19.678,
+    "ema50": 19.764,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
@@ -66489,11 +67359,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.358672+02:00",
+   "fetched_at": "2026-12-31T22:39:38.636327+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -67502,11 +68372,19 @@
      "low": 12.87,
      "close": 12.9,
      "volume": 278052.0
+    },
+    {
+     "time": 1798617600,
+     "open": 12.9,
+     "high": 13.15,
+     "low": 12.86,
+     "close": 12.91,
+     "volume": 355728.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 12.9,
-   "change_pct": -0.15,
+   "last_close": 12.91,
+   "change_pct": 0.08,
    "ema20": [
     {
      "time": 1785308400,
@@ -67935,6 +68813,10 @@
     {
      "time": 1798531200,
      "value": 12.8967
+    },
+    {
+     "time": 1798617600,
+     "value": 12.8979
     }
    ],
    "ema50": [
@@ -68245,23 +69127,37 @@
     {
      "time": 1798531200,
      "value": 12.5157
+    },
+    {
+     "time": 1798617600,
+     "value": 12.5312
     }
    ],
    "data_quality": [],
-   "chart_warning": null,
-   "price_source": "yahoo",
-   "ohlc_anomalies": 18
+   "chart_warning": "ملاحظة: إغلاق Yahoo (12.91) يختلف عن TradingView مصر (13.39)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "price_source": "tradingview",
+   "ohlc_anomalies": 18,
+   "live_quote": {
+    "last_close": 13.39,
+    "change_pct": 3.72,
+    "rsi14": 58.802,
+    "ema20": 12.95,
+    "ema50": 12.58,
+    "trend": "صاعد",
+    "source": "tradingview",
+    "delay_minutes": 15
+   }
   },
   "ADIB": {
    "symbol": "ADIB",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.325690+02:00",
+   "fetched_at": "2026-12-31T22:39:38.608794+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -69270,11 +70166,19 @@
      "low": 45.4,
      "close": 45.65,
      "volume": 373956.0
+    },
+    {
+     "time": 1798617600,
+     "open": 45.65,
+     "high": 45.83,
+     "low": 45.52,
+     "close": 45.7,
+     "volume": 301231.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 45.65,
-   "change_pct": 0.2,
+   "last_close": 45.7,
+   "change_pct": 0.11,
    "ema20": [
     {
      "time": 1785308400,
@@ -69703,6 +70607,10 @@
     {
      "time": 1798531200,
      "value": 46.0863
+    },
+    {
+     "time": 1798617600,
+     "value": 46.0495
     }
    ],
    "ema50": [
@@ -70013,23 +70921,37 @@
     {
      "time": 1798531200,
      "value": 46.926
+    },
+    {
+     "time": 1798617600,
+     "value": 46.8779
     }
    ],
    "data_quality": [],
-   "chart_warning": null,
-   "price_source": "yahoo",
-   "ohlc_anomalies": 19
+   "chart_warning": "ملاحظة: إغلاق Yahoo (45.70) يختلف عن TradingView مصر (45.56)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "price_source": "tradingview",
+   "ohlc_anomalies": 19,
+   "live_quote": {
+    "last_close": 45.56,
+    "change_pct": -0.31,
+    "rsi14": 44.031,
+    "ema20": 46.007,
+    "ema50": 46.843,
+    "trend": "هابط",
+    "source": "tradingview",
+    "delay_minutes": 15
+   }
   },
   "FAIT": {
    "symbol": "FAIT",
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.353437+02:00",
+   "fetched_at": "2026-12-31T22:39:38.619123+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -71038,11 +71960,19 @@
      "low": 47.12,
      "close": 48.58,
      "volume": 57987.0
+    },
+    {
+     "time": 1798617600,
+     "open": 48.58,
+     "high": 49.03,
+     "low": 48.06,
+     "close": 49.0,
+     "volume": 66881.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 48.58,
-   "change_pct": 4.03,
+   "last_close": 49.0,
+   "change_pct": 0.86,
    "ema20": [
     {
      "time": 1785308400,
@@ -71471,6 +72401,10 @@
     {
      "time": 1798531200,
      "value": 47.3752
+    },
+    {
+     "time": 1798617600,
+     "value": 47.5299
     }
    ],
    "ema50": [
@@ -71781,18 +72715,22 @@
     {
      "time": 1798531200,
      "value": 46.2985
+    },
+    {
+     "time": 1798617600,
+     "value": 46.4044
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (48.58) يختلف عن TradingView مصر (49.00)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (49.00) يختلف عن TradingView مصر (49.84)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 17,
    "live_quote": {
-    "last_close": 49.0,
-    "change_pct": 0.86,
-    "rsi14": 60.444,
-    "ema20": 47.546,
-    "ema50": 46.503,
+    "last_close": 49.84,
+    "change_pct": 1.71,
+    "rsi14": 64.182,
+    "ema20": 47.764,
+    "ema50": 46.634,
     "trend": "صاعد",
     "source": "tradingview",
     "delay_minutes": 15
@@ -71803,11 +72741,11 @@
    "interval": "1d",
    "source": "yahoo",
    "delay_minutes": 0,
-   "bar_time": "2026-12-29T14:30:00+02:00",
-   "bar_time_label": "2026-12-29 14:30",
-   "bar_age_minutes": 1914.7,
+   "bar_time": "2026-12-30T14:30:00+02:00",
+   "bar_time_label": "2026-12-30 14:30",
+   "bar_age_minutes": 1929.6,
    "is_stale": false,
-   "fetched_at": "2026-12-30T22:24:42.335676+02:00",
+   "fetched_at": "2026-12-31T22:39:38.649038+02:00",
    "bars": [
     {
      "time": 1782802800,
@@ -72816,11 +73754,19 @@
      "low": 1.54,
      "close": 1.56,
      "volume": 43598808.0
+    },
+    {
+     "time": 1798617600,
+     "open": 1.56,
+     "high": 1.6,
+     "low": 1.55,
+     "close": 1.57,
+     "volume": 55444026.0
     }
    ],
    "note": "End-of-day bars (Yahoo Finance).",
-   "last_close": 1.56,
-   "change_pct": 0.0,
+   "last_close": 1.57,
+   "change_pct": 0.64,
    "ema20": [
     {
      "time": 1785308400,
@@ -73249,6 +74195,10 @@
     {
      "time": 1798531200,
      "value": 1.5373
+    },
+    {
+     "time": 1798617600,
+     "value": 1.5404
     }
    ],
    "ema50": [
@@ -73559,18 +74509,22 @@
     {
      "time": 1798531200,
      "value": 1.6058
+    },
+    {
+     "time": 1798617600,
+     "value": 1.6044
     }
    ],
    "data_quality": [],
-   "chart_warning": "ملاحظة: إغلاق Yahoo (1.56) يختلف عن TradingView مصر (1.57)؛ الأرقام في الجدول محدثة من TradingView مصر.",
+   "chart_warning": "ملاحظة: إغلاق Yahoo (1.57) يختلف عن TradingView مصر (1.51)؛ الأرقام في الجدول محدثة من TradingView مصر.",
    "price_source": "tradingview",
    "ohlc_anomalies": 13,
    "live_quote": {
-    "last_close": 1.57,
-    "change_pct": 0.64,
-    "rsi14": 52.369,
-    "ema20": 1.54,
-    "ema50": 1.608,
+    "last_close": 1.51,
+    "change_pct": -3.82,
+    "rsi14": 43.919,
+    "ema20": 1.537,
+    "ema50": 1.604,
     "trend": "هابط",
     "source": "tradingview",
     "delay_minutes": 15
